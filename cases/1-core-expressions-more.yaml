@@ -60,7 +60,6 @@
   properties: {width: 2, height: 5}
   expect: true
   note: Needs feature properties, so only the draft renderer is run.
-  disputed: "The draft does not say whether a bare word on the right-hand side (height) is a property or text (https://github.com/opengeospatial/cartographic-symbology/issues/151)."
 
 # --- Functions (rc-functions.adoc) ------------------------------------------
 - {id: fn-call, requirement: /req/functions/call-expressions, kind: expression, input: "abs(-2)", json: {op: abs, args: [-2]}, expect: 2}
