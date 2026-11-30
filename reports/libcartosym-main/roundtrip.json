@@ -4065,37 +4065,37 @@
    },
    "null-in-empty-list": {
     "to_json": "ok",
-    "vs_case": "/args/1: `[]` vs `{}`",
-    "text": "5 in ({})",
-    "stable": "/args/1: `{}` vs `[\"type=<ExpressionType.INSTANCE: 'instance'> cl...`",
+    "vs_case": "same",
+    "text": "5 in ()",
+    "stable": "yes",
     "escaped": "-",
     "json": {
      "op": "in",
      "args": [
       5,
-      {}
+      []
      ]
     }
    },
    "null-null-in-empty-list": {
     "to_json": "ok",
-    "vs_case": "/args/1: `[]` vs `{}`",
-    "text": "null in ({})",
-    "stable": "/args/1: `{}` vs `[\"type=<ExpressionType.INSTANCE: 'instance'> cl...`",
+    "vs_case": "same",
+    "text": "null in ()",
+    "stable": "yes",
     "escaped": "-",
     "json": {
      "op": "in",
      "args": [
       null,
-      {}
+      []
      ]
     }
    },
    "null-null-not-in-empty-list": {
     "to_json": "ok",
-    "vs_case": "/args/0/args/1: `[]` vs `{}`",
-    "text": "null not in ({})",
-    "stable": "/args/0/args/1: `{}` vs `[\"type=<ExpressionType.INSTANCE: 'instance'> cl...`",
+    "vs_case": "same",
+    "text": "null not in ()",
+    "stable": "yes",
     "escaped": "-",
     "json": {
      "op": "not",
@@ -4104,7 +4104,7 @@
        "op": "in",
        "args": [
         null,
-        {}
+        []
        ]
       }
      ]
@@ -9819,9 +9819,9 @@
    },
    "10-protected-areas": {
     "css_to_json": "ok",
-    "vs_spec": "/stylingRules/0/nestedRules/0/symbolizer/stroke/center: missing",
+    "vs_spec": "same",
     "stable": "yes",
-    "json_trip": "/stylingRules/0/nestedRules/0/symbolizer/stroke/center: missing",
+    "json_trip": "yes",
     "json": {
      "metadata": {
       "title": "Protected areas by class",
@@ -9893,7 +9893,7 @@
            "width": {
             "px": 7.0
            },
-           "centerLine": {
+           "center": {
             "color": [
              47,
              93,
@@ -9979,7 +9979,7 @@
            "width": {
             "px": 5.0
            },
-           "centerLine": {
+           "center": {
             "color": [
              138,
              94,
@@ -10059,7 +10059,7 @@
            "width": {
             "px": 5.0
            },
-           "centerLine": {
+           "center": {
             "color": [
              154,
              51,

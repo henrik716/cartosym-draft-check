@@ -1,6 +1,6 @@
 # CartoSym draft requirements vs implementations
 
-Generated 2026-11-29 with libCartoSym (cs-canif built from ecere/libCartoSym main @ e9342b6 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.6.7.
+Generated 2026-11-30 with libCartoSym (cs-canif built from ecere/libCartoSym main @ e9342b6 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.8.1.
 
 Expected values are what the **draft requirement** says. `FAIL` means the implementation disagrees with the draft, which may mean the draft or the implementation is wrong. pycartosym does not evaluate expressions, so for expression cases it is checked on converting them to CQL2-JSON (see below). The draft renderer is `cartosym_draft` in this repository, which implements the draft requirements; a FAIL there means it does not do what the draft says.
 
@@ -10,7 +10,7 @@ Expected values are what the **draft requirement** says. `FAIL` means the implem
 |---|---|---|---|---|---|
 | draft renderer | 149 | 0 | 0 | 0 | 0 |
 | libCartoSym | 133 | 12 | 0 | 0 | 0 |
-| pycartosym | 138 | 6 | 0 | 0 | 1 |
+| pycartosym | 141 | 3 | 0 | 0 | 1 |
 
 ## How the cases are run
 
@@ -221,9 +221,9 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 | neq-selector-and | `[a <> 1 and b <> 2] { opacity: 0.5; }` | `valid` | pass: valid | pass: valid | - |
 | null-in-null-element | `5 in (1, null)` | `null` | pass: null | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
 | null-in-found-with-null-element | `1 in (1, null)` | `true` | pass: true | pass: converts to the case's CQL2-JSON | pass: true _(CQL2-JSON)_ |
-| null-in-empty-list | `5 in ()` | `false` | pass: false | FAIL: converts to `{"op": "in", "args": [5, {}]}`, case has `{"op": "in", "args": [5, []]}` | pass: false _(CQL2-JSON)_ |
-| null-null-in-empty-list | `null in ()` | `false` | pass: false | FAIL: converts to `{"op": "in", "args": [null, {}]}`, case has `{"op": "in", "args": [null, []]}` | pass: false _(CQL2-JSON)_ |
-| null-null-not-in-empty-list | `null not in ()` | `true` | pass: true | FAIL: converts to `{"op": "not", "args": [{"op": "in", "args": [null, {}]}]}`, case has `{"op": "not", "args": [{"op": "in", "args": [null, []]}]}` | pass: true _(CQL2-JSON)_ |
+| null-in-empty-list | `5 in ()` | `false` | pass: false | pass: converts to the case's CQL2-JSON | pass: false _(CQL2-JSON)_ |
+| null-null-in-empty-list | `null in ()` | `false` | pass: false | pass: converts to the case's CQL2-JSON | pass: false _(CQL2-JSON)_ |
+| null-null-not-in-empty-list | `null not in ()` | `true` | pass: true | pass: converts to the case's CQL2-JSON | pass: true _(CQL2-JSON)_ |
 
 ### `/req/core/scale`
 

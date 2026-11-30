@@ -2553,8 +2553,8 @@
     "detail": "false"
    },
    "pycartosym": {
-    "verdict": "FAIL",
-    "detail": "converts to `{\"op\": \"in\", \"args\": [5, {}]}`, case has `{\"op\": \"in\", \"args\": [5, []]}`"
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
    },
    "draft renderer": {
     "verdict": "pass",
@@ -2579,8 +2579,8 @@
     "detail": "false"
    },
    "pycartosym": {
-    "verdict": "FAIL",
-    "detail": "converts to `{\"op\": \"in\", \"args\": [null, {}]}`, case has `{\"op\": \"in\", \"args\": [null, []]}`"
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
    },
    "draft renderer": {
     "verdict": "pass",
@@ -2610,8 +2610,8 @@
     "detail": "true"
    },
    "pycartosym": {
-    "verdict": "FAIL",
-    "detail": "converts to `{\"op\": \"not\", \"args\": [{\"op\": \"in\", \"args\": [null, {}]}]}`, case has `{\"op\": \"not\", \"args\": [{\"op\": \"in\", \"args\": [null, []]}]}`"
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
    },
    "draft renderer": {
     "verdict": "pass",

@@ -1,6 +1,6 @@
 # Round trips through CQL2-JSON and CartoSym-JSON
 
-Generated 2026-11-29 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ e9342b6 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.6.7; the style examples are those of opengeospatial/cartographic-symbology at `fefe225` (branch `main`).
+Generated 2026-11-30 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ e9342b6 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.8.1; the style examples are those of opengeospatial/cartographic-symbology at `fefe225` (branch `main`).
 
 This checks conversion only: whether each implementation writes the same JSON as the case or the example, and whether converting back and forth gives the same JSON again. It does not evaluate anything; [`report.md`](report.md) has the evaluation results. A difference from a case or an example may be in the case, the example or the implementation.
 
@@ -9,13 +9,13 @@ This checks conversion only: whether each implementation writes the same JSON as
 | | libCartoSym | pycartosym |
 |---|---|---|
 | Expressions converted to CQL2-JSON (of 133) | 133 | 133 |
-| Same CQL2-JSON as the case (of the 87 cases that give one) | 85 | 84 |
-| Text → JSON → text → JSON gives the same JSON (of 133) | 127 | 130 |
+| Same CQL2-JSON as the case (of the 87 cases that give one) | 85 | 87 |
+| Text → JSON → text → JSON gives the same JSON (of 133) | 127 | 133 |
 | CQL2-JSON with `\u` escapes gives the same CQL2-Text (of the 4 cases with non-ASCII text) | 4 | 4 |
 | Examples converted from CartoSym-CSS to CartoSym-JSON (of 13) | 13 | 13 |
-| Same CartoSym-JSON as the example (of 13) | 6 | 12 |
+| Same CartoSym-JSON as the example (of 13) | 6 | 13 |
 | CSS → JSON → CSS → JSON gives the same JSON (of 13) | 12 | 13 |
-| The example's JSON → CSS → JSON gives it back (of 13) | 6 | 12 |
+| The example's JSON → CSS → JSON gives it back (of 13) | 6 | 13 |
 
 ## How they are run
 
@@ -285,9 +285,9 @@ This checks conversion only: whether each implementation writes the same JSON as
 | null-literal-is-null | `null is null` | ok | same | `null is null` | - | yes |
 | null-in-null-element | `5 in (1, null)` | ok | same | `5 in (1, null)` | - | yes |
 | null-in-found-with-null-element | `1 in (1, null)` | ok | same | `1 in (1, null)` | - | yes |
-| null-in-empty-list | `5 in ()` | ok | /args/1: `[]` vs `{}` | `5 in ({})` | - | /args/1: `{}` vs `["type=<ExpressionType.INSTANCE: 'instance'> cl...` |
-| null-null-in-empty-list | `null in ()` | ok | /args/1: `[]` vs `{}` | `null in ({})` | - | /args/1: `{}` vs `["type=<ExpressionType.INSTANCE: 'instance'> cl...` |
-| null-null-not-in-empty-list | `null not in ()` | ok | /args/0/args/1: `[]` vs `{}` | `null not in ({})` | - | /args/0/args/1: `{}` vs `["type=<ExpressionType.INSTANCE: 'instance'> cl...` |
+| null-in-empty-list | `5 in ()` | ok | same | `5 in ()` | - | yes |
+| null-null-in-empty-list | `null in ()` | ok | same | `null in ()` | - | yes |
+| null-null-not-in-empty-list | `null not in ()` | ok | same | `null not in ()` | - | yes |
 | null-div-by-zero | `1 / 0` | ok | - | `1 / 0` | - | yes |
 | null-int-div-by-zero | `7 div 0` | ok | - | `//(7, 0)` | - | yes |
 | null-mod-by-zero | `7 % 0` | ok | - | `7 % 0` | - | yes |
@@ -335,6 +335,6 @@ This checks conversion only: whether each implementation writes the same JSON as
 | 8-coverage-hillshading | ok | same | yes | yes |
 | 9-coverage-hillshading-opacity | ok | same | yes | yes |
 | 10-natural_earth_economies | ok | same | yes | yes |
-| 10-protected-areas | ok | /stylingRules/0/nestedRules/0/symbolizer/stroke/center: missing | yes | /stylingRules/0/nestedRules/0/symbolizer/stroke/center: missing |
+| 10-protected-areas | ok | same | yes | yes |
 | 11-natural_earth_continents | ok | same | yes | yes |
 | 11-rondane-overview | ok | same | yes | yes |
