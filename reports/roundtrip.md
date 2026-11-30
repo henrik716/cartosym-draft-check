@@ -1,6 +1,6 @@
 # Round trips through CQL2-JSON and CartoSym-JSON
 
-Generated 2026-11-25 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif from `cartosym` 0.0.1, `ecrt` 0.0.6) and pycartosym 0.6.7; the style examples are those of opengeospatial/cartographic-symbology at `fefe225`.
+Generated 2026-11-29 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif from `cartosym` 0.0.1, `ecrt` 0.0.6) and pycartosym 0.8.1; the style examples are those of opengeospatial/cartographic-symbology at `fefe225`.
 
 This checks conversion only: whether each implementation writes the same JSON as the case or the example, and whether converting back and forth gives the same JSON again. It does not evaluate anything; [`report.md`](report.md) has the evaluation results. A difference from a case or an example may be in the case, the example or the implementation.
 
@@ -8,14 +8,14 @@ This checks conversion only: whether each implementation writes the same JSON as
 
 | | libCartoSym | pycartosym |
 |---|---|---|
-| Expressions converted to CQL2-JSON (of 116) | 111 | 116 |
-| Same CQL2-JSON as the case (of the 76 cases that give one) | 55 | 76 |
-| Text → JSON → text → JSON gives the same JSON (of 116) | 63 | 116 |
+| Expressions converted to CQL2-JSON (of 133) | 128 | 133 |
+| Same CQL2-JSON as the case (of the 87 cases that give one) | 62 | 87 |
+| Text → JSON → text → JSON gives the same JSON (of 133) | 70 | 133 |
 | CQL2-JSON with `\u` escapes gives the same CQL2-Text (of the 4 cases with non-ASCII text) | 0 | 4 |
 | Examples converted from CartoSym-CSS to CartoSym-JSON (of 13) | 0 | 13 |
-| Same CartoSym-JSON as the example (of 13) | 0 | 12 |
+| Same CartoSym-JSON as the example (of 13) | 0 | 13 |
 | CSS → JSON → CSS → JSON gives the same JSON (of 13) | 0 | 13 |
-| The example's JSON → CSS → JSON gives it back (of 13) | 0 | 12 |
+| The example's JSON → CSS → JSON gives it back (of 13) | 0 | 13 |
 
 ## How they are run
 
@@ -145,6 +145,23 @@ This checks conversion only: whether each implementation writes the same JSON as
 | null-is-null | `(null + 1) is null` | ok | /args/0/args/0: `null` vs `{"property": "null"}` | `null + 1 IS null` | - | yes |
 | null-literal | `null` | ok | /: `null` vs `{"property": "null"}` | `null` | - | yes |
 | null-literal-is-null | `null is null` | ok | /args/0: `null` vs `{"property": "null"}` | `null IS null` | - | yes |
+| null-in-null-element | `5 in (1, null)` | ok | /args/1/1: `null` vs `{"property": "null"}` | `5 IN (1, null)` | - | yes |
+| null-in-found-with-null-element | `1 in (1, null)` | ok | /args/1/1: `null` vs `{"property": "null"}` | `1 IN (1, null)` | - | yes |
+| null-in-empty-list | `5 in ()` | ok | same | `5 IN ()` | - | yes |
+| null-null-in-empty-list | `null in ()` | ok | /args/0: `null` vs `{"property": "null"}` | `null IN ()` | - | yes |
+| null-null-not-in-empty-list | `null not in ()` | ok | /args: 1 items vs 2 | `null  ()` | - | /args: 2 items vs 0 |
+| null-div-by-zero | `1 / 0` | ok | - | `1 / 0` | - | yes |
+| null-int-div-by-zero | `7 div 0` | ok | - | `7 DIV 0` | - | yes |
+| null-mod-by-zero | `7 % 0` | ok | - | `7  0` | - | yes |
+| null-pow-zero-negative | `0 ^ (0 - 1)` | ok | - | `0 ^ 0 - 1` | - | /args/0: `0` vs `{"args": [0, 0], "op": "^"}` |
+| null-pow-negative-fraction | `(0 - 8) ^ 0.5` | ok | - | `0 - 8 ^ 0.5` | - | /args/0: `{"args": [0, 8], "op": "-"}` vs `0` |
+| null-pow-negative-integer | `(0 - 2) ^ 3` | ok | - | `0 - 2 ^ 3` | - | /args/0: `{"args": [0, 2], "op": "-"}` vs `0` |
+| null-sqrt-negative | `sqrt(-1)` | ok | same | `SQRT(-1)` | - | /op: `"sqrt"` vs `"SQRT"` |
+| null-log-zero | `log(0)` | ok | same | `LOG(0)` | - | /op: `"log"` vs `"LOG"` |
+| null-log10-negative | `log10(-1)` | ok | same | `LOG10(-1)` | - | /op: `"log10"` vs `"LOG10"` |
+| null-acos-out-of-domain | `acos(2)` | ok | same | `ACOS(2)` | - | /op: `"acos"` vs `"ACOS"` |
+| null-asin-out-of-domain | `asin(-1.5)` | ok | same | `ASIN(-1.5)` | - | /op: `"asin"` vs `"ASIN"` |
+| null-pow-function | `pow(-8, 0.5)` | ok | same | `-8 ^ 0.5` | - | /op: `"pow"` vs `"^"` |
 
 ### pycartosym
 
@@ -266,6 +283,23 @@ This checks conversion only: whether each implementation writes the same JSON as
 | null-is-null | `(null + 1) is null` | ok | same | `null + 1 is null` | - | yes |
 | null-literal | `null` | ok | same | `null` | - | yes |
 | null-literal-is-null | `null is null` | ok | same | `null is null` | - | yes |
+| null-in-null-element | `5 in (1, null)` | ok | same | `5 in (1, null)` | - | yes |
+| null-in-found-with-null-element | `1 in (1, null)` | ok | same | `1 in (1, null)` | - | yes |
+| null-in-empty-list | `5 in ()` | ok | same | `5 in ()` | - | yes |
+| null-null-in-empty-list | `null in ()` | ok | same | `null in ()` | - | yes |
+| null-null-not-in-empty-list | `null not in ()` | ok | same | `null not in ()` | - | yes |
+| null-div-by-zero | `1 / 0` | ok | - | `1 / 0` | - | yes |
+| null-int-div-by-zero | `7 div 0` | ok | - | `//(7, 0)` | - | yes |
+| null-mod-by-zero | `7 % 0` | ok | - | `7 % 0` | - | yes |
+| null-pow-zero-negative | `0 ^ (0 - 1)` | ok | - | `0 ^ (0 - 1)` | - | yes |
+| null-pow-negative-fraction | `(0 - 8) ^ 0.5` | ok | - | `(0 - 8) ^ 0.5` | - | yes |
+| null-pow-negative-integer | `(0 - 2) ^ 3` | ok | - | `(0 - 2) ^ 3` | - | yes |
+| null-sqrt-negative | `sqrt(-1)` | ok | same | `sqrt(-1)` | - | yes |
+| null-log-zero | `log(0)` | ok | same | `log(0)` | - | yes |
+| null-log10-negative | `log10(-1)` | ok | same | `log10(-1)` | - | yes |
+| null-acos-out-of-domain | `acos(2)` | ok | same | `acos(2)` | - | yes |
+| null-asin-out-of-domain | `asin(-1.5)` | ok | same | `asin(-1.5)` | - | yes |
+| null-pow-function | `pow(-8, 0.5)` | ok | same | `pow(-8, 0.5)` | - | yes |
 
 ## Styles
 
@@ -301,6 +335,6 @@ This checks conversion only: whether each implementation writes the same JSON as
 | 8-coverage-hillshading | ok | same | yes | yes |
 | 9-coverage-hillshading-opacity | ok | same | yes | yes |
 | 10-natural_earth_economies | ok | same | yes | yes |
-| 10-protected-areas | ok | /stylingRules/0/nestedRules/0/symbolizer/stroke/center: missing | yes | /stylingRules/0/nestedRules/0/symbolizer/stroke/center: missing |
+| 10-protected-areas | ok | same | yes | yes |
 | 11-natural_earth_continents | ok | same | yes | yes |
 | 11-rondane-overview | ok | same | yes | yes |

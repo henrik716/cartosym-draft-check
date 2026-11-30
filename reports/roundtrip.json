@@ -1865,6 +1865,271 @@
      ],
      "op": "isNull"
     }
+   },
+   "null-in-null-element": {
+    "to_json": "ok",
+    "vs_case": "/args/1/1: `null` vs `{\"property\": \"null\"}`",
+    "text": "5 IN (1, null)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "args": [
+      5,
+      [
+       1,
+       {
+        "property": "null"
+       }
+      ]
+     ],
+     "op": "in"
+    }
+   },
+   "null-in-found-with-null-element": {
+    "to_json": "ok",
+    "vs_case": "/args/1/1: `null` vs `{\"property\": \"null\"}`",
+    "text": "1 IN (1, null)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "args": [
+      1,
+      [
+       1,
+       {
+        "property": "null"
+       }
+      ]
+     ],
+     "op": "in"
+    }
+   },
+   "null-in-empty-list": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "5 IN ()",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "args": [
+      5,
+      []
+     ],
+     "op": "in"
+    }
+   },
+   "null-null-in-empty-list": {
+    "to_json": "ok",
+    "vs_case": "/args/0: `null` vs `{\"property\": \"null\"}`",
+    "text": "null IN ()",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "args": [
+      {
+       "property": "null"
+      },
+      []
+     ],
+     "op": "in"
+    }
+   },
+   "null-null-not-in-empty-list": {
+    "to_json": "ok",
+    "vs_case": "/args: 1 items vs 2",
+    "text": "null  ()",
+    "stable": "/args: 2 items vs 0",
+    "escaped": "-",
+    "json": {
+     "args": [
+      {
+       "property": "null"
+      },
+      []
+     ],
+     "op": null
+    }
+   },
+   "null-div-by-zero": {
+    "to_json": "ok",
+    "vs_case": "-",
+    "text": "1 / 0",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "args": [
+      1,
+      0
+     ],
+     "op": "/"
+    }
+   },
+   "null-int-div-by-zero": {
+    "to_json": "ok",
+    "vs_case": "-",
+    "text": "7 DIV 0",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "args": [
+      7,
+      0
+     ],
+     "op": "div"
+    }
+   },
+   "null-mod-by-zero": {
+    "to_json": "ok",
+    "vs_case": "-",
+    "text": "7  0",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "args": [
+      7,
+      0
+     ],
+     "op": null
+    }
+   },
+   "null-pow-zero-negative": {
+    "to_json": "ok",
+    "vs_case": "-",
+    "text": "0 ^ 0 - 1",
+    "stable": "/args/0: `0` vs `{\"args\": [0, 0], \"op\": \"^\"}`",
+    "escaped": "-",
+    "json": {
+     "args": [
+      0,
+      {
+       "args": [
+        0,
+        1
+       ],
+       "op": "-"
+      }
+     ],
+     "op": "^"
+    }
+   },
+   "null-pow-negative-fraction": {
+    "to_json": "ok",
+    "vs_case": "-",
+    "text": "0 - 8 ^ 0.5",
+    "stable": "/args/0: `{\"args\": [0, 8], \"op\": \"-\"}` vs `0`",
+    "escaped": "-",
+    "json": {
+     "args": [
+      {
+       "args": [
+        0,
+        8
+       ],
+       "op": "-"
+      },
+      0.5
+     ],
+     "op": "^"
+    }
+   },
+   "null-pow-negative-integer": {
+    "to_json": "ok",
+    "vs_case": "-",
+    "text": "0 - 2 ^ 3",
+    "stable": "/args/0: `{\"args\": [0, 2], \"op\": \"-\"}` vs `0`",
+    "escaped": "-",
+    "json": {
+     "args": [
+      {
+       "args": [
+        0,
+        2
+       ],
+       "op": "-"
+      },
+      3
+     ],
+     "op": "^"
+    }
+   },
+   "null-sqrt-negative": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "SQRT(-1)",
+    "stable": "/op: `\"sqrt\"` vs `\"SQRT\"`",
+    "escaped": "-",
+    "json": {
+     "args": [
+      -1
+     ],
+     "op": "sqrt"
+    }
+   },
+   "null-log-zero": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "LOG(0)",
+    "stable": "/op: `\"log\"` vs `\"LOG\"`",
+    "escaped": "-",
+    "json": {
+     "args": [
+      0
+     ],
+     "op": "log"
+    }
+   },
+   "null-log10-negative": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "LOG10(-1)",
+    "stable": "/op: `\"log10\"` vs `\"LOG10\"`",
+    "escaped": "-",
+    "json": {
+     "args": [
+      -1
+     ],
+     "op": "log10"
+    }
+   },
+   "null-acos-out-of-domain": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "ACOS(2)",
+    "stable": "/op: `\"acos\"` vs `\"ACOS\"`",
+    "escaped": "-",
+    "json": {
+     "args": [
+      2
+     ],
+     "op": "acos"
+    }
+   },
+   "null-asin-out-of-domain": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "ASIN(-1.5)",
+    "stable": "/op: `\"asin\"` vs `\"ASIN\"`",
+    "escaped": "-",
+    "json": {
+     "args": [
+      -1.5
+     ],
+     "op": "asin"
+    }
+   },
+   "null-pow-function": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "-8 ^ 0.5",
+    "stable": "/op: `\"pow\"` vs `\"^\"`",
+    "escaped": "-",
+    "json": {
+     "args": [
+      -8,
+      0.5
+     ],
+     "op": "pow"
+    }
    }
   },
   "pycartosym": {
@@ -3742,6 +4007,268 @@
      "op": "isNull",
      "args": [
       null
+     ]
+    }
+   },
+   "null-in-null-element": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "5 in (1, null)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "in",
+     "args": [
+      5,
+      [
+       1,
+       null
+      ]
+     ]
+    }
+   },
+   "null-in-found-with-null-element": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "1 in (1, null)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "in",
+     "args": [
+      1,
+      [
+       1,
+       null
+      ]
+     ]
+    }
+   },
+   "null-in-empty-list": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "5 in ()",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "in",
+     "args": [
+      5,
+      []
+     ]
+    }
+   },
+   "null-null-in-empty-list": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "null in ()",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "in",
+     "args": [
+      null,
+      []
+     ]
+    }
+   },
+   "null-null-not-in-empty-list": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "null not in ()",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "not",
+     "args": [
+      {
+       "op": "in",
+       "args": [
+        null,
+        []
+       ]
+      }
+     ]
+    }
+   },
+   "null-div-by-zero": {
+    "to_json": "ok",
+    "vs_case": "-",
+    "text": "1 / 0",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "/",
+     "args": [
+      1,
+      0
+     ]
+    }
+   },
+   "null-int-div-by-zero": {
+    "to_json": "ok",
+    "vs_case": "-",
+    "text": "//(7, 0)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "//",
+     "args": [
+      7,
+      0
+     ]
+    }
+   },
+   "null-mod-by-zero": {
+    "to_json": "ok",
+    "vs_case": "-",
+    "text": "7 % 0",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "%",
+     "args": [
+      7,
+      0
+     ]
+    }
+   },
+   "null-pow-zero-negative": {
+    "to_json": "ok",
+    "vs_case": "-",
+    "text": "0 ^ (0 - 1)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "^",
+     "args": [
+      0,
+      {
+       "op": "-",
+       "args": [
+        0,
+        1
+       ]
+      }
+     ]
+    }
+   },
+   "null-pow-negative-fraction": {
+    "to_json": "ok",
+    "vs_case": "-",
+    "text": "(0 - 8) ^ 0.5",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "^",
+     "args": [
+      {
+       "op": "-",
+       "args": [
+        0,
+        8
+       ]
+      },
+      0.5
+     ]
+    }
+   },
+   "null-pow-negative-integer": {
+    "to_json": "ok",
+    "vs_case": "-",
+    "text": "(0 - 2) ^ 3",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "^",
+     "args": [
+      {
+       "op": "-",
+       "args": [
+        0,
+        2
+       ]
+      },
+      3
+     ]
+    }
+   },
+   "null-sqrt-negative": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "sqrt(-1)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "sqrt",
+     "args": [
+      -1
+     ]
+    }
+   },
+   "null-log-zero": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "log(0)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "log",
+     "args": [
+      0
+     ]
+    }
+   },
+   "null-log10-negative": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "log10(-1)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "log10",
+     "args": [
+      -1
+     ]
+    }
+   },
+   "null-acos-out-of-domain": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "acos(2)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "acos",
+     "args": [
+      2
+     ]
+    }
+   },
+   "null-asin-out-of-domain": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "asin(-1.5)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "asin",
+     "args": [
+      -1.5
+     ]
+    }
+   },
+   "null-pow-function": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "pow(-8, 0.5)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "pow",
+     "args": [
+      -8,
+      0.5
      ]
     }
    }
@@ -5642,9 +6169,9 @@
    },
    "10-protected-areas": {
     "css_to_json": "ok",
-    "vs_spec": "/stylingRules/0/nestedRules/0/symbolizer/stroke/center: missing",
+    "vs_spec": "same",
     "stable": "yes",
-    "json_trip": "/stylingRules/0/nestedRules/0/symbolizer/stroke/center: missing",
+    "json_trip": "yes",
     "json": {
      "metadata": {
       "title": "Protected areas by class",
@@ -5716,7 +6243,7 @@
            "width": {
             "px": 7.0
            },
-           "centerLine": {
+           "center": {
             "color": [
              47,
              93,
@@ -5802,7 +6329,7 @@
            "width": {
             "px": 5.0
            },
-           "centerLine": {
+           "center": {
             "color": [
              138,
              94,
@@ -5882,7 +6409,7 @@
            "width": {
             "px": 5.0
            },
-           "centerLine": {
+           "center": {
             "color": [
              154,
              51,

@@ -76,7 +76,7 @@ requires-dist = [
     { name = "ecrt", specifier = "==0.0.6" },
     { name = "jsonschema", specifier = ">=4.18" },
     { name = "pillow", specifier = ">=11.0" },
-    { name = "pycartosym", extras = ["all"], specifier = "==0.6.7" },
+    { name = "pycartosym", extras = ["all"], specifier = "==0.8.1" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "resvg-py", specifier = "==0.5.0" },
 ]
@@ -472,16 +472,16 @@ wheels = [
 
 [[package]]
 name = "pycartosym"
-version = "0.6.7"
+version = "0.8.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "antlr4-python3-runtime" },
     { name = "jsonschema" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/1b/23/b7190170e494af656e59a0504332efa7b8fc6245afd4d4109041f148c64b/pycartosym-0.6.7.tar.gz", hash = "sha256:3088dea2642ae14e6cd2e88cbe2f0a7edadeb5d1ef37fb085fed6baacb14e56d", size = 412191, upload-time = "2026-11-24T08:38:04.611Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/51/81/c3018513b1ae4d073e99f326aca85d85569cdb5c127ceee0e43a1ee925f3/pycartosym-0.8.1.tar.gz", hash = "sha256:382eabd7284b12692e38d86e1dc9126218d7c8104d61a3973315b7a7761ff131", size = 599267, upload-time = "2026-11-30T05:37:26.822Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/45/14/7d4eb7b44498c2546c19626e5fb589f6fea8705f3128cb739681593d4349/pycartosym-0.6.7-py3-none-any.whl", hash = "sha256:6286f1cfcfe871e7a96f227c8bd460dda2cc75dc2db0ff72b236f2677a51254f", size = 314765, upload-time = "2026-11-24T08:38:02.495Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/ca/c077310d1b2de07860a4fe98f9cdb1ba5e79f8a00e868fa0f951e5443834/pycartosym-0.8.1-py3-none-any.whl", hash = "sha256:90b2a6d28ba453975fd4f346b7630b495545c0176baf2cc7175f157cf57a81ed", size = 533842, upload-time = "2026-11-30T05:37:25.319Z" },
 ]
 
 [package.optional-dependencies]
