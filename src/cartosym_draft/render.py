@@ -683,6 +683,7 @@ class _Label:
     spacing: float = 0.0  # minSpacing in pixels
     viz_pass: int = 0  # the visualization pass the label comes from
     boxes: tuple = ()  # for a label along a curving line: boxes along it, tighter than `box`
+    anchor: tuple | None = None  # on a line: (line id, start, end) of the label along it, for minSpacing
 
 
 _FONT_FILES = {"arial": "arial", "tahoma": "tahoma", "times new roman": "times", "verdana": "verdana"}
@@ -722,23 +723,8 @@ def _label_size(el: dict, view: View, opts: Options) -> tuple[float, float]:
     return f.getlength(text) / 4, (ascent + descent) / 4
 
 
-def _along(points: list[tuple[float, float]], first: float, step: float) -> list[tuple[float, float, float]]:
-    """Positions (x, y, angle in degrees) every *step* px along a polyline, starting at *first*."""
-    out, travelled, target = [], 0.0, first
-    for (x0, y0), (x1, y1) in zip(points, points[1:]):
-        seg = math.hypot(x1 - x0, y1 - y0)
-        while seg > 0 and target <= travelled + seg:
-            t = (target - travelled) / seg
-            ang = math.degrees(math.atan2(y1 - y0, x1 - x0))
-            if ang > 90 or ang < -90:  # keep text upright
-                ang += 180
-            out.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, ang))
-            target += step
-        travelled += seg
-    return out
-
-
 _LABEL_PATHS = itertools.count()  # ids of the <path>s that curved labels follow, unique in a document
+_LABEL_LINES = itertools.count()  # ids of the lines labels are laid along, to measure minSpacing along them
 _MAX_BEND = 30.0  # degrees between steps of half the label height: where the line bends more, no label
 
 
@@ -798,12 +784,9 @@ def _join_lines(lines: list) -> list:
     return out
 
 
-def _curved_candidates(elements: list[dict], lines, spacing: float | None, view: View, mul: float,
-                       opts: Options) -> list[tuple]:
-    """(svg, box, boxes) for each place along the lines where a label is laid along the line: the graphics
-    as a whole along their x axis, Text bent glyph by glyph, other graphics turned to the line where they
-    are. Kept upright; left out where the line is shorter than the label or bends too sharply."""
-    parts = []  # (element, x offset, y offset, left edge along x, width, height)
+def _label_parts(elements: list[dict], view: View, opts: Options) -> list[tuple]:
+    """(element, x offset, y offset, left edge along x, width, height) for each graphical element of a label."""
+    parts = []
     for el in elements:
         ox, oy = _offset(el, view)
         if el.get("type", "Text") == "Text":
@@ -814,80 +797,241 @@ def _curved_candidates(elements: list[dict], lines, spacing: float | None, view:
                 if el.get("type", "Dot") == "Dot" else max(_image_size(el, view)[:2])
             left = ox - w / 2
         parts.append((el, ox, oy, left, w, h))
-    x_min = min(p[3] for p in parts)
-    x_max = max(p[3] + p[4] for p in parts)
-    height = max(p[5] for p in parts)
+    return parts
+
+
+def _extent(group: list[tuple]) -> tuple[float, float, float]:
+    """(x min, x max, height) of label parts: their extent along the label's x axis."""
+    return min(p[3] for p in group), max(p[3] + p[4] for p in group), max(p[5] for p in group)
+
+
+def _clip(points: list[tuple[float, float]], width: float, height: float) -> list[list[tuple[float, float]]]:
+    """The parts of a polyline (in pixels) inside the map, each segment clipped as by Liang–Barsky."""
+    pieces: list[list[tuple[float, float]]] = []
+    cur: list[tuple[float, float]] = []
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        dx, dy = x1 - x0, y1 - y0
+        t0, t1 = 0.0, 1.0
+        for p, q in ((-dx, x0), (dx, width - x0), (-dy, y0), (dy, height - y0)):
+            if p == 0:
+                if q < 0:
+                    t0, t1 = 1.0, 0.0  # parallel to this edge and outside it
+            elif p < 0:
+                t0 = max(t0, q / p)
+            else:
+                t1 = min(t1, q / p)
+        if t0 > t1:
+            if cur:
+                pieces.append(cur)
+                cur = []
+            continue
+        a, b = (x0 + dx * t0, y0 + dy * t0), (x0 + dx * t1, y0 + dy * t1)
+        if not cur or math.dist(cur[-1], a) > 1e-9:
+            if cur:
+                pieces.append(cur)
+            cur = [a]
+        cur.append(b)
+        if t1 < 1.0:  # leaves the map
+            pieces.append(cur)
+            cur = []
+    if cur:
+        pieces.append(cur)
+    return [p for p in pieces if len(p) >= 2]
+
+
+def _curved_candidates(elements: list[dict], lines, spacing: float | None, view: View, mul: float,
+                       opts: Options, alternate: bool = False, curves: bool = True) -> list[tuple]:
+    """(svg, box, boxes, anchor) for each place along the lines where a label is laid along the line: the
+    graphics as a whole along their x axis, Text bent glyph by glyph, other graphics turned to the line where
+    they are. Kept upright; left out where the line is shorter than the label or bends too sharply.
+
+    With *alternate* (`placement.alternate`, proposed on #142, not in the draft text): each repetition holds
+    one element, in the order of the elements (shield, name, shield, name …), each placed by its own
+    `position` from its own place on the line; without a spacing there is one repetition, with all of them.
+
+    With *curves* false (`placement.curvesWithLine: false`, Jérôme on #142, not in the draft text): each Text
+    is not bent but turned to the direction of the line at its middle, as an Image is."""
+    parts = _label_parts(elements, view, opts)
+    groups = [[p] for p in parts] if alternate and spacing and len(parts) > 1 else [parts]
+    extents = [_extent(g) for g in groups]
     pad = 2.0
     out = []
-    for line in lines:
-        screen = [view.xy(*p[:2]) for p in line]
+    # Labels are laid along the part of each line inside the map, so that their repetitions are placed from what
+    # is shown (a line crossing the edge would otherwise lose the repetitions that fall across it).
+    for screen in (piece for line in lines for piece in _clip([view.xy(*p[:2]) for p in line], view.width,
+                                                               view.height)):
+        line_id = next(_LABEL_LINES)
         length = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(screen, screen[1:]))
-        # Repetitions every `spacing`, centred on the line, so a line shorter than that gets one in its middle.
-        n = max(1, int(length // spacing)) if spacing else 1
-        centres = [length / 2 + (i - (n - 1) / 2) * spacing for i in range(n)] if spacing else [length / 2]
-        for d in centres:
-            a, b = d + x_min - pad, d + x_max + pad
-            if a < 0 or b > length:
-                continue  # the line is shorter than the label there
-            path = _cut(screen, a, b)
-            if len(path) < 2:
-                continue
-            if path[-1][0] < path[0][0]:
-                path = path[::-1]  # upright: the label reads from left to right
-            span = b - a
-            step = max(height / 2, 2.0)
-            samples = [_point_at(path, i * step) for i in range(int(span // step) + 1)] + [_point_at(path, span)]
-            dirs = [math.degrees(math.atan2(q[1] - p[1], q[0] - p[0])) for p, q in zip(samples, samples[1:])
-                    if math.dist(p[:2], q[:2]) > 0.5]
-            if any(abs((d2 - d1 + 180) % 360 - 180) > _MAX_BEND for d1, d2 in zip(dirs, dirs[1:])):
-                continue  # bends too sharply for the label
-            pid = f"lp{next(_LABEL_PATHS)}"
-            d_attr = "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in path)
-            frags = [f'<path id="{pid}" d="{d_attr}" fill="none" stroke="none"/>']
-            for el, ox, oy, left, w, h in parts:
-                at = ox - x_min + pad  # the element's anchor, as a distance along the path
-                if el.get("type", "Text") == "Text":
-                    frags.append(f'<text dy="{oy:.2f}" {_text_style(el, view, mul, opts)}>'
-                                 f'<textPath href="#{pid}" startOffset="{at:.2f}">'
-                                 f'{html.escape(str(el.get("text", "")))}</textPath></text>')
-                else:
-                    px, py, ang = _point_at(path, at)
-                    flat = {**el, "position": [{"px": 0}, {"px": oy}]}
-                    frags.append(f'<g transform="rotate({ang:.1f} {px:.1f} {py:.1f})">'
-                                 + "".join(_marker_paint({"elements": [flat]}, px, py, view, mul, opts)) + "</g>")
-            r = height / 2
-            boxes = tuple((x - r, y - r, x + r, y + r) for x, y, _ in samples)
-            box = (min(bx[0] for bx in boxes), min(bx[1] for bx in boxes),
-                   max(bx[2] for bx in boxes), max(bx[3] for bx in boxes))
-            out.append(("".join(frags), box, boxes))
+        if not spacing:
+            c = _laid_along(screen, length, length / 2, groups[0], extents[0], line_id, pad, view, mul, opts, curves)
+            out += [c] if c else []
+            continue
+        # Repetitions with a gap of at least `spacing` between their bounds along the line (minSpacing between
+        # bounds, as proposed on #142): the first at the place nearest the middle of the line where it fits, then
+        # outwards both ways, each at the first place where it fits after a gap of `spacing` from the previous.
+        # A label's x = 0 is at its start along the line minus its left bound.
+        def fit(start: float, gi: int, direction: int, limit: float):
+            """The first repetition with group *gi* from *start* (its left bound along the line), stepping in
+            *direction* (+1, -1, or 0 for outwards both ways) no further than *limit* px."""
+            x_min, x_max = extents[gi][:2]
+            w = x_max - x_min
+            moves = itertools.chain.from_iterable((k, -k) for k in itertools.count(1)) if direction == 0 \
+                else (direction * k for k in itertools.count(1))
+            offset = 0
+            while abs(offset) * _SLIDE <= limit:
+                s = start + offset * _SLIDE
+                inside = 0 <= s and s + w <= length
+                if direction and not inside:
+                    return None  # past the end of the line
+                if inside:
+                    c = _laid_along(screen, length, s - x_min, groups[gi], extents[gi], line_id, pad, view, mul,
+                                    opts, curves)
+                    if c:
+                        return c, s, s + w
+                offset = next(moves)
+            return None
+
+        n = len(groups)
+        w0 = extents[0][1] - extents[0][0]
+        first = fit((length - w0) / 2, 0, 0, length)
+        if not first:
+            continue
+        out.append(first[0])
+        gi, end = 0, first[2]
+        while True:
+            gi = (gi + 1) % n
+            f = fit(end + spacing, gi, 1, length)
+            if not f:
+                break
+            out.append(f[0])
+            end = f[2]
+        gi, start = 0, first[1]
+        while True:
+            gi = (gi - 1) % n
+            w = extents[gi][1] - extents[gi][0]
+            f = fit(start - spacing - w, gi, -1, length)
+            if not f:
+                break
+            out.append(f[0])
+            start = f[1]
     return out
 
 
+_SLIDE = 2.0  # px: how far a label along a line is moved to find the next place where it fits
+
+
+def _laid_along(screen, length: float, d: float, group: list[tuple], extent: tuple, line_id: int, pad: float,
+                view: View, mul: float, opts: Options, curves: bool) -> tuple | None:
+    """(svg, box, boxes, anchor) of a label laid along the line *screen* with its x = 0 at the distance *d*
+    along it; None where the line is shorter than the label there, bends too sharply, or the label would cross
+    the edge of the map."""
+    x_min, x_max, height = extent
+    a, b = d + x_min - pad, d + x_max + pad
+    if a < 0 or b > length:
+        return None  # the line is shorter than the label there
+    path = _cut(screen, a, b)
+    if len(path) < 2:
+        return None
+    if path[-1][0] < path[0][0]:
+        path = path[::-1]  # upright: the label reads from left to right
+    span = b - a
+    step = max(height / 2, 2.0)
+    samples = [_point_at(path, i * step) for i in range(int(span // step) + 1)] + [_point_at(path, span)]
+    dirs = [math.degrees(math.atan2(q[1] - p[1], q[0] - p[0])) for p, q in zip(samples, samples[1:])
+            if math.dist(p[:2], q[:2]) > 0.5]
+    if any(abs((d2 - d1 + 180) % 360 - 180) > _MAX_BEND for d1, d2 in zip(dirs, dirs[1:])):
+        return None  # bends too sharply for the label
+    r = height / 2
+    centres = [(x, y) for x, y, _ in samples]
+    if not curves:  # each straight Text covers its chord, not the bends of the line under it
+        centres = []
+        for el, ox, oy, left, w, h in group:
+            lo, hi = left - x_min, left + w - x_min + 2 * pad  # along the path, padded at both ends
+            n = int((hi - lo) // step) + 1
+            if el.get("type", "Text") == "Text":
+                px, py, ang = _point_at(path, (lo + hi) / 2)
+                c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+                centres += [(px + c * (lo + i * (hi - lo) / n - (lo + hi) / 2),
+                             py + s * (lo + i * (hi - lo) / n - (lo + hi) / 2)) for i in range(n + 1)]
+            else:
+                centres += [_point_at(path, lo + i * (hi - lo) / n)[:2] for i in range(n + 1)]
+    boxes = tuple((x - r, y - r, x + r, y + r) for x, y in centres)
+    box = (min(bx[0] for bx in boxes), min(bx[1] for bx in boxes),
+           max(bx[2] for bx in boxes), max(bx[3] for bx in boxes))
+    if box[0] < 0 or box[1] < 0 or box[2] > view.width or box[3] > view.height:
+        return None  # would be cut off at the edge of the map
+    pid = f"lp{next(_LABEL_PATHS)}"
+    d_attr = "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in path)
+    frags = [f'<path id="{pid}" d="{d_attr}" fill="none" stroke="none"/>']
+    for el, ox, oy, left, w, h in group:
+        at = ox - x_min + pad  # the element's anchor, as a distance along the path
+        if el.get("type", "Text") == "Text" and not curves:
+            mid = left + w / 2  # turned to the line at the middle of the text, drawn straight
+            px, py, ang = _point_at(path, mid - x_min + pad)
+            frags.append(f'<g transform="rotate({ang:.1f} {px:.1f} {py:.1f})">'
+                         + _text(el, px + ox - mid, py + oy, view, mul, opts) + "</g>")
+        elif el.get("type", "Text") == "Text":
+            frags.append(f'<text dy="{oy:.2f}" {_text_style(el, view, mul, opts)}>'
+                         f'<textPath href="#{pid}" startOffset="{at:.2f}">'
+                         f'{html.escape(str(el.get("text", "")))}</textPath></text>')
+        else:
+            px, py, ang = _point_at(path, at)
+            flat = {**el, "position": [{"px": 0}, {"px": oy}]}
+            frags.append(f'<g transform="rotate({ang:.1f} {px:.1f} {py:.1f})">'
+                         + "".join(_marker_paint({"elements": [flat]}, px, py, view, mul, opts)) + "</g>")
+    # The label's bounds along the line, so that minSpacing is measured along it (_repetition_gap).
+    return "".join(frags), box, boxes, (line_id, d + x_min, d + x_max)
+
+
 def _label_candidates(label: dict, pts, lines, polys, view: View, mul: float, opts: Options) -> list[tuple]:
-    """(svg, box, boxes) for each place a label would go; repeated along lines."""
+    """(svg, box, boxes, anchor) for each place a label would go; repeated along lines."""
     placement = label.get("placement") or {}
     unit = "m" if opts.label_spacing_units == "m" else "px"
     min_sp = placement.get("minSpacing")
     if not isinstance(min_sp, (int, float)):
         min_sp = placement.get("maxSpacing")  # repeat at most every maxSpacing where space allows
     spacing = to_px({unit: min_sp}, view) if isinstance(min_sp, (int, float)) else None
-    anchors: list[tuple[float, float, float]] = [(*view.xy(*p[:2]), 0.0) for p in pts]
-    anchors += [(*view.xy(*_centroid(poly)), 0.0) for poly in polys]
+    # (x, y, angle, the label's (line id, start, end) along a line or None)
+    anchors: list[tuple] = [(*view.xy(*p[:2]), 0.0, None) for p in pts]
+    anchors += [(*view.xy(*_centroid(poly)), 0.0, None) for poly in polys]
+    elements = [el for el in label.get("elements") or [] if isinstance(el, dict)]
     curved: list[tuple] = []
     if opts.label_lines == "curved" and lines:
-        elements = [el for el in label.get("elements") or [] if isinstance(el, dict)]
-        curved = _curved_candidates(elements, lines, spacing, view, mul, opts) if elements else []
+        alternate = placement.get("alternate") is True
+        curves = placement.get("curvesWithLine") is not False
+        curved = _curved_candidates(elements, lines, spacing, view, mul, opts, alternate, curves) \
+            if elements else []
         lines = []
+    x_min, x_max, _ = _extent(_label_parts(elements, view, opts)) if elements and lines else (0.0, 0.0, 0.0)
+
+    def upright(ang: float) -> tuple[float, bool]:
+        return (ang + 180, True) if ang > 90 or ang < -90 else (ang, False)
+
     for line in lines:
         screen = [view.xy(*p[:2]) for p in line]
+        if len(screen) < 2:
+            continue
+        line_id = next(_LABEL_LINES)
         length = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(screen, screen[1:]))
         if spacing:
-            anchors += _along(screen, spacing / 2, spacing)
+            # Repetitions with a gap of `spacing` between their bounds, the label turned to the line where it is
+            # placed and kept upright, so that its x axis runs backwards along the line where it is turned round.
+            w = x_max - x_min
+            n = max(1, int((length + spacing) // max(w + spacing, 1.0)))
+            for k in range(n):
+                s = (length - n * w - (n - 1) * spacing) / 2 + k * (w + spacing)
+                flipped = upright(_point_at(screen, s + w / 2)[2])[1]
+                d = s + x_max if flipped else s - x_min
+                x, y, raw = _point_at(screen, d)
+                anchors.append((x, y, raw + 180 if flipped else raw, (line_id, s, s + w)))
         else:
-            anchors += _along(screen, length / 2, length + 1)
+            x, y, raw = _point_at(screen, length / 2)
+            ang, flipped = upright(raw)
+            d = length / 2
+            span = (d - x_max, d - x_min) if flipped else (d + x_min, d + x_max)
+            anchors.append((x, y, ang, (line_id, *span)))
     out = []
-    elements = [el for el in label.get("elements") or [] if isinstance(el, dict)]
-    for x, y, ang in anchors:
+    for x, y, ang, along in anchors:
         # All of a label's graphics (Text, Dot, Image) are placed together, as one label.
         frags, boxes = [], []
         for el in elements:
@@ -911,16 +1055,29 @@ def _label_candidates(label: dict, pts, lines, polys, view: View, mul: float, op
         if ang:
             svg = f'<g transform="rotate({ang:.1f} {x:.1f} {y:.1f})">{svg}</g>'
         out.append((svg, (min(b[0] for b in boxes), min(b[1] for b in boxes),
-                          max(b[2] for b in boxes), max(b[3] for b in boxes)), ()))
+                          max(b[2] for b in boxes), max(b[3] for b in boxes)), (), along))
     return out + curved
-
-
-def _center(box) -> tuple[float, float]:
-    return ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
 
 
 def _overlaps(a, b) -> bool:
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def _box_gap(a, b) -> float:
+    """The shortest distance between two boxes; 0 where they touch or overlap."""
+    return math.hypot(max(0.0, b[0] - a[2], a[0] - b[2]), max(0.0, b[1] - a[3], a[1] - b[3]))
+
+
+def _repetition_gap(a: _Label, b: _Label, spacing: float) -> float:
+    """The distance between two repetitions of a label, for minSpacing, measured between their bounds (as proposed
+    on #142): along the line for two repetitions along the same line, otherwise the shortest distance between them
+    on the map (with the boxes along a curving line). Only computed in full where it may be under *spacing*."""
+    if a.anchor is not None and b.anchor is not None and a.anchor[0] == b.anchor[0]:
+        return max(b.anchor[1] - a.anchor[2], a.anchor[1] - b.anchor[2])
+    gap = _box_gap(a.box, b.box)
+    if gap >= spacing or not (a.boxes or b.boxes):
+        return gap
+    return min(_box_gap(x, y) for x in (a.boxes or (a.box,)) for y in (b.boxes or (b.box,)))
 
 
 def _label_overlap(a: _Label, b: _Label) -> bool:
@@ -1052,17 +1209,18 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
                     group["lines"] += lines
                     lines = []
                 # The Symbolizer opacity does not apply to labels (NOTE in /req/core/opacity).
-                for text, box, boxes in _label_candidates(label, pts, lines, polys, view, 1.0, opts):
-                    labels.append(_Label(prio, seq, len(items), text, box, (layer.id, content), spacing, vp, boxes))
+                for text, box, boxes, anchor in _label_candidates(label, pts, lines, polys, view, 1.0, opts):
+                    labels.append(_Label(prio, seq, len(items), text, box, (layer.id, content), spacing, vp, boxes,
+                                         anchor))
             items.append(_Item(z if opts.z_order == "higher-on-top" else -z, seq, layer.id, op,
                                fills, svg.casings, frags, svg.centers, marks, viz_pass=vp, feature_pass=fp))
             seq += 1
 
     for (layer_id, content, vp), group in line_labels.items():
-        for text, box, boxes in _label_candidates(group["label"], [], _join_lines(group["lines"]), [], view, 1.0,
-                                                  opts):
+        for text, box, boxes, anchor in _label_candidates(group["label"], [], _join_lines(group["lines"]), [], view,
+                                                          1.0, opts):
             labels.append(_Label(group["priority"], group["seq"], group["item"], text, box, (layer_id, content),
-                                 group["spacing"], vp, boxes))
+                                 group["spacing"], vp, boxes, anchor))
 
     # /req/labels/*: place in priority order, dropping labels that would overlap.
     sign = -1 if opts.label_priority == "higher-wins" else 1
@@ -1073,7 +1231,7 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
             continue  # would be cut off at the edge of the map
         if any(_label_overlap(lb, p) for p in placed):
             continue
-        if lb.spacing and any(p.key == lb.key and math.dist(_center(p.box), _center(lb.box)) < lb.spacing
+        if lb.spacing and any(p.key == lb.key and _repetition_gap(p, lb, lb.spacing) < lb.spacing - 1e-6
                               for p in placed):
             continue  # /req/labels/placement: a repetition closer than minSpacing
         placed.append(lb)

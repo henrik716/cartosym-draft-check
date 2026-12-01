@@ -3,8 +3,9 @@
 Usage: python -m cartosym_draft.doc_examples [--spec ../cartographic-symbology] [name ...]
 
 For each example below, reads ``1-core/examples/<name>.cscss`` from the spec
-repository, converts it to CartoSym-JSON with pycartosym 0.8.1 (no fix-ups
-needed: PYCARTOSYM_GAPS is empty), validates the JSON against the spec's schema, renders
+repository, converts it to CartoSym-JSON with pycartosym 0.8.1 (one fix-up: the
+label placement members `curvesWithLine` and `alternate` of spec PR #265, which
+pycartosym doesn't know yet; PYCARTOSYM_GAPS is empty), validates the JSON against the spec's schema, renders
 it with the draft renderer on the Rondane data (Kartverket N50, the elevation
 model and a Sentinel-2 scene) and writes:
 
@@ -138,6 +139,7 @@ class DocExample:
 
 # Further anchors, in local metres
 OTTA_ROADS = (5000, 6500)  # E6, Rv 15 and county roads near Otta
+WINDING_2618 = (3500, 13650)  # county road 2618 winding up the hillside
 RONDSLOTTET = (24760, 14925)
 RONDVASSBU_WIDE = (22000, 12500)
 MYSUSAETER_WIDE = (16000, 6000)
@@ -290,6 +292,7 @@ _HATCH = "hatch: { width: 1 px; angle: 45; distance: 6 px }"
 _DOTS = "dotpattern: { distance: { horizontal: 6 px; vertical: 6 px } }"
 _RGB = ("colorChannels.r: B04 / 2500;", "colorChannels.g: B03 / 2500;", "colorChannels.b: B02 / 2500;")
 _COND = "size: elevation >= 1900 ? 8 : 4, color"
+_LINE_DOT = "Dot { size: 7 px, color: #b8322a },\n                           "
 
 
 def _rgb(r: str, g: str, b: str) -> list[tuple[str, str]]:
@@ -519,8 +522,19 @@ REQUIREMENT_EXAMPLES = [
                   ("priority: 0 - elevation", ",\n               placement: { priority: 0 - elevation }")])),
     _vig("labels-placement-spacing", "Road numbers repeated along the roads near Otta", ["/req/labels/placement"],
          ["Roads"], Panel(50000, OTTA_ROADS, VW, VH), "the `minSpacing` of the label placement",
-         _values("minSpacing: 150", [("minSpacing: 80", "minSpacing: 80"), ("minSpacing: 150", "minSpacing: 150"),
-                                     ("minSpacing: 300", "minSpacing: 300")])),
+         _values("minSpacing: 80", [("minSpacing: 40", "minSpacing: 40"), ("minSpacing: 80", "minSpacing: 80"),
+                                    ("minSpacing: 200", "minSpacing: 200")])),
+    # /req/labels/line (#142): build with --label-lines curved until it is on the spec's main.
+    _vig("labels-line", "Road numbers laid along the roads near Otta, with a Dot in front of each number",
+         ["/req/labels/line"], ["Roads"], Panel(50000, OTTA_ROADS, VW, VH), "the graphical elements of the label",
+         _values(_LINE_DOT, [("a Text", ""), ("a Dot and a Text", _LINE_DOT)])),
+    _vig("labels-line-curves", "Road numbers laid along the winding county road 2618, bent with the road or kept straight",
+         ["/req/labels/line"], ["Roads"], Panel(50000, WINDING_2618, VW, VH), "the `curvesWithLine` of the placement",
+         _values("curvesWithLine: false", [("curvesWithLine: true", "curvesWithLine: true"),
+                                           ("curvesWithLine: false", "curvesWithLine: false")])),
+    _vig("labels-line-alternate", "A Dot and a road number along the roads near Otta, together or in turn",
+         ["/req/labels/line"], ["Roads"], Panel(50000, OTTA_ROADS, VW, VH), "the `alternate` of the placement",
+         _values("alternate: true", [("alternate: false", "alternate: false"), ("alternate: true", "alternate: true")])),
     _vig("font-outlines-outline", "An outline around the peak names over the relief", ["/req/font-outlines/outline"],
          ["Elevation", "Places"], Panel(100000, RONDSLOTTET, VW, VH), "the `outline` of the font",
          _values(", outline: { size: 2, color: white }", [("no outline", ""),
@@ -641,6 +655,46 @@ REQUIREMENT_EXAMPLES = [
 # and `zOrder`/`opacity` expressions: pycartosym #224, #228; 0.6.5 fixed #174, #182 to #185.)
 PYCARTOSYM_GAPS: list[str] = []
 
+# Members of a label's `placement` that pycartosym 0.8.1 rejects (extra_forbidden): `curvesWithLine` and
+# `alternate`, proposed with /req/labels/line on spec PR #265. to_json takes their true/false out of the CSS,
+# converts, and puts them back into the JSON placements in the same order, reported as a fix-up.
+_NEW_PLACEMENT_MEMBERS = ("curvesWithLine", "alternate")
+_PLACEMENT_BLOCK = re.compile(r"placement:\s*\{([^{}]*)\}")
+
+
+def _take_new_placement(css: str) -> tuple[str, list[dict]]:
+    """The CSS without the new placement members, and per `placement: { }` block the members taken out."""
+    taken: list[dict] = []
+
+    def block(m: re.Match) -> str:
+        body, found = m.group(1), {}
+        for name in _NEW_PLACEMENT_MEMBERS:
+            pat = rf",\s*\b{name}\s*:\s*(true|false)\b" if re.search(rf",\s*\b{name}\s*:", body) \
+                else rf"\b{name}\s*:\s*(true|false)\b\s*,?\s*"
+            hit = re.search(pat, body)
+            if hit:
+                found[name] = hit.group(1) == "true"
+                body = body[:hit.start()] + body[hit.end():]
+        taken.append(found)
+        return f"placement: {{{body}}}"
+
+    return _PLACEMENT_BLOCK.sub(block, css), taken
+
+
+def _placements(obj) -> list[dict]:
+    """The `placement` objects of the labels in a CartoSym-JSON style, in document order."""
+    out = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == "placement" and isinstance(v, dict):
+                out.append(v)
+            else:
+                out += _placements(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            out += _placements(v)
+    return out
+
 
 # Keys whose string values are names or keywords, not text literals.
 _NAME_KEYS = {"op", "type", "property", "sysId", "color", "tint", "blackTint", "uri", "path", "id", "ext", "$comment",
@@ -726,6 +780,7 @@ def to_json(css: str) -> tuple[dict, list[str]]:
             if record.levelno >= logging.WARNING:
                 warnings.append(record.getMessage())
 
+    css, taken = _take_new_placement(css)
     handler = _Collect()
     logging.getLogger().addHandler(handler)
     try:
@@ -733,6 +788,15 @@ def to_json(css: str) -> tuple[dict, list[str]]:
     finally:
         logging.getLogger().removeHandler(handler)
     fixups += [f"pycartosym warning: {w}" for w in warnings]
+    if any(taken):
+        placements = _placements(style)
+        if len(placements) != len(taken):
+            fixups.append(f"pycartosym warning: {len(taken)} placement blocks in the CSS but {len(placements)} "
+                          "in the JSON, so curvesWithLine/alternate could not be put back")
+        else:
+            for placement, members in zip(placements, taken):
+                placement.update(members)
+            fixups += [f"placement.{n} (not in pycartosym 0.8.1)" for n in sorted({n for t in taken for n in t})]
     return style, fixups
 
 
@@ -1096,8 +1160,13 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--spec", type=Path, default=ROOT.parent / "cartographic-symbology")
     ap.add_argument("--extra-schema", type=Path, help="also validate against this schema (e.g. a schema PR's)")
     ap.add_argument("--kits", type=Path, help="write a render kit per example into this directory")
+    ap.add_argument("--label-lines", choices=["straight", "curved"],
+                    help="how labels on lines are placed (Options.label_lines); curved for a spec with /req/labels/line")
     ap.add_argument("names", nargs="*")
     args = ap.parse_args(argv)
+    if args.label_lines:
+        global DRAFT
+        DRAFT = DRAFT.with_(label_lines=args.label_lines)
     return build(args.spec, args.names, args.extra_schema, args.kits)
 
 
