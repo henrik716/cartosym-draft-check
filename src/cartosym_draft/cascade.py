@@ -32,13 +32,20 @@ def _is_expression(v: Any) -> bool:
     return isinstance(v, dict) and ("op" in v or "property" in v or "sysId" in v or "$ref" in v)
 
 
+def _is_element_update(v: Any) -> bool:
+    return isinstance(v, dict) and "index" in v and "value" in v and set(v) <= {"index", "value"}
+
+
 def _merge(base: Any, update: Any) -> Any:
     """Apply *update* on top of *base*."""
-    if isinstance(update, dict) and "index" in update and "value" in update and set(update) <= {"index", "value"}:
+    # An array of {index, value} updates, applied in order: for the same index the later one wins
+    # (/req/json/array-element-update after spec #93). The single object is the form before #93.
+    if _is_element_update(update) or (isinstance(update, list) and update and all(map(_is_element_update, update))):
         result = list(base) if isinstance(base, list) else []
-        while len(result) <= update["index"]:
-            result.append(None)
-        result[update["index"]] = _merge(result[update["index"]], update["value"])
+        for u in update if isinstance(update, list) else [update]:
+            while len(result) <= u["index"]:
+                result.append(None)
+            result[u["index"]] = _merge(result[u["index"]], u["value"])
         return result
     if isinstance(update, dict) and update.get("alter") and isinstance(base, dict):
         result = dict(base)
