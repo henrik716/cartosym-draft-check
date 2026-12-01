@@ -744,6 +744,27 @@ def _cut(points: list[tuple[float, float]], start: float, end: float) -> list[tu
     return out
 
 
+def _smooth(points: list[tuple[float, float]], window: float, length: float) -> list[tuple[float, float]]:
+    """A polyline rounded by a moving average over *window* pixels, its ends kept, and lengthened along its
+    last direction where rounding the corners made it shorter than *length*."""
+    pts: list[tuple[float, float]] = [points[0]]
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):  # every pixel along the line
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0)))
+        pts += [(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n) for i in range(1, n + 1)]
+    k = max(1, int(window / 2))
+    out = []
+    for i in range(len(pts)):
+        m = min(k, i, len(pts) - 1 - i)  # narrower towards the ends, which stay where they are
+        near = pts[i - m:i + m + 1]
+        out.append((sum(p[0] for p in near) / len(near), sum(p[1] for p in near) / len(near)))
+    short = length - sum(math.dist(p, q) for p, q in zip(out, out[1:]))
+    if short > 0 and len(out) >= 2:
+        (x0, y0), (x1, y1) = out[-2], out[-1]
+        seg = math.hypot(x1 - x0, y1 - y0) or 1.0
+        out.append((x1 + (x1 - x0) / seg * short, y1 + (y1 - y0) / seg * short))
+    return out
+
+
 def _point_at(points: list[tuple[float, float]], d: float) -> tuple[float, float, float]:
     """(x, y, direction in degrees) at a distance along a polyline."""
     travelled = 0.0
@@ -936,14 +957,18 @@ def _laid_along(screen, length: float, d: float, group: list[tuple], extent: tup
         path = path[::-1]  # upright: the label reads from left to right
     span = b - a
     step = max(height / 2, 2.0)
-    samples = [_point_at(path, i * step) for i in range(int(span // step) + 1)] + [_point_at(path, span)]
-    dirs = [math.degrees(math.atan2(q[1] - p[1], q[0] - p[0])) for p, q in zip(samples, samples[1:])
-            if math.dist(p[:2], q[:2]) > 0.5]
-    if any(abs((d2 - d1 + 180) % 360 - 180) > _MAX_BEND for d1, d2 in zip(dirs, dirs[1:])):
-        return None  # bends too sharply for the label
     r = height / 2
-    centres = [(x, y) for x, y, _ in samples]
-    if not curves:  # each straight Text covers its chord, not the bends of the line under it
+    if curves:
+        # Text follows the line rounded over the height of the label, so that its letters don't swing round
+        # at the corners of the polyline; the bends are checked on that rounded line.
+        path = _smooth(path, height, span)
+        samples = [_point_at(path, i * step) for i in range(int(span // step) + 1)] + [_point_at(path, span)]
+        dirs = [math.degrees(math.atan2(q[1] - p[1], q[0] - p[0])) for p, q in zip(samples, samples[1:])
+                if math.dist(p[:2], q[:2]) > 0.5]
+        if any(abs((d2 - d1 + 180) % 360 - 180) > _MAX_BEND for d1, d2 in zip(dirs, dirs[1:])):
+            return None  # bends too sharply for the label
+        centres = [(x, y) for x, y, _ in samples]
+    else:  # each straight Text covers its chord, which may not leave the line by more than half its height
         centres = []
         for el, ox, oy, left, w, h in group:
             lo, hi = left - x_min, left + w - x_min + 2 * pad  # along the path, padded at both ends
@@ -951,6 +976,9 @@ def _laid_along(screen, length: float, d: float, group: list[tuple], extent: tup
             if el.get("type", "Text") == "Text":
                 px, py, ang = _point_at(path, (lo + hi) / 2)
                 c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+                under = [_point_at(path, lo + i * (hi - lo) / n) for i in range(n + 1)]
+                if any(abs((y - py) * c - (x - px) * s) > r for x, y, _ in under):
+                    return None  # the line curves away from the straight text
                 centres += [(px + c * (lo + i * (hi - lo) / n - (lo + hi) / 2),
                              py + s * (lo + i * (hi - lo) / n - (lo + hi) / 2)) for i in range(n + 1)]
             else:
