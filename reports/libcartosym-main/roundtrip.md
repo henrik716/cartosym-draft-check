@@ -1,6 +1,6 @@
 # Round trips through CQL2-JSON and CartoSym-JSON
 
-Generated 2026-11-30 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ e9342b6 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.8.1; the style examples are those of opengeospatial/cartographic-symbology at `fefe225` (branch `main`).
+Generated 2026-12-03 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ e9342b6 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.8.1; the style examples are those of opengeospatial/cartographic-symbology at `0558ed7` (branch `main`).
 
 This checks conversion only: whether each implementation writes the same JSON as the case or the example, and whether converting back and forth gives the same JSON again. It does not evaluate anything; [`report.md`](report.md) has the evaluation results. A difference from a case or an example may be in the case, the example or the implementation.
 
@@ -14,8 +14,8 @@ This checks conversion only: whether each implementation writes the same JSON as
 | CQL2-JSON with `\u` escapes gives the same CQL2-Text (of the 4 cases with non-ASCII text) | 4 | 4 |
 | Examples converted from CartoSym-CSS to CartoSym-JSON (of 13) | 13 | 13 |
 | Same CartoSym-JSON as the example (of 13) | 6 | 13 |
-| CSS → JSON → CSS → JSON gives the same JSON (of 13) | 12 | 13 |
-| The example's JSON → CSS → JSON gives it back (of 13) | 6 | 13 |
+| CSS → JSON → CSS → JSON gives the same JSON (of 13) | 12 | 6 |
+| The example's JSON → CSS → JSON gives it back (of 13) | 6 | 6 |
 
 ## How they are run
 
@@ -326,15 +326,15 @@ This checks conversion only: whether each implementation writes the same JSON as
 | Example | CSS to JSON | Same as the example's JSON | CSS → JSON → CSS → JSON stable | Example's JSON → CSS → JSON |
 |---|---|---|---|---|
 | 1-core | ok | same | yes | yes |
-| 2-vector-polygon | ok | same | yes | yes |
-| 3-vector-line | ok | same | yes | yes |
-| 4-vector-point | ok | same | yes | yes |
+| 2-vector-polygon | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
+| 3-vector-line | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
+| 4-vector-point | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
 | 5-coverage-dem | ok | same | yes | yes |
 | 6-coverage-sentinel2 | ok | same | yes | yes |
 | 7-coverage-ndvi | ok | same | yes | yes |
 | 8-coverage-hillshading | ok | same | yes | yes |
 | 9-coverage-hillshading-opacity | ok | same | yes | yes |
-| 10-natural_earth_economies | ok | same | yes | yes |
-| 10-protected-areas | ok | same | yes | yes |
-| 11-natural_earth_continents | ok | same | yes | yes |
-| 11-rondane-overview | ok | same | yes | yes |
+| 10-natural_earth_economies | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8} is not valid under any of the given schemas |
+| 10-protected-areas | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8.5} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8.5} is not valid under any of the given schemas |
+| 11-natural_earth_continents | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 12} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 12} is not valid under any of the given schemas |
+| 11-rondane-overview | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas |

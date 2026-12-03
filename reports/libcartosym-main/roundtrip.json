@@ -4408,7 +4408,7 @@
             "op": "=",
             "args": [
              {
-              "sysId": "dataLayer.featuresGeometryDimensions"
+              "sysId": "dataLayer.featuresGeometryDimension"
              },
              2
             ]
@@ -4611,7 +4611,9 @@
                 "face": "Arial",
                 "italic": true,
                 "opacity": 1.0,
-                "size": 14
+                "size": {
+                 "pt": 14
+                }
                },
                "position": [
                 20,
@@ -4806,7 +4808,7 @@
             "op": "=",
             "args": [
              {
-              "sysId": "dataLayer.featuresGeometryDimensions"
+              "sysId": "dataLayer.featuresGeometryDimension"
              },
              1
             ]
@@ -5100,7 +5102,7 @@
             "op": "=",
             "args": [
              {
-              "sysId": "dataLayer.featuresGeometryDimensions"
+              "sysId": "dataLayer.featuresGeometryDimension"
              },
              0
             ]
@@ -5250,7 +5252,9 @@
                   "face": "Arial",
                   "italic": false,
                   "opacity": 1.0,
-                  "size": 12
+                  "size": {
+                   "pt": 12
+                  }
                  },
                  "position": [
                   12,
@@ -5887,7 +5891,9 @@
            "font": {
             "color": "black",
             "face": "Arial",
-            "size": 8
+            "size": {
+             "pt": 8
+            }
            },
            "text": {
             "property": "NAME"
@@ -6153,7 +6159,9 @@
                "opacity": 0.85,
                "size": 2.5
               },
-              "size": 13
+              "size": {
+               "pt": 13
+              }
              },
              "text": {
               "property": "name"
@@ -6238,7 +6246,9 @@
                "opacity": 0.85,
                "size": 2
               },
-              "size": 8.5
+              "size": {
+               "pt": 8.5
+              }
              },
              "text": {
               "property": "name"
@@ -6318,7 +6328,9 @@
                "opacity": 0.85,
                "size": 2
               },
-              "size": 8.5
+              "size": {
+               "pt": 8.5
+              }
              },
              "text": {
               "property": "name"
@@ -6375,7 +6387,9 @@
              "opacity": 0.75,
              "size": 3
             },
-            "size": 14
+            "size": {
+             "pt": 14
+            }
            },
            "text": {
             "property": "name"
@@ -6650,7 +6664,9 @@
                "opacity": 0.75,
                "size": 3.5
               },
-              "size": 12
+              "size": {
+               "pt": 12
+              }
              },
              "position": {
               "op": "-",
@@ -6705,7 +6721,9 @@
              "opacity": 0.35,
              "size": 3
             },
-            "size": 12
+            "size": {
+             "pt": 12
+            }
            },
            "text": {
             "property": "name"
@@ -7311,7 +7329,9 @@
                "opacity": 0.75,
                "size": 3
               },
-              "size": 12
+              "size": {
+               "pt": 12
+              }
              },
              "text": {
               "property": "name"
@@ -7406,7 +7426,9 @@
              "opacity": 0.75,
              "size": 3
             },
-            "size": 14
+            "size": {
+             "pt": 14
+            }
            },
            "text": {
             "property": "name"
@@ -7903,7 +7925,9 @@
                "opacity": 0.35,
                "size": 3
               },
-              "size": 12
+              "size": {
+               "pt": 12
+              }
              },
              "text": {
               "property": "name"
@@ -7981,7 +8005,9 @@
                "opacity": 0.75,
                "size": 3.5
               },
-              "size": 12
+              "size": {
+               "pt": 12
+              }
              },
              "position": [
               10,
@@ -8086,8 +8112,8 @@
    "2-vector-polygon": {
     "css_to_json": "ok",
     "vs_spec": "same",
-    "stable": "yes",
-    "json_trip": "yes",
+    "stable": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas",
+    "json_trip": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas",
     "json": {
      "metadata": {
       "title": "Styling polygon vector features",
@@ -8123,7 +8149,7 @@
             "op": "=",
             "args": [
              {
-              "sysId": "dataLayer.featuresGeometryDimensions"
+              "sysId": "dataLayer.featuresGeometryDimension"
              },
              2
             ]
@@ -8331,7 +8357,9 @@
                ],
                "font": {
                 "face": "Arial",
-                "size": 14,
+                "size": {
+                 "pt": 14
+                },
                 "bold": false,
                 "italic": true,
                 "opacity": 1.0,
@@ -8491,8 +8519,8 @@
    "3-vector-line": {
     "css_to_json": "ok",
     "vs_spec": "same",
-    "stable": "yes",
-    "json_trip": "yes",
+    "stable": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas",
+    "json_trip": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas",
     "json": {
      "metadata": {
       "title": "Styling line vector features",
@@ -8528,7 +8556,7 @@
             "op": "=",
             "args": [
              {
-              "sysId": "dataLayer.featuresGeometryDimensions"
+              "sysId": "dataLayer.featuresGeometryDimension"
              },
              1
             ]
@@ -8790,8 +8818,8 @@
    "4-vector-point": {
     "css_to_json": "ok",
     "vs_spec": "same",
-    "stable": "yes",
-    "json_trip": "yes",
+    "stable": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas",
+    "json_trip": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas",
     "json": {
      "metadata": {
       "title": "Styling point vector features",
@@ -8827,7 +8855,7 @@
             "op": "=",
             "args": [
              {
-              "sysId": "dataLayer.featuresGeometryDimensions"
+              "sysId": "dataLayer.featuresGeometryDimension"
              },
              0
             ]
@@ -8980,7 +9008,9 @@
                  ],
                  "font": {
                   "face": "Arial",
-                  "size": 12,
+                  "size": {
+                   "pt": 12
+                  },
                   "bold": true,
                   "italic": false,
                   "opacity": 1.0,
@@ -9601,8 +9631,8 @@
    "10-natural_earth_economies": {
     "css_to_json": "ok",
     "vs_spec": "same",
-    "stable": "yes",
-    "json_trip": "yes",
+    "stable": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8} is not valid under any of the given schemas",
+    "json_trip": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8} is not valid under any of the given schemas",
     "json": {
      "metadata": {
       "title": "Economy status by country",
@@ -9657,7 +9687,9 @@
            },
            "font": {
             "face": "Arial",
-            "size": 8,
+            "size": {
+             "pt": 8
+            },
             "color": "black"
            }
           }
@@ -9820,8 +9852,8 @@
    "10-protected-areas": {
     "css_to_json": "ok",
     "vs_spec": "same",
-    "stable": "yes",
-    "json_trip": "yes",
+    "stable": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8.5} is not valid under any of the given schemas",
+    "json_trip": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8.5} is not valid under any of the given schemas",
     "json": {
      "metadata": {
       "title": "Protected areas by class",
@@ -9917,7 +9949,9 @@
              ],
              "font": {
               "face": "Arial",
-              "size": 13,
+              "size": {
+               "pt": 13
+              },
               "bold": true,
               "italic": true,
               "color": [
@@ -10003,7 +10037,9 @@
              ],
              "font": {
               "face": "Arial",
-              "size": 8.5,
+              "size": {
+               "pt": 8.5
+              },
               "italic": true,
               "color": [
                110,
@@ -10083,7 +10119,9 @@
              ],
              "font": {
               "face": "Arial",
-              "size": 8.5,
+              "size": {
+               "pt": 8.5
+              },
               "italic": true,
               "color": [
                126,
@@ -10109,8 +10147,8 @@
    "11-natural_earth_continents": {
     "css_to_json": "ok",
     "vs_spec": "same",
-    "stable": "yes",
-    "json_trip": "yes",
+    "stable": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 12} is not valid under any of the given schemas",
+    "json_trip": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 12} is not valid under any of the given schemas",
     "json": {
      "stylingRules": [
       {
@@ -10141,7 +10179,9 @@
            },
            "font": {
             "face": "Tahoma",
-            "size": 14,
+            "size": {
+             "pt": 14
+            },
             "outline": {
              "size": 3,
              "opacity": 0.75,
@@ -10416,7 +10456,9 @@
              },
              "font": {
               "face": "Tahoma",
-              "size": 12,
+              "size": {
+               "pt": 12
+              },
               "outline": {
                "color": "white",
                "size": 3.5,
@@ -10462,7 +10504,9 @@
            },
            "font": {
             "face": "Times New Roman",
-            "size": 12,
+            "size": {
+             "pt": 12
+            },
             "italic": true,
             "color": "papayaWhip",
             "outline": {
@@ -11068,7 +11112,9 @@
              },
              "font": {
               "face": "Tahoma",
-              "size": 12,
+              "size": {
+               "pt": 12
+              },
               "color": "dodgerBlue",
               "italic": true,
               "outline": {
@@ -11132,8 +11178,8 @@
    "11-rondane-overview": {
     "css_to_json": "ok",
     "vs_spec": "same",
-    "stable": "yes",
-    "json_trip": "yes",
+    "stable": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas",
+    "json_trip": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas",
     "json": {
      "metadata": {
       "title": "Rondane overview map",
@@ -11173,7 +11219,9 @@
            ],
            "font": {
             "face": "Tahoma",
-            "size": 14,
+            "size": {
+             "pt": 14
+            },
             "outline": {
              "size": 3,
              "opacity": 0.75,
@@ -11644,7 +11692,9 @@
              },
              "font": {
               "face": "Times New Roman",
-              "size": 12,
+              "size": {
+               "pt": 12
+              },
               "italic": true,
               "color": "papayaWhip",
               "outline": {
@@ -11728,7 +11778,9 @@
              },
              "font": {
               "face": "Tahoma",
-              "size": 12,
+              "size": {
+               "pt": 12
+              },
               "outline": {
                "color": "white",
                "size": 3.5,
