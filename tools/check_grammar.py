@@ -16,6 +16,7 @@ Exits with 1 if an input is not handled as expected.
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 import tempfile
@@ -120,6 +121,9 @@ def check(parse, case: dict) -> str | None:
         return "accepted" if not errors else None
     if errors:
         return f"rejected: {errors[0]}"
+    # Since spec d0211d6 a name is the rule `identifier` (IDENTIFIER or UNIT): `(expCall (identifier max) ...`.
+    # The cases name rules as before, `expCall max`, so unwrap it.
+    rules = re.sub(r"\(identifier ([^()\s]+)\)", r"\1", rules)
     if "rule" in case and f"({case['rule']}" not in rules:
         return f"no ({case['rule']} in the parse tree"
     return None if expected == "accepted" or tree == expected else f"parsed as {tree}, expected {expected}"
