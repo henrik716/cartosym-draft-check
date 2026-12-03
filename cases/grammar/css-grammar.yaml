@@ -72,23 +72,47 @@
 - {selector: "a = 10 - 4", expect: "(a = (10 - 4))"}
 - {selector: "a = 10-4", expect: "(a = (10 - 4))"}
 - {selector: "a = 10 -x", expect: "(a = (10 - x))", note: "Only a number after the '-' makes it a sign."}
-- {selector: "a = (-4)", expect: "(a = (( (- 4) )))", rule: "expConstant (unaryArithmeticOperator -) 4", note: "No whitespace before the '-': the sign of the constant (spec #259, Dec 3)."}
+- {selector: "a = (-4)", expect: "(a = (( (- 4) )))", rule: "expConstant - 4", note: "No whitespace before the '-': the sign of the constant (spec #259, Dec 3)."}
 - {selector: "a = -4", expect: "(a =  -4)"}
 
 # --- A sign directly before a number is part of the constant (spec #259, Jérôme, Dec 2) ---------------
 # `-1` where a value is expected is the number -1, not the unary minus applied to 1, so a converter writes
 # -1 to CartoSym-JSON, not {"op": "-", ...}. On main all of these are the unary minus applied to 1.
-- {selector: "a=-1", expect: "(a = (- 1))", rule: "expConstant (unaryArithmeticOperator -) 1"}
-- {selector: "a*-1 = 0", expect: "((a * (- 1)) = 0)", rule: "expConstant (unaryArithmeticOperator -) 1"}
-- {selector: "a = +4", expect: "(a = (+ 4))", rule: "expConstant (unaryArithmeticOperator +) 4"}
-- {selector: "a =-4 px", expect: "(a = (- 4 px))", rule: "expConstant (unaryArithmeticOperator -) 4 px"}
+- {selector: "a=-1", expect: "(a = (- 1))", rule: "expConstant - 1"}
+- {selector: "a*-1 = 0", expect: "((a * (- 1)) = 0)", rule: "expConstant - 1"}
+- {selector: "a = +4", expect: "(a = (+ 4))", rule: "expConstant + 4"}
+- {selector: "a =-4 px", expect: "(a = (- 4 px))", rule: "expConstant - 4 px"}
 - {selector: "a = -x", expect: "(a = (- x))", rule: "expression (unaryArithmeticOperator -)", note: "Only a number takes the sign; -x stays an operation."}
 - {selector: "a = 10-4", expect: "(a = (10 - 4))", rule: "expression (expression (idOrConstant (expConstant 10))) (arithmeticOperatorAdd -)", note: "Still a subtraction."}
 - {selector: "a = x-1", expect: "(a = (x - 1))", note: "Still a subtraction."}
 - {selector: "a = -a ^ 2", expect: "(a = ((- a) ^ 2))", note: "Unchanged, see #199."}
 # The sign of a tuple's first element: on main and before Dec 3, `-4 2` with no whitespace before the '-' was
 # the unary minus applied to the whole tuple, -(4 2).
-- {selector: "a =-4 2", expect: "(a = ((- 4) 2))", rule: "tuple (idOrConstant (expConstant (unaryArithmeticOperator -) 4)"}
-- {style: "{ marker: { elements: [ Dot { position:-4 2 } ] }; }\n", expect: accepted, rule: "tuple (idOrConstant (expConstant (unaryArithmeticOperator -) 4)"}
-- {style: "{ marker: { elements: [ Dot { position: -4 2 } ] }; }\n", expect: accepted, rule: "tuple (idOrConstant (expConstant  -4)"}
+- {selector: "a =-4 2", expect: "(a = ((- 4) 2))", rule: "tuple (tupleElement (idOrConstant (expConstant - 4)"}
+- {style: "{ marker: { elements: [ Dot { position:-4 2 } ] }; }\n", expect: accepted, rule: "tuple (tupleElement (idOrConstant (expConstant - 4)"}
+- {style: "{ marker: { elements: [ Dot { position: -4 2 } ] }; }\n", expect: accepted, rule: "tuple (tupleElement (idOrConstant (expConstant  -4)"}
 - {selector: "a = -x 2", expect: "(a = (- (x 2)))", note: "A sign before an identifier applies to the whole tuple, as before."}
+
+# --- `+` only as the sign of a number (spec #259, Jérôme, Dec 3) -------------------------------------
+# As in CQL2 (`sign = "+" | "-"`), `+1` is a number; there is no unary `+` operation. On main `+x` and `+(1)` are accepted.
+- {selector: "a = +x", expect: rejected}
+- {selector: "a = +(1)", expect: rejected}
+- {selector: "a = 1 + +2", expect: accepted}
+- {selector: "a = +1.5", expect: accepted}
+- {selector: "a between +1 and +2", expect: accepted}
+- {selector: "a between -1 and -x", expect: accepted}
+- {selector: "a = -(1)", expect: accepted}
+
+# --- Variables as tuple elements (spec #259, Jérôme, Dec 3) ------------------------------------------
+# `variable` comes before `tuple` in `expression`, so that `@x - 4` is a subtraction, as `x - 4` is.
+# On main `@dx -4` and `@x 2` are rejected.
+- {style: "{ marker: { elements: [ Dot { position: @dx @dy } ] }; }
+", expect: accepted, rule: "tuple (tupleElement (variable @ dx)) (tupleElement (variable @ dy))"}
+- {style: "{ marker: { elements: [ Dot { position: @dx -4 } ] }; }
+", expect: accepted, rule: "tuple (tupleElement (variable @ dx))"}
+- {selector: "a = @x", expect: accepted}
+- {selector: "a = @x - 4", expect: "(a = ((@ x) - 4))"}
+- {selector: "a = @x-4", expect: "(a = ((@ x) - 4))"}
+- {selector: "a = x -4", expect: accepted, rule: "tuple"}
+- {selector: "a = @x -4", expect: accepted, rule: "tuple"}
+- {selector: "a = @x 2", expect: accepted, rule: "tuple (tupleElement (variable @ x))"}
