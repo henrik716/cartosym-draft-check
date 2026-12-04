@@ -4374,9 +4374,9 @@
    },
    "2-vector-polygon": {
     "css_to_json": "ok",
-    "vs_spec": "/stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/elements/0/position: `{\"x\": 20.0, \"y\": 0.0}` vs `[20, 0]`",
+    "vs_spec": "/stylingRules/0/nestedRules/0/nestedRules/3/nestedRules/0/symbolizer/marker/elements: `[{\"index\": 1, \"value\": {\"type\": \"Image\", \"image...` vs `{\"index\": 1, \"value\": {\"type\": \"Image\", \"alphaT...`",
     "stable": "yes",
-    "json_trip": "/stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/elements/0/position: `{\"x\": 20.0, \"y\": 0.0}` vs `[20.0, 0.0]`",
+    "json_trip": "back to CartoSym-JSON: error: Failed to parse in.cscss as CartoSym-CSS style",
     "json": {
      "stylingRules": [
       {
@@ -5068,9 +5068,9 @@
    },
    "4-vector-point": {
     "css_to_json": "ok",
-    "vs_spec": "/stylingRules/0/nestedRules/0/nestedRules/0/nestedRules/0/symbolizer/marker/elements/value/position: `{\"x\": 12.0, \"y\": 0.0}` vs `[12, 0]`",
+    "vs_spec": "/stylingRules/0/nestedRules/0/nestedRules/0/nestedRules/0/symbolizer/marker/elements: `[{\"index\": 2, \"value\": {\"type\": \"Text\", \"positi...` vs `{\"index\": 2, \"value\": {\"type\": \"Text\", \"alignme...`",
     "stable": "yes",
-    "json_trip": "/stylingRules/0/nestedRules/0/nestedRules/0/nestedRules/0/symbolizer/marker/elements/value/position: `{\"x\": 12.0, \"y\": 0.0}` vs `[12.0, 0.0]`",
+    "json_trip": "back to CartoSym-JSON: error: Failed to parse in.cscss as CartoSym-CSS style",
     "json": {
      "stylingRules": [
       {
@@ -6055,8 +6055,7 @@
      ],
      "metadata": {
       "title": "Economy status by country",
-      "abstract": "This style is used to draw the economic status of the natural earth countries.\nThis style uses the natural earth shapefile available at https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/",
-      "keywords": "Economy, Country, World"
+      "abstract": "This style is used to draw the economic status of the natural earth countries.\nThis style uses the natural earth shapefile available at https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/"
      }
     }
    },
@@ -6345,8 +6344,7 @@
      ],
      "metadata": {
       "title": "Protected areas by class",
-      "abstract": "This style is used to draw the protected areas around Rondane, Norway, by the kind of protection.\nThis style uses the protected areas of N50 Kartdata from the Norwegian Mapping Authority (Kartverket), available at https://kartkatalog.geonorge.no/metadata/n50-kartdata/ea192681-d039-42ec-b1bc-f3ce04c189ac",
-      "keywords": "Protected area, National park, Norway"
+      "abstract": "This style is used to draw the protected areas around Rondane, Norway, by the kind of protection.\nThis style uses the protected areas of N50 Kartdata from the Norwegian Mapping Authority (Kartverket), available at https://kartkatalog.geonorge.no/metadata/n50-kartdata/ea192681-d039-42ec-b1bc-f3ce04c189ac"
      }
     }
    },
@@ -7842,13 +7840,7 @@
             ]
            },
            {
-            "op": "=",
-            "args": [
-             {
-              "property": "marked"
-             },
-             true
-            ]
+            "property": "marked"
            }
           ]
          },
@@ -8111,7 +8103,7 @@
    },
    "2-vector-polygon": {
     "css_to_json": "ok",
-    "vs_spec": "same",
+    "vs_spec": "/stylingRules/0/nestedRules/0/nestedRules/3/nestedRules/0/symbolizer/marker/elements: `[{\"index\": 1, \"value\": {\"type\": \"Image\", \"image...` vs `{\"index\": 1, \"value\": {\"type\": \"Image\", \"image\"...`",
     "stable": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas",
     "json_trip": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas",
     "json": {
@@ -8817,7 +8809,7 @@
    },
    "4-vector-point": {
     "css_to_json": "ok",
-    "vs_spec": "same",
+    "vs_spec": "/stylingRules/0/nestedRules/0/nestedRules/0/nestedRules/0/symbolizer/marker/elements: `[{\"index\": 2, \"value\": {\"type\": \"Text\", \"positi...` vs `{\"index\": 2, \"value\": {\"type\": \"Text\", \"positio...`",
     "stable": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas",
     "json_trip": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas",
     "json": {
@@ -11177,7 +11169,7 @@
    },
    "11-rondane-overview": {
     "css_to_json": "ok",
-    "vs_spec": "same",
+    "vs_spec": "/stylingRules/5/nestedRules/2/selector/args/0/args: missing",
     "stable": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas",
     "json_trip": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas",
     "json": {
@@ -11605,26 +11597,12 @@
         },
         {
          "selector": {
-          "op": "and",
+          "op": "=",
           "args": [
            {
-            "op": "=",
-            "args": [
-             {
-              "property": "class"
-             },
-             "path"
-            ]
+            "property": "class"
            },
-           {
-            "op": "=",
-            "args": [
-             {
-              "property": "marked"
-             },
-             true
-            ]
-           }
+           "path"
           ]
          },
          "symbolizer": {
