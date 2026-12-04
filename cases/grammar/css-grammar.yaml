@@ -9,6 +9,8 @@
 # rule:     optional; the parse tree must have this rule applied to the input
 #           that follows, e.g. "expCall random" for a call of random (the
 #           expected parse leaves out rule names)
+# no_rule:  optional; the parse tree must not have this rule, e.g. "expArray"
+#           where parentheses must be grouping
 
 # --- notEqual (issue #119, PR #124) -----------------------------------------
 - {selector: "a <> 1", expect: "(a <> 1)"}
@@ -127,3 +129,32 @@
 - {selector: "a = x -4", expect: accepted, rule: "tuple"}
 - {selector: "a = @x -4", expect: accepted, rule: "tuple"}
 - {selector: "a = @x 2", expect: accepted, rule: "tuple (tupleElement (variable @ x))"}
+
+# --- Parentheses: grouping or array (spec #277) ---------------------------------------------------
+# `LPAR expression RPAR` comes before `expArray` in `expression` and `betweenBound`, so that an expression
+# in parentheses is grouping, as in CQL2-Text; with a comma or empty, the parentheses make an array.
+# On main every one of these parentheses is an expArray, which the expected parse does not show.
+- {selector: "a = (1 + 2) * 3", expect: "(a = ((( (1 + 2) )) * 3))", no_rule: "expArray"}
+- {selector: "(a = 1) and (b = 2)", expect: "((( (a = 1) )) and (( (b = 2) )))", no_rule: "expArray"}
+- {selector: "a = -(b + c)", expect: "(a = (- (( (b + c) ))))", no_rule: "expArray"}
+- {selector: "a = (x)", expect: "(a = (( x )))", no_rule: "expArray"}
+- {selector: "a = (-2) ^ 2", expect: accepted, no_rule: "expArray"}
+- {selector: "a between (1 + 2) and 5", expect: "(a between (( (1 + 2) )) and 5)", no_rule: "expArray"}
+- {style: "{ opacity: (x); }\n", expect: accepted, no_rule: "expArray"}
+# `in (1)` is grouping in the parse tree; clause 16 makes it a list of one element, as in CQL2-Text.
+- {selector: "a in (1)", expect: "(a in (( 1 )))", no_rule: "expArray"}
+- {selector: "a in (1 + 2)", expect: accepted, no_rule: "expArray"}
+# Must stay arrays.
+- {selector: "a = (1, 2)", expect: "(a = (( (1 , 2) )))", rule: "expArray ("}
+- {selector: "a in (1, 2)", expect: accepted, rule: "expArray ("}
+- {selector: "a not in ()", expect: accepted, rule: "expArray ("}
+- {selector: "a = ()", expect: accepted, rule: "expArray ("}
+- {selector: "a in [3]", expect: accepted, rule: "expArray ["}
+- {selector: "a in @list", expect: accepted}
+- {selector: "a in f(b)", expect: accepted, rule: "expCall f"}
+
+# --- A sign before a number, also with whitespace (spec #277 PR, after #259) ---------------------
+# The sign is part of `expConstant`, a parser rule, so whitespace may follow it. `-2 ^ 2` stays
+# `(-2) ^ 2` in the parse tree; clause 16 makes it -4.
+- {selector: "a = - 1", expect: "(a = (- 1))", rule: "expConstant - 1"}
+- {selector: "a = - 2 ^ 2", expect: "(a = ((- 2) ^ 2))", rule: "expConstant - 2"}

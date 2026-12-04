@@ -126,6 +126,8 @@ def check(parse, case: dict) -> str | None:
     rules = re.sub(r"\(identifier ([^()\s]+)\)", r"\1", rules)
     if "rule" in case and f"({case['rule']}" not in rules:
         return f"no ({case['rule']} in the parse tree"
+    if "no_rule" in case and f"({case['no_rule']}" in rules:
+        return f"({case['no_rule']} in the parse tree"
     return None if expected == "accepted" or tree == expected else f"parsed as {tree}, expected {expected}"
 
 
