@@ -85,7 +85,18 @@
 - {selector: "a = -x", expect: "(a = (- x))", rule: "expression (unaryArithmeticOperator -)", note: "Only a number takes the sign; -x stays an operation."}
 - {selector: "a = 10-4", expect: "(a = (10 - 4))", rule: "expression (expression (idOrConstant (expConstant 10))) (arithmeticOperatorAdd -)", note: "Still a subtraction."}
 - {selector: "a = x-1", expect: "(a = (x - 1))", note: "Still a subtraction."}
-- {selector: "a = -a ^ 2", expect: "(a = ((- a) ^ 2))", note: "Unchanged, see #199."}
+# --- Negation below ^ (issue #199, in PR #259) ---------------------------------
+# Before Dec 4 the unary minus came before ^, so `-a ^ 2` was `(-a) ^ 2`.
+- {selector: "a = -a ^ 2", expect: "(a = (- (a ^ 2)))"}
+- {selector: "a = 3 * -b ^ 2", expect: "(a = (3 * (- (b ^ 2))))"}
+- {selector: "a = -(2) ^ 2", expect: "(a = (- ((( 2 )) ^ 2)))"}
+- {selector: "a = 2 ^ -b", expect: "(a = (2 ^ (- b)))"}
+- {selector: "a = -b * 2", expect: "(a = ((- b) * 2))"}
+- {selector: "a = -b + 2", expect: "(a = ((- b) + 2))"}
+- {selector: "a between -b ^ 2 and 3", expect: accepted, rule: "betweenBound (unaryArithmeticOperator -) (betweenBound (betweenBound (idOrConstant b)) (arithmeticOperatorExp ^)"}
+# A signed number stays one constant, so the grammar still gives `(-2) ^ 2`; clause 16 says the
+# sign then applies to the result (-4).
+- {selector: "a=-2^2", expect: "(a = ((- 2) ^ 2))", rule: "expConstant - 2"}
 # The sign of a tuple's first element: on main and before Dec 3, `-4 2` with no whitespace before the '-' was
 # the unary minus applied to the whole tuple, -(4 2).
 - {selector: "a =-4 2", expect: "(a = ((- 4) 2))", rule: "tuple (tupleElement (idOrConstant (expConstant - 4)"}
