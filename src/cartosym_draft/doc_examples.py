@@ -110,6 +110,8 @@ class DocExample:
     panels: list[Panel]
     # True: land cover, relief and rivers; "relief": the relief shadows only; "water": pale lakes only; False: none
     context: bool | str = True
+    background: str = "#ffffff"  # under the style, where there is no context
+    area: str = "rondane"  # the N50 data of n50.AREAS
     notes: list[str] = field(default_factory=list)
     subdir: str = ""  # "requirements" for the examples placed under requirements, "gallery" for the maps kept aside
     requirements: list[str] = field(default_factory=list)
@@ -152,8 +154,12 @@ SELSVERKET_CASING = (7300, 3300)
 DORAALSETER_WIDE = (23900, 24800)  # Dørålseter, Nedre Dørålseter and Ellandkollbua
 DORAALSETER = (23130, 24400)
 DORAALSETER_4000 = (23200, 24400)
-OTTA_OVERPASS = (7030, 420)  # Otta: Rv 15 on a bridge over the Dovre line and two municipal roads
-OTTA_RAIL_BRIDGE = (967, 8593)  # north of Otta: a railway bridge over a municipal road
+# Annex C's rendering-pass examples are in Oslo (local metres from the south-west corner of n50.AREAS["oslo"]):
+# Rondane's single railway crosses a road on a bridge only a few times, too few for GeoServer's use case.
+OSLO = (1950, 1250)  # Oslo S to Kværner: Rv 162 over the station's tracks, railway bridges at Kværner, E18 tunnels
+PASSES_BACKGROUND = "#e8e0d0"  # pale beige, as in GeoServer's z-order example, so that white roads show
+PASSES_NOTES = ["`z_order` is 0 in a tunnel, 1 on the ground and 2 on a bridge, from N50's `medium`.",
+                "The beige background, the scale bar and the credit are context, not part of the style."]
 
 
 EXAMPLES = [
@@ -183,12 +189,12 @@ EXAMPLES = [
     DocExample("11-rondane-overview", "Overview map of Rondane from several N50 layers and the elevation model",
                ["Elevation", "Landcover", "Rivers", "Roads", "ProtectedAreas", "Municipalities", "Places"],
                [Panel(WHOLE_SD, WHOLE, 900, 600)], context=False),
-    DocExample("12-visualization-passes", "Roads and the railway at Otta in visualization passes: Rv 15 over the railway, and a railway bridge (N50 Kartdata)",
-               ["Transport"], [Panel(7500, OTTA_OVERPASS), Panel(4000, OTTA_RAIL_BRIDGE)],
-               notes=["`z_order` is 0 in a tunnel, 1 on the ground and 2 on a bridge, from N50's `medium`."]),
-    DocExample("13-feature-passes", "Roads and the railway at Otta with casings and a feature pass: Rv 15 over the railway, and a railway bridge (N50 Kartdata)",
-               ["Transport"], [Panel(7500, OTTA_OVERPASS), Panel(4000, OTTA_RAIL_BRIDGE)],
-               notes=["`z_order` is 0 in a tunnel, 1 on the ground and 2 on a bridge, from N50's `medium`."]),
+    DocExample("12-visualization-passes", "Roads and railways from Oslo S to Kværner, Oslo, in visualization passes (N50 Kartdata)",
+               ["Transport"], [Panel(12500, OSLO, 900, 600)], context=False,
+               background=PASSES_BACKGROUND, area="oslo", notes=PASSES_NOTES),
+    DocExample("13-feature-passes", "Roads and railways from Oslo S to Kværner, Oslo, with casings and a feature pass (N50 Kartdata)",
+               ["Transport"], [Panel(12500, OSLO, 900, 600)], context=False,
+               background=PASSES_BACKGROUND, area="oslo", notes=PASSES_NOTES),
 ]
 
 
@@ -696,9 +702,46 @@ def _placements(obj) -> list[dict]:
     return out
 
 
+# pycartosym 0.8.1 knows `cap` only on Stroke (Part 2), and drops it inside `casing` and `center` (Part 1 since the
+# SWG of 4 December 2026: StrokeStyling). to_json takes it out of those blocks and puts it back in the JSON.
+_STYLING_BLOCK = re.compile(r"\b(casing|center):\s*\{([^{}]*)\}")
+_CAP = re.compile(r";?\s*\bcap\s*:\s*(butt|round|square)\b\s*;?")
+
+
+def _take_styling_caps(css: str) -> tuple[str, dict[str, list[str | None]]]:
+    """The CSS without `cap` in `casing: { }` and `center: { }`, and per block kind the caps taken out, in order."""
+    taken: dict[str, list[str | None]] = {"casing": [], "center": []}
+
+    def block(m: re.Match) -> str:
+        kind, body = m.group(1), m.group(2)
+        hit = _CAP.search(body)
+        taken[kind].append(hit.group(1) if hit else None)
+        if hit:
+            sep = "; " if body[:hit.start()].strip() and body[hit.end():].strip() else " "
+            body = body[:hit.start()] + sep + body[hit.end():]
+        return f"{kind}: {{{body}}}"
+
+    return _STYLING_BLOCK.sub(block, css), taken
+
+
+def _styling_blocks(obj, kind: str) -> list[dict]:
+    """The `casing` (or `center`) objects of the strokes in a CartoSym-JSON style, in document order."""
+    out = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == kind and isinstance(v, dict):
+                out.append(v)
+            else:
+                out += _styling_blocks(v, kind)
+    elif isinstance(obj, list):
+        for v in obj:
+            out += _styling_blocks(v, kind)
+    return out
+
+
 # Keys whose string values are names or keywords, not text literals.
 _NAME_KEYS = {"op", "type", "property", "sysId", "color", "tint", "blackTint", "uri", "path", "id", "ext", "$comment",
-              "title", "abstract", "description", "keywords", "face", "$ref", "colorMap"}
+              "title", "abstract", "description", "keywords", "face", "$ref", "colorMap", "cap"}
 _KEYWORDS = {"left", "right", "center", "middle", "top", "bottom", "vector", "coverage", "map"}
 
 
@@ -781,6 +824,7 @@ def to_json(css: str) -> tuple[dict, list[str]]:
                 warnings.append(record.getMessage())
 
     css, taken = _take_new_placement(css)
+    css, caps = _take_styling_caps(css)
     handler = _Collect()
     logging.getLogger().addHandler(handler)
     try:
@@ -797,6 +841,18 @@ def to_json(css: str) -> tuple[dict, list[str]]:
             for placement, members in zip(placements, taken):
                 placement.update(members)
             fixups += [f"placement.{n} (not in pycartosym 0.8.1)" for n in sorted({n for t in taken for n in t})]
+    for kind, found in caps.items():
+        if not any(found):
+            continue
+        blocks = _styling_blocks(style, kind)
+        if len(blocks) != len(found):
+            fixups.append(f"pycartosym warning: {len(found)} {kind} blocks in the CSS but {len(blocks)} in the JSON, "
+                          f"so their cap could not be put back")
+            continue
+        for block, cap in zip(blocks, found):
+            if cap:
+                block["cap"] = cap
+        fixups.append(f"{kind}.cap (not in pycartosym 0.8.1)")
     return style, fixups
 
 
@@ -826,7 +882,7 @@ def _elevation(p: Panel) -> Grid:
     return grid
 
 
-def _layers(names: list[str], where: Panel | tuple[float, float, float, float]) -> list[Layer]:
+def _layers(names: list[str], where: Panel | tuple[float, float, float, float], area: str = "rondane") -> list[Layer]:
     """The data of *names* for a panel (finer elevation where fetched) or for a box (the 50 m grids)."""
     bbox = where.bbox if isinstance(where, Panel) else where
     out = []
@@ -837,7 +893,7 @@ def _layers(names: list[str], where: Panel | tuple[float, float, float, float]) 
         elif name == "sentinel2-l2a":
             out.append(Layer("sentinel2-l2a", type="coverage", grid=sample_data.crop(sample_data.sentinel2_50m(), bbox)))
         else:
-            out.append(n50.layer(name, bbox))
+            out.append(n50.layer(name, bbox, area=area))
     return out
 
 
@@ -918,7 +974,7 @@ def render_example(ex: DocExample, styles: list[dict]) -> str:
                   "viz.timeInterval.start.date": interval[0], "viz.timeInterval.end.date": interval[1],
                   **variant.system}
         bbox = p.bbox
-        bg = "#ffffff"
+        bg = ex.background
         if ex.context == "water":
             water = render(WATER_STYLE, [n50.layer("Landcover", bbox)],
                            View(bbox, p.width, p.height, background="#ffffff"), DRAFT)
@@ -938,7 +994,7 @@ def render_example(ex: DocExample, styles: list[dict]) -> str:
                 parts.append(f'<g transform="translate({x},0)" opacity="{opacity}">' + _strip(ctx_svg) + "</g>")
             bg = "none"
         view = View(bbox, p.width, p.height, background=bg, system=system, variables=variant.variables)
-        parts.append(f'<g transform="translate({x},0)">' + _strip(render(style, _layers(ex.layers, p), view, DRAFT))
+        parts.append(f'<g transform="translate({x},0)">' + _strip(render(style, _layers(ex.layers, p, ex.area), view, DRAFT))
                      + "</g>")
         if vignette:
             # A neat line only; the value below. The credit is in the caption.
@@ -1068,23 +1124,24 @@ def kit(ex: DocExample, style_css: str, style: dict, css_dir: Path, out: Path) -
     from .kit import CRS, PRJ, _ascii_grid, _geojson
     union = (min(p.bbox[0] for p in ex.panels), min(p.bbox[1] for p in ex.panels),
              max(p.bbox[2] for p in ex.panels), max(p.bbox[3] for p in ex.panels))
-    for layer in _layers(ex.layers, union):
+    origin = n50.AREAS[ex.area][1]
+    for layer in _layers(ex.layers, union, ex.area):
         if layer.grid is not None:
             for band in layer.grid.bands:
-                (d / f"{layer.id}.{band}.asc").write_text(_ascii_grid(layer, band, n50.ORIGIN), encoding="utf-8")
+                (d / f"{layer.id}.{band}.asc").write_text(_ascii_grid(layer, band, origin), encoding="utf-8")
                 (d / f"{layer.id}.{band}.prj").write_text(PRJ, encoding="utf-8")
         else:
-            fc = _geojson(layer, n50.ORIGIN)
+            fc = _geojson(layer, origin)
             for f in fc["features"]:
                 if isinstance(f["properties"].get("validDate"), datetime.date):
                     f["properties"] = {**f["properties"], "validDate": f["properties"]["validDate"].isoformat()}
             (d / f"{layer.id}.geojson").write_text(json.dumps(fc, ensure_ascii=False), encoding="utf-8")
-    ox, oy = n50.ORIGIN
+    ox, oy = origin
     for i, p in enumerate(ex.panels, start=1):
         b = p.bbox
         view = {"crs": CRS, "bbox": [b[0] + ox, b[1] + oy, b[2] + ox, b[3] + oy], "width": p.width,
                 "height": p.height, "scaleDenominator": round(p.scale, 1), "pixelSize_mm": MM_PER_PX,
-                "layers": ex.layers, "background": "white",
+                "layers": ex.layers, "background": "white" if ex.background == "#ffffff" else ex.background,
                 "visualization": {"date": VIEW_DATE.isoformat(),
                                   "timeInterval": {"start": ex.time_interval[0].isoformat(),
                                                    "end": ex.time_interval[1].isoformat()}}}

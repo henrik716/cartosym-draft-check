@@ -1,6 +1,10 @@
 """Fetch Kartverket N50 map data and place names for Rondane and store them as GeoJSON.
 
-Usage: uv run --no-project --with pyogrio --with geopandas python tools/fetch_n50.py
+Usage: uv run --no-project --with pyogrio --with geopandas python tools/fetch_n50.py [transport]
+
+With `transport`, only the Transport layer of Annex C's rendering-pass examples is written: roads and railways
+around Oslo S and Kværner in Oslo (OSLO_BBOX), to src/cartosym_draft/data/oslo/Transport.geojson. Rondane has a
+single railway and few bridges, too few crossings to show what those examples are about.
 
 Downloads N50 Kartdata (FGDB, EPSG:25833) for the seven municipalities around
 Rondane from Geonorge, clips it to the same 45 x 30 km box as the elevation grid
@@ -35,6 +39,11 @@ OUT = ROOT / "src" / "cartosym_draft" / "data" / "rondane"
 
 BBOX = (205000.0, 6860500.0, 250000.0, 6890500.0)  # the elevation grid's box, EPSG:25833
 CLIP = box(*BBOX)
+# Annex C's rendering-pass examples: Oslo S and Kværner, where roads cross the station's tracks on bridges and
+# railway bridges cross roads
+OSLO = "0301_Oslo"
+OSLO_BBOX = (261500.0, 6647500.0, 265500.0, 6650000.0)  # 4 x 2.5 km, EPSG:25833; its south-west corner is the origin
+OSLO_OUT = ROOT / "src" / "cartosym_draft" / "data" / "oslo"
 MUNICIPALITIES = ["3423_Stor-Elvdal", "3428_Alvdal", "3429_Folldal", "3431_Dovre", "3436_Nord-Fron", "3437_Sel",
                   "3439_Ringebu"]
 DOWNLOAD = "https://nedlasting.geonorge.no/geonorge/Basisdata/N50Kartdata/FGDB/Basisdata_{}_25833_N50Kartdata_FGDB.zip"
@@ -55,10 +64,10 @@ PLACE_TYPE = {"Fjell": "mountain", "Topp": "peak", "Vann": "lake", "Innsjø": "l
               "Tettsted": "village", "Grend": "hamlet"}
 
 
-def download() -> list[Path]:
+def download(municipalities: list[str] = MUNICIPALITIES) -> list[Path]:
     CACHE.mkdir(parents=True, exist_ok=True)
     gdbs = []
-    for m in MUNICIPALITIES:
+    for m in municipalities:
         z = CACHE / f"{m}.zip"
         if not z.exists():
             print("downloading", m, file=sys.stderr)
@@ -71,16 +80,16 @@ def download() -> list[Path]:
     return gdbs
 
 
-def read(gdbs: list[Path], name: str) -> gpd.GeoDataFrame:
+def read(gdbs: list[Path], name: str, bbox: tuple[float, float, float, float] = BBOX) -> gpd.GeoDataFrame:
     layer = next(n for n, _ in pyogrio.list_layers(gdbs[0]) if n == name)
-    parts = [pyogrio.read_dataframe(g, layer=layer, bbox=BBOX) for g in gdbs]
+    parts = [pyogrio.read_dataframe(g, layer=layer, bbox=bbox) for g in gdbs]
     df = pd.concat([p for p in parts if len(p)], ignore_index=True)
     return gpd.GeoDataFrame(df, geometry="geometry", crs="EPSG:25833")
 
 
-def clip(df: gpd.GeoDataFrame, tolerance: float) -> gpd.GeoDataFrame:
+def clip(df: gpd.GeoDataFrame, tolerance: float, area=CLIP) -> gpd.GeoDataFrame:
     df = df.copy()
-    df["geometry"] = df.geometry.intersection(CLIP).simplify(tolerance, preserve_topology=True)
+    df["geometry"] = df.geometry.intersection(area).simplify(tolerance, preserve_topology=True)
     df = df[~df.geometry.is_empty & df.geometry.notna()]
     return df
 
@@ -106,7 +115,7 @@ def _single(geom):
     return geom
 
 
-def write(name: str, rows: list[tuple[dict, object]], description: str) -> None:
+def write(name: str, rows: list[tuple[dict, object]], description: str, out: Path = OUT) -> None:
     feats = []
     for props, geom in rows:
         geom = shapely.set_precision(geom, PRECISION)  # keeping polygons valid
@@ -117,8 +126,8 @@ def write(name: str, rows: list[tuple[dict, object]], description: str) -> None:
         feats.append({"type": "Feature", "properties": {k: v for k, v in props.items() if v is not None}, "geometry": g})
     fc = {"type": "FeatureCollection", "name": name, "description": description, "attribution": ATTRIBUTION,
           "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:EPSG::25833"}}, "features": feats}
-    OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / f"{name}.geojson"
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"{name}.geojson"
     path.write_text(json.dumps(fc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{name}: {len(feats)} features, {path.stat().st_size // 1024} KiB", file=sys.stderr)
 
@@ -225,12 +234,15 @@ def railways(gdbs):
     write("Railways", [({}, r.geometry) for r in df.itertuples()], "N50 railway lines")
 
 
-def transport(gdbs):
+def transport():
     """Roads and railways in one layer, split at bridges and tunnels, for the rendering-pass examples of Annex C.
 
-    A separate layer, so that Roads and Railways (and the figures drawn from them) stay as they are.
+    From Oslo (OSLO_BBOX), not Rondane: the examples follow GeoServer's z-order use case, a mix of roads and
+    railways on several levels, and Rondane's single railway crosses a road on a bridge only a few times.
+    Railways include the metro (N50's anleggstype F).
     """
-    df = clip(read(gdbs, "N50_Samferdsel_senterlinje"), 3)
+    gdbs = download([OSLO])
+    df = clip(read(gdbs, "N50_Samferdsel_senterlinje", OSLO_BBOX), 1, box(*OSLO_BBOX))
     df = dedupe(df[df.objtype.isin(["Veglenke", "Bane"])], ["objtype", "typeveg", "vegkategori", "medium"])
     rows = []
     for r in df.itertuples():
@@ -247,9 +259,11 @@ def transport(gdbs):
                       # 0 in a tunnel, 1 on the ground, 2 on a bridge (N50's medium U, T, L)
                       "z_order": {"U": 0, "L": 2}.get(medium, 1)}, r.geometry))
     write("Transport", merge_lines(rows),
-          "N50 roads and railways for the rendering-pass examples: class is european, national, county, municipal, "
-          "private, cycleway, tractor, path or railway; bridge and tunnel (booleans) and z_order (0 in a tunnel, "
-          "1 on the ground, 2 on a bridge) from N50's medium; lines are joined only where all of these are equal")
+          "N50 roads and railways around Oslo S and Kværner, Oslo, for the rendering-pass examples: class is european, "
+          "national, county, municipal, private, cycleway, tractor, path or railway (the metro included); bridge and "
+          "tunnel (booleans) and z_order (0 in a tunnel, 1 on the ground, 2 on a bridge) from N50's medium; lines are "
+          "joined only where all of these are equal",
+          OSLO_OUT)
 
 
 def huts(gdbs):
@@ -363,15 +377,15 @@ def name_lakes() -> None:
 
 
 def main() -> int:
-    gdbs = download()
-    if sys.argv[1:] == ["transport"]:  # only the Transport layer
-        transport(gdbs)
+    if sys.argv[1:] == ["transport"]:  # only the Transport layer (Oslo)
+        transport()
         return 0
+    gdbs = download()
     landcover(gdbs)
     rivers(gdbs)
     roads(gdbs)
     railways(gdbs)
-    transport(gdbs)
+    transport()
     huts(gdbs)
     buildings(gdbs)
     contours(gdbs)

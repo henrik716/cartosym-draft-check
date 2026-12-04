@@ -321,12 +321,19 @@ def _interp_stop(stops: list[tuple[float, str, float]], t: float) -> str:
 def _stroke_paint(svg: _Svg, stroke: dict, path: str, opacity_mul: float, opts: Options) -> list[str]:
     view = svg.view
     w = to_px(stroke.get("width"), view, 1)
-    # /req/vector/stroke: round caps and round joins (#192, #193); a width of 0 or less draws nothing.
-    attrs = 'fill="none" stroke-linejoin="round" stroke-linecap="round"'
+    # /req/vector/stroke: round joins (#192, #193); a width of 0 or less draws nothing.
+    # /req/vector/stroke-cap (SWG 2026-12-04, #233): `cap` is butt, round or square, round by default;
+    # a casing or center line without its own `cap` takes the main stroke's.
+    def cap_of(st: dict, default: str) -> str:
+        c = st.get("cap")
+        return c if c in ("butt", "round", "square") else default
+
+    main_cap = cap_of(stroke, "round")
 
     def one(st: dict, width: float, dash: str = "") -> str:
         o = float(st.get("opacity", 1)) * opacity_mul
-        return (f'<path d="{path}" {attrs} stroke="{color(st.get("color"))}" '
+        return (f'<path d="{path}" fill="none" stroke-linejoin="round" '
+                f'stroke-linecap="{cap_of(st, main_cap)}" stroke="{color(st.get("color"))}" '
                 f'stroke-width="{width:g}" stroke-opacity="{o:g}"{dash}/>')
 
     dash = ""
