@@ -119,6 +119,7 @@ class DocExample:
     # A vignette: small panels of the same place, each with one value changed (option D on #192).
     variants: list[Variant] = field(default_factory=list)
     varies: str = ""  # what the panels differ in, for the caption
+    legend: list[str] = field(default_factory=list)  # what the symbols in the map show, a list under the text
 
     def views(self) -> list[tuple[Panel, tuple[datetime.date, datetime.date]]]:
         """The panel and time interval of each rendered panel."""
@@ -157,9 +158,24 @@ DORAALSETER_4000 = (23200, 24400)
 # Annex C's rendering-pass examples are in Oslo (local metres from the south-west corner of n50.AREAS["oslo"]):
 # Rondane's single railway crosses a road on a bridge only a few times, too few for GeoServer's use case.
 OSLO = (1950, 1250)  # Oslo S to Kværner: Rv 162 over the station's tracks, railway bridges at Kværner, E18 tunnels
-PASSES_BACKGROUND = "#e8e0d0"  # pale beige, as in GeoServer's z-order example, so that white roads show
+PASSES_BACKGROUND = "#f1eee8"  # warm paper: the land where N50 has no land cover
 PASSES_NOTES = ["`z_order` is 0 in a tunnel, 1 on the ground and 2 on a bridge, from N50's `medium`.",
-                "The beige background, the scale bar and the credit are context, not part of the style."]
+                "The pale land cover and sea, the scale bar and the credit are context, not part of the style."]
+# The same symbols in both examples; no county road lies in this view, so its rule draws nothing here
+PASSES_LEGEND = ["Coral with a dark red edge: European roads.",
+                 "Amber with a brown edge: national roads.",
+                 "White with a grey-brown edge: municipal and private roads.",
+                 "Thin slate line with white dashes: railways, the metro included.",
+                 "Wide white band with dark edges beneath a railway: a railway bridge.",
+                 "Faded: roads and railways in a tunnel.",
+                 "Roads and railways on a bridge are drawn over what they cross, and roads over railways at the "
+                 "same level."]
+PASSES_12 = ("Each `z_order` level takes four visualization passes, from `4 * z_order` to `4 * z_order + 3`: the "
+             "outer lines of the roads (and of the railway bridges), the white of the railway bridges, the railways, "
+             "then the inner lines of the roads. Within a pass, `zOrder` draws larger roads over smaller ones.")
+PASSES_13 = ("Each `z_order` level takes three `zOrder` values: the white of the railway bridges, drawn in feature "
+             "pass -1, then the railways, then the roads. The casings of all the roads at one level are drawn "
+             "beneath all their main strokes.")
 
 
 EXAMPLES = [
@@ -190,11 +206,13 @@ EXAMPLES = [
                ["Elevation", "Landcover", "Rivers", "Roads", "ProtectedAreas", "Municipalities", "Places"],
                [Panel(WHOLE_SD, WHOLE, 900, 600)], context=False),
     DocExample("12-visualization-passes", "Roads and railways from Oslo S to Kværner, Oslo, in visualization passes (N50 Kartdata)",
-               ["Transport"], [Panel(12500, OSLO, 900, 600)], context=False,
-               background=PASSES_BACKGROUND, area="oslo", notes=PASSES_NOTES),
+               ["Transport"], [Panel(12500, OSLO, 900, 600)], context="city",
+               background=PASSES_BACKGROUND, area="oslo", notes=[*PASSES_NOTES, PASSES_12],
+               legend=PASSES_LEGEND),
     DocExample("13-feature-passes", "Roads and railways from Oslo S to Kværner, Oslo, with casings and a feature pass (N50 Kartdata)",
-               ["Transport"], [Panel(12500, OSLO, 900, 600)], context=False,
-               background=PASSES_BACKGROUND, area="oslo", notes=PASSES_NOTES),
+               ["Transport"], [Panel(12500, OSLO, 900, 600)], context="city",
+               background=PASSES_BACKGROUND, area="oslo", notes=[*PASSES_NOTES, PASSES_13],
+               legend=PASSES_LEGEND),
 ]
 
 
@@ -947,6 +965,16 @@ def _furniture(p: Panel, x: float, layers: list[str]) -> str:
 
 
 # The only context under vector vignettes: lakes in a very pale blue, without an outline.
+# The context of Annex C's pass examples (Oslo): low-contrast tints, so the roads stay in front.
+CITY_TINTS = {"sea": "#c4dae8", "lake": "#c4dae8", "river": "#c4dae8",
+              "forest": "#d5e3c8", "park": "#dbe7cf", "sports": "#dfe8d4", "cemetery": "#d9e3cf", "open": "#e9ebe1",
+              "urban": "#ebe7e1", "cityCentre": "#e5e0d9", "industrial": "#e6e3df"}
+CITY_STYLE = {"stylingRules": [{
+    "selector": {"op": "=", "args": [{"sysId": "dataLayer.id"}, "Landcover"]},
+    "symbolizer": {"visibility": False, "marker": None, "stroke": {"width": 0}},
+    "nestedRules": [{"selector": {"op": "=", "args": [{"property": "class"}, c]},
+                     "symbolizer": {"visibility": True, "fill": {"color": [int(h[i:i + 2], 16) for i in (1, 3, 5)]}}}
+                    for c, h in CITY_TINTS.items()]}]}
 WATER_STYLE = {"stylingRules": [{
     "selector": {"op": "=", "args": [{"sysId": "dataLayer.id"}, "Landcover"]},
     "symbolizer": {"visibility": False, "marker": None, "stroke": {"width": 0}},
@@ -975,7 +1003,13 @@ def render_example(ex: DocExample, styles: list[dict]) -> str:
                   **variant.system}
         bbox = p.bbox
         bg = ex.background
-        if ex.context == "water":
+        if ex.context == "city":
+            # Pale land cover and sea under the roads of Annex C's pass examples: not part of the style.
+            city = render(CITY_STYLE, [n50.layer("Landcover", bbox, area=ex.area)],
+                          View(bbox, p.width, p.height, background=bg), DRAFT)
+            parts.append(f'<g transform="translate({x},0)">' + _strip(city) + "</g>")
+            bg = "none"
+        elif ex.context == "water":
             water = render(WATER_STYLE, [n50.layer("Landcover", bbox)],
                            View(bbox, p.width, p.height, background="#ffffff"), DRAFT)
             parts.append(f'<g transform="translate({x},0)">' + _strip(water) + "</g>")
@@ -1031,7 +1065,8 @@ def adoc_block(ex: DocExample) -> str:
     where = (f", at {scales[0]}" if len(scales) == 1 else
              "" if ex.variants else  # the panels are labelled with their scale
              ", at " + ", ".join(scales[:-1]) + f" and {scales[-1]}, from left to right")
-    context = (" The pale blue lakes are context, not part of the style." if ex.context == "water" else
+    context = ("" if ex.context == "city" else  # said in the notes
+               " The pale blue lakes are context, not part of the style." if ex.context == "water" else
                " The grey shadows of the relief under the coverage are context, not part of the style."
                if ex.context == "relief" and ex.variants else
                " The grey shadows of the relief, seen through the 80 % opaque coverage, the scale bar and the credit "
@@ -1054,6 +1089,8 @@ image::{figure}[]
 
 {reqs}Rendered by the draft renderer of cartosym-draft-check.{vignette}{context}{notes} Map data © Kartverket, CC BY 4.0{"; contains modified Copernicus Sentinel data 2024" if "sentinel2-l2a" in ex.layers else ""}.
 """
+    if ex.legend:
+        head += "\nIn the map:\n\n" + "".join(f"* {item}\n" for item in ex.legend)
     link = (f"\nThe same style in CartoSym-JSON: {JSON_BASE_URL}{ex.name}.cs.json[{ex.name}.cs.json].\n"
             if links_json else "")
     return head + f"""

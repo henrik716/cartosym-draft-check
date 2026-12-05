@@ -2,8 +2,9 @@
 
 Usage: uv run --no-project --with pyogrio --with geopandas python tools/fetch_n50.py [transport]
 
-With `transport`, only the Transport layer of Annex C's rendering-pass examples is written: roads and railways
-around Oslo S and Kværner in Oslo (OSLO_BBOX), to src/cartosym_draft/data/oslo/Transport.geojson. Rondane has a
+With `transport`, only the Oslo layers of Annex C's rendering-pass examples are written: roads and railways
+around Oslo S and Kværner in Oslo (OSLO_BBOX), and the land cover drawn under them as context, to
+src/cartosym_draft/data/oslo/. Rondane has a
 single railway and few bridges, too few crossings to show what those examples are about.
 
 Downloads N50 Kartdata (FGDB, EPSG:25833) for the seven municipalities around
@@ -55,6 +56,8 @@ LANDCOVER = {"Innsjø": "lake", "Elv": "river", "Myr": "bog", "Skog": "forest", 
              "DyrketMark": "farmland", "Tettbebyggelse": "urban", "Steinbrudd": "quarry", "Steintipp": "quarry",
              "Industriområde": "industrial", "SportIdrettPlass": "sports", "Gravplass": "cemetery",
              "Alpinbakke": "skiSlope", "FerskvannTørrfall": "dryRiverbed"}
+# Oslo adds the sea, parks and the dense city centre
+OSLO_LANDCOVER = {**LANDCOVER, "Havflate": "sea", "Park": "park", "BymessigBebyggelse": "cityCentre"}
 ROAD_CATEGORY = {"E": "european", "R": "national", "F": "county", "K": "municipal", "P": "private"}
 ROAD_TYPE = {"traktorveg": "tractor", "sti": "path", "gangOgSykkelveg": "cycleway"}
 HUT_SERVICE = {"Betjent": "staffed", "Ubetjent": "selfService", "Rastebu": "shelter"}
@@ -170,11 +173,11 @@ def _int(v):
     return None if v is None or pd.isna(v) else int(round(float(v)))
 
 
-def landcover(gdbs):
-    df = read(gdbs, "N50_Arealdekke_omrade")
-    df = df[df.objtype.isin(LANDCOVER)].copy()
-    df["geometry"] = df.geometry.intersection(CLIP)
-    df["class"] = df.objtype.map(LANDCOVER)
+def landcover(gdbs, bbox=BBOX, classes=LANDCOVER, out=OUT, description=None):
+    df = read(gdbs, "N50_Arealdekke_omrade", bbox)
+    df = df[df.objtype.isin(classes)].copy()
+    df["geometry"] = df.geometry.intersection(box(*bbox))
+    df["class"] = df.objtype.map(classes)
     rows = []
     # Each municipality's file is cut at its border: merge touching pieces of the same class, so a lake
     # across a border is one feature without a seam in its outline. Name and elevation come from the
@@ -194,9 +197,17 @@ def landcover(gdbs):
                      "area": _int(poly.area), "validDate": _date(largest)}
             rows.append((props, poly.simplify(5, preserve_topology=True)))
     rows.sort(key=lambda p: -p[0]["area"])  # large areas first, so small ones are drawn on top
-    write("Landcover", rows, "N50 land cover: class is lake, river, bog, forest, open, farmland, urban, quarry, "
-          "industrial, sports, cemetery, skiSlope or dryRiverbed; lakes have elevation (m); area in m²; validDate is "
-          "N50's update date (or capture date where that is unknown)")
+    write("Landcover", rows, description or "N50 land cover: class is lake, river, bog, forest, open, farmland, urban, "
+          "quarry, industrial, sports, cemetery, skiSlope or dryRiverbed; lakes have elevation (m); area in m²; "
+          "validDate is N50's update date (or capture date where that is unknown)", out)
+
+
+def oslo_landcover(gdbs):
+    """Land cover around Oslo S and Kværner: the pale context under Annex C's rendering-pass examples."""
+    landcover(gdbs, OSLO_BBOX, OSLO_LANDCOVER, OSLO_OUT,
+              "N50 land cover around Oslo S and Kværner, Oslo: class is sea, lake, river, forest, park, open, urban, "
+              "cityCentre, industrial, sports or cemetery; lakes have elevation (m); area in m²; validDate is N50's "
+              "update date (or capture date where that is unknown)")
 
 
 def rivers(gdbs):
@@ -377,8 +388,9 @@ def name_lakes() -> None:
 
 
 def main() -> int:
-    if sys.argv[1:] == ["transport"]:  # only the Transport layer (Oslo)
+    if sys.argv[1:] == ["transport"]:  # only the Oslo layers
         transport()
+        oslo_landcover(download([OSLO]))
         return 0
     gdbs = download()
     landcover(gdbs)
@@ -386,6 +398,7 @@ def main() -> int:
     roads(gdbs)
     railways(gdbs)
     transport()
+    oslo_landcover(download([OSLO]))
     huts(gdbs)
     buildings(gdbs)
     contours(gdbs)

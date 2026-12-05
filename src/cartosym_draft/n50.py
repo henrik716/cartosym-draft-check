@@ -3,8 +3,9 @@
 The GeoJSON files in data/rondane/ are in EPSG:25833. :func:`layer` shifts them to
 the local metres that :func:`sample_data.rondane` and :func:`sample_data.sentinel2`
 use (origin at the south-west corner of the 45 x 30 km box), so vector and
-coverage layers line up. data/oslo/ holds only the Transport layer of Annex C's
-rendering-pass examples, shifted to the south-west corner of its own 4 x 2.5 km box.
+coverage layers line up. data/oslo/ holds the Transport layer of Annex C's
+rendering-pass examples and the land cover drawn under them, shifted to the south-west
+corner of its own 4 x 2.5 km box.
 Map data and place names © Kartverket, CC BY 4.0.
 """
 
