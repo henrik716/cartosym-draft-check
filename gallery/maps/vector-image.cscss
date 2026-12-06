@@ -3,7 +3,7 @@ Huts
 {
    marker: { elements: [
       Image {
-         image: { uri: 'http://example.com/icons/hut.png'; path: '../icons/hut.png'; type: 'image/png' };
+         image: { url: 'http://example.com/icons/hut.png'; path: '../icons/hut.png'; type: 'image/png' };
          hotSpot: 50 pc 100 pc;
          tint: white;
          blackTint: #b8322a;
@@ -14,7 +14,7 @@ Huts
    {
       marker: { elements: [
          Image {
-            image: { uri: 'http://example.com/icons/hut.png'; path: '../icons/hut.png'; type: 'image/png' };
+            image: { url: 'http://example.com/icons/hut.png'; path: '../icons/hut.png'; type: 'image/png' };
             hotSpot: 50 pc 100 pc;
             tint: white;
             blackTint: #d9822b;
@@ -25,7 +25,7 @@ Huts
    {
       marker: { elements: [
          Image {
-            image: { uri: 'http://example.com/icons/hut.png'; path: '../icons/hut.png'; type: 'image/png' };
+            image: { url: 'http://example.com/icons/hut.png'; path: '../icons/hut.png'; type: 'image/png' };
             hotSpot: 50 pc 100 pc;
             tint: white;
             blackTint: #6b5a4a;

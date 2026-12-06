@@ -3,9 +3,8 @@
 Usage: python -m cartosym_draft.doc_examples [--spec ../cartographic-symbology] [name ...]
 
 For each example below, reads ``1-core/examples/<name>.cscss`` from the spec
-repository, converts it to CartoSym-JSON with pycartosym 0.8.1 (one fix-up: the
-label placement members `curvesWithLine` and `alternate` of spec PR #265, which
-pycartosym doesn't know yet; PYCARTOSYM_GAPS is empty), validates the JSON against the spec's schema, renders
+repository, converts it to CartoSym-JSON with pycartosym 0.9.0 (one fix-up: `cap` in
+`casing` and `center`, which pycartosym drops; PYCARTOSYM_GAPS is empty), validates the JSON against the spec's schema, renders
 it with the draft renderer on the Rondane data (Kartverket N50, the elevation
 model and a Sentinel-2 scene) and writes:
 
@@ -692,49 +691,8 @@ REQUIREMENT_EXAMPLES = [
 # and `zOrder`/`opacity` expressions: pycartosym #224, #228; 0.6.5 fixed #174, #182 to #185.)
 PYCARTOSYM_GAPS: list[str] = []
 
-# Members of a label's `placement` that pycartosym 0.8.1 rejects (extra_forbidden): `curvesWithLine` and
-# `alternate`, proposed with /req/labels/line on spec PR #265. to_json takes their true/false out of the CSS,
-# converts, and puts them back into the JSON placements in the same order, reported as a fix-up.
-_NEW_PLACEMENT_MEMBERS = ("curvesWithLine", "alternate")
-_PLACEMENT_BLOCK = re.compile(r"placement:\s*\{([^{}]*)\}")
-
-
-def _take_new_placement(css: str) -> tuple[str, list[dict]]:
-    """The CSS without the new placement members, and per `placement: { }` block the members taken out."""
-    taken: list[dict] = []
-
-    def block(m: re.Match) -> str:
-        body, found = m.group(1), {}
-        for name in _NEW_PLACEMENT_MEMBERS:
-            pat = rf",\s*\b{name}\s*:\s*(true|false)\b" if re.search(rf",\s*\b{name}\s*:", body) \
-                else rf"\b{name}\s*:\s*(true|false)\b\s*,?\s*"
-            hit = re.search(pat, body)
-            if hit:
-                found[name] = hit.group(1) == "true"
-                body = body[:hit.start()] + body[hit.end():]
-        taken.append(found)
-        return f"placement: {{{body}}}"
-
-    return _PLACEMENT_BLOCK.sub(block, css), taken
-
-
-def _placements(obj) -> list[dict]:
-    """The `placement` objects of the labels in a CartoSym-JSON style, in document order."""
-    out = []
-    if isinstance(obj, dict):
-        for k, v in obj.items():
-            if k == "placement" and isinstance(v, dict):
-                out.append(v)
-            else:
-                out += _placements(v)
-    elif isinstance(obj, list):
-        for v in obj:
-            out += _placements(v)
-    return out
-
-
-# pycartosym 0.8.1 knows `cap` only on Stroke (Part 2), and drops it inside `casing` and `center` (Part 1 since the
-# SWG of 4 December 2026: StrokeStyling). to_json takes it out of those blocks and puts it back in the JSON.
+# pycartosym 0.8.1 and 0.9.0 know `cap` only on Stroke (Part 2), and drop it inside `casing` and `center` (Part 1
+# since the SWG of 4 December 2026: StrokeStyling). to_json takes it out of those blocks and puts it back in the JSON.
 _STYLING_BLOCK = re.compile(r"\b(casing|center):\s*\{([^{}]*)\}")
 _CAP = re.compile(r";?\s*\bcap\s*:\s*(butt|round|square)\b\s*;?")
 
@@ -844,7 +802,8 @@ def to_json(css: str) -> tuple[dict, list[str]]:
     """Convert CartoSym-CSS to CartoSym-JSON with pycartosym; the second value lists warnings and fix-ups.
 
     pycartosym 0.6.4 needed more fix-ups here (`marker: null` and hex colors of Dots), 0.6.5 two more, 0.6.7
-    the `center` name; 0.7.0 and later need none (PYCARTOSYM_GAPS).
+    the `center` name; 0.7.0 and later need none (PYCARTOSYM_GAPS). 0.8.1 rejected the label placement members
+    `curvesWithLine` and `alternate` (spec PR #265); 0.9.0 reads them (pycartosym#325).
     """
     fixups = []
     warnings: list[str] = []
@@ -854,7 +813,6 @@ def to_json(css: str) -> tuple[dict, list[str]]:
             if record.levelno >= logging.WARNING:
                 warnings.append(record.getMessage())
 
-    css, taken = _take_new_placement(css)
     css, caps = _take_styling_caps(css)
     handler = _Collect()
     logging.getLogger().addHandler(handler)
@@ -863,15 +821,6 @@ def to_json(css: str) -> tuple[dict, list[str]]:
     finally:
         logging.getLogger().removeHandler(handler)
     fixups += [f"pycartosym warning: {w}" for w in warnings]
-    if any(taken):
-        placements = _placements(style)
-        if len(placements) != len(taken):
-            fixups.append(f"pycartosym warning: {len(taken)} placement blocks in the CSS but {len(placements)} "
-                          "in the JSON, so curvesWithLine/alternate could not be put back")
-        else:
-            for placement, members in zip(placements, taken):
-                placement.update(members)
-            fixups += [f"placement.{n} (not in pycartosym 0.8.1)" for n in sorted({n for t in taken for n in t})]
     for kind, found in caps.items():
         if not any(found):
             continue
@@ -883,7 +832,7 @@ def to_json(css: str) -> tuple[dict, list[str]]:
         for block, cap in zip(blocks, found):
             if cap:
                 block["cap"] = cap
-        fixups.append(f"{kind}.cap (not in pycartosym 0.8.1)")
+        fixups.append(f"{kind}.cap (dropped by pycartosym 0.9.0)")
     return style, fixups
 
 
