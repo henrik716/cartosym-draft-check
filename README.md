@@ -66,6 +66,7 @@ spec checkout ───────────────> tools/extract_requi
 (../cartographic-symbology)                                    └──> CartoSym-JSON.schema.json
 Kartverket DTM, Sentinel-2 ──> tools/fetch_rondane.py, fetch_sentinel2.py ──> rondane_data.py, sentinel2_data.py (150 m)
 Kartverket N50, DTM, S-2 ────> tools/fetch_n50.py, fetch_hires.py ─────────> data/rondane/ (vector layers, 50 m grids)
+Kartverket DTM, N50 ────────> tools/fetch_alta.py ────────────────────────> data/alta/ (height above the river, 4 m)
 
 [ 2. TEST HARNESS ]  harness/run.py
 cases/*.yaml ──┬──> libCartoSym     (cs-canif eval)          ──┐
@@ -115,6 +116,7 @@ cartosym-draft-check/
 │   ├── doc_examples.py   #   figures, CartoSym-JSON and AsciiDoc for the Part 1 document
 │   ├── n50.py            #   loads the N50 layers in data/rondane/
 │   ├── data/rondane/     #   N50 vector layers and 50 m grids
+│   ├── data/alta/        #   the height above Altaelva at 4 m, for example 14
 │   └── examples/         #   the spec's coverage examples 5 to 9
 ├── harness/              # run.py, and adapters.py for the three implementations
 ├── cases/                # expression cases; grammar/ has the grammar cases
@@ -168,6 +170,7 @@ uv run --with tifffile --with numpy python tools/fetch_rondane.py
 uv run --with rasterio --with numpy python tools/fetch_sentinel2.py
 uv run --no-project --with pyogrio --with geopandas python tools/fetch_n50.py
 uv run --no-project --with rasterio --with tifffile --with numpy python tools/fetch_hires.py
+uv run --no-project --with tifffile --with numpy --with scipy --with pyogrio --with geopandas --with shapely python tools/fetch_alta.py
 ```
 
 `extract_requirements.py` reads whatever is checked out in the spec checkout it is given. The current snapshot is `main` at fefe225, taken from a detached worktree of `origin/main` (`git worktree add --detach ../cartographic-symbology-main origin/main`). Run it again after the requirements change.
@@ -185,9 +188,10 @@ The judgement calls and the figures use small datasets of one area, Rondane in N
 - **Elevation:** real elevation from Kartverket's national terrain model (NHM DTM, via the Geonorge WCS), from about 290 to 2160 m, averaged to 150 m cells by [`tools/fetch_rondane.py`](tools/fetch_rondane.py) and stored in [`rondane_data.py`](src/cartosym_draft/rondane_data.py). Used by the elevation cards (examples 5, 8 and 9, and gamma), drawn 900 px wide at 1:178 571, inside the examples' `viz.sd < 200000`; they stretch the examples' color map (0–2500 m) to 500–2000 m, keeping its colors, so the whole ramp shows. Elevation data © Kartverket, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Sentinel-2 L2A:** a scene over the same area from 2 August 2024 (`S2B_T32VNP_20240802T104620_L2A`), used by examples 6 and 7 in the cards, with a few clouds that example 6's SCL rules hide. From Element84's Earth Search (`sentinel-2-c1-l2a`), reprojected to EPSG:25833 and averaged to 150 m cells (the scene classification takes each cell's most common class) by [`tools/fetch_sentinel2.py`](tools/fetch_sentinel2.py), and stored in [`sentinel2_data.py`](src/cartosym_draft/sentinel2_data.py). Since 2022, L2A digital numbers carry a +1000 offset; the tool removes it, so the bands are reflectance × 10 000, as the examples assume. Contains modified Copernicus Sentinel data 2024.
 - **For the document figures:** N50 Kartdata vector layers (land cover, rivers, roads, cabins, place names and more) clipped by [`tools/fetch_n50.py`](tools/fetch_n50.py) into [`data/rondane/`](src/cartosym_draft/data/rondane/), with coordinates to 0.1 m and road and river pieces that meet end to end with equal properties joined into one line. [`tools/fetch_hires.py`](tools/fetch_hires.py) adds the elevation and a cloud-free Sentinel-2 scene of 1 September 2024 (`S2B_T32VNP_20240901T104944_L2A`) at 50 m cells, and, for each panel at 1:100 000 or larger, the elevation at about one cell per screen pixel (2 to 28 m, from the 1 m terrain model). The playground keeps the 150 m grids. Map data © Kartverket, CC BY 4.0; contains modified Copernicus Sentinel data 2024.
+- **Height above the river (example 14):** a relative elevation model of Altaelva south of Alta, 4.4 × 6.6 km at 4 m cells, computed by [`tools/fetch_alta.py`](tools/fetch_alta.py) from Kartverket's terrain model (2 m, averaged) and the water surface where N50 Kartdata has the river (its polygons and centre lines, not the streams), spread by inverse distance weighting and smoothed over 120 m; stored in [`data/alta/`](src/cartosym_draft/data/alta/). Rondane's 50 m grid is far too coarse for this. Elevation and map data © Kartverket, CC BY 4.0.
 - **Pyramids** (synthetic, 15 × 10 km with 100 m cells): three square pyramids, used where the direction of the light must be easy to see.
 
-In the render kits, the data is placed in ETRS89 / UTM zone 33N (EPSG:25833): the Rondane data at its real position, the pyramids near Oslo. Vector layers are GeoJSON, coverage bands ESRI ASCII grids with `.prj` files. Each file is named after its layer, which the styles' `dataLayer.id` selectors match. `view.json` gives the extent, size and scale denominator, and the attribution where a kit contains Kartverket or Copernicus data.
+In the render kits, the data is placed in ETRS89 / UTM zone 33N (EPSG:25833): the Rondane and Alta data at their real positions, the pyramids near Oslo. Vector layers are GeoJSON, coverage bands ESRI ASCII grids with `.prj` files. Each file is named after its layer, which the styles' `dataLayer.id` selectors match. `view.json` gives the extent, size and scale denominator, and the attribution where a kit contains Kartverket or Copernicus data.
 
 The coverage styles of the cards are the spec's examples 5 to 9 ([`examples/`](src/cartosym_draft/examples/)), unchanged except where a card says otherwise.
 

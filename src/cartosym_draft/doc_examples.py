@@ -158,6 +158,16 @@ DORAALSETER_4000 = (23200, 24400)
 # Annex C's rendering-pass examples are in Oslo (local metres from the south-west corner of n50.AREAS["oslo"]):
 # Rondane's single railway crosses a road on a bridge only a few times, too few for GeoServer's use case.
 OSLO = (1950, 1250)  # Oslo S to Kværner: Rv 162 over the station's tracks, railway bridges at Kværner, E18 tunnels
+# Example 14 is south of Alta (local metres from the south-west corner of n50.AREAS["alta"]): Rondane's 50 m grid
+# is far too coarse for the height above a river.
+ALTA = (2200, 3300)  # Altaelva's braided reach at Borkhus, south of Alta
+ALTA_NOTES = ["The coverage is the height of the ground above the water surface of Altaelva, computed beforehand "
+              "from Kartverket's terrain model (NHM DTM, from airborne laser scanning) and the river polygons and "
+              "centre lines of N50 Kartdata, at 4 m cells: a relative elevation model. The style only maps it to "
+              "colors.",
+              "Most entries of the `colorMap` lie in the first metres above the river, where the channels and "
+              "bars of the valley floor are; values below the first entry (0) and above the last (18) take the color "
+              "of that entry."]
 PASSES_BACKGROUND = "#f1eee8"  # warm paper: the land where N50 has no land cover
 PASSES_NOTES = ["`z_order` is 0 in a tunnel, 1 on the ground and 2 on a bridge, from N50's `medium`.",
                 "The pale land cover and sea, the scale bar and the credit are context, not part of the style."]
@@ -213,6 +223,9 @@ EXAMPLES = [
                ["Transport"], [Panel(12500, OSLO, 900, 600)], context="city",
                background=PASSES_BACKGROUND, area="oslo", notes=[*PASSES_NOTES, PASSES_13],
                legend=PASSES_LEGEND),
+    DocExample("14-coverage-rem", "Height above the river of Altaelva south of Alta with a color map",
+               ["HeightAboveRiver"], [Panel(25000, ALTA, 600, 900)], context=False, area="alta",
+               notes=ALTA_NOTES),
 ]
 
 
@@ -908,6 +921,8 @@ def _layers(names: list[str], where: Panel | tuple[float, float, float, float], 
         if name == "Elevation":
             grid = _elevation(where) if isinstance(where, Panel) else sample_data.crop(sample_data.rondane_50m(), bbox)
             out.append(Layer("Elevation", type="coverage", grid=grid))
+        elif name == "HeightAboveRiver":
+            out.append(Layer(name, type="coverage", grid=sample_data.crop(sample_data.alta_4m(), bbox)))
         elif name == "sentinel2-l2a":
             out.append(Layer("sentinel2-l2a", type="coverage", grid=sample_data.crop(sample_data.sentinel2_50m(), bbox)))
         else:

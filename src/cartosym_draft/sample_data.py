@@ -106,6 +106,20 @@ def detail_elevation(box: tuple[float, float, float, float], cell: float) -> Gri
                 attribution="Elevation data © Kartverket, CC BY 4.0")
 
 
+@lru_cache(maxsize=1)
+def alta_4m() -> Grid:
+    """Height above the river of Altaelva south of Alta at 4 m cells (tools/fetch_alta.py), for example 14."""
+    cols, rows = 1100, 1650
+    raw = zlib.decompress((_DATA.parent / "alta" / "height-above-river-4m.i16.zz").read_bytes())
+    delta = struct.unpack(f"<{cols * rows}h", raw)
+    out, prev = [], [0] * cols
+    for r in range(rows):  # each row is stored as its difference from the row above
+        prev = [a + b for a, b in zip(prev, delta[r * cols:(r + 1) * cols])]
+        out.append([v / 10 for v in prev])
+    return Grid((0.0, 0.0, cols * 4.0, rows * 4.0), cols, rows, {"heightAboveRiver": out}, name="alta_4m",
+                origin=(812000.0, 7770200.0), attribution="Elevation and map data © Kartverket, CC BY 4.0")
+
+
 def crop(grid: Grid, bbox: tuple[float, float, float, float], margin: int = 2) -> Grid:
     """The cells of *grid* that cover *bbox*, plus *margin* cells on each side (for hill-shading neighbours)."""
     cs = grid.cell_size
@@ -120,4 +134,4 @@ def crop(grid: Grid, bbox: tuple[float, float, float, float], margin: int = 2) -
     return Grid(box, c1 - c0, r1 - r0, bands, name=grid.name, origin=grid.origin, attribution=grid.attribution)
 
 
-__all__ = ["BBOX", "crop", "detail_elevation", "pyramids", "rondane", "rondane_50m", "sentinel2", "sentinel2_50m"]
+__all__ = ["BBOX", "crop", "detail_elevation", "alta_4m", "pyramids", "rondane", "rondane_50m", "sentinel2", "sentinel2_50m"]

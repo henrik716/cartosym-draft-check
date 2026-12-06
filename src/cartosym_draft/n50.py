@@ -23,7 +23,8 @@ DATA = Path(__file__).resolve().parent / "data" / "rondane"
 ORIGIN = rondane_data.ORIGIN
 # Each area: its folder and the origin of its local metres (EPSG:25833)
 AREAS = {"rondane": (DATA, ORIGIN),
-         "oslo": (DATA.parent / "oslo", (261500.0, 6647500.0))}  # tools/fetch_n50.py OSLO_BBOX
+         "oslo": (DATA.parent / "oslo", (261500.0, 6647500.0)),  # tools/fetch_n50.py OSLO_BBOX
+         "alta": (DATA.parent / "alta", (812000.0, 7770200.0))}  # tools/fetch_alta.py BOX; a coverage only
 ATTRIBUTION = "Map data © Kartverket, CC BY 4.0"
 LAYERS = ("Landcover", "Rivers", "Roads", "Railways", "Huts", "Buildings", "Contours", "SpotHeights", "ProtectedAreas",
           "Municipalities", "Places")
