@@ -400,10 +400,11 @@ def _text(el: dict, x: float, y: float, view: View, opacity_mul: float, opts: Op
 def _font_size(font: dict, view: View, opts: Options) -> float:
     """A font `size` in pixels: a number without a unit is in points or pixels (Options.font_size_unit)."""
     size = font.get("size")
-    return to_px({opts.font_size_unit: size} if isinstance(size, (int, float)) else size, view, 16)
+    default = to_px(DEFAULT_FONT["size"], view)
+    return to_px({opts.font_size_unit: size} if isinstance(size, (int, float)) else size, view, default)
 
 
-DEFAULT_FONT = {"size": {"px": 16.0}}  # /req/vector/font-inheritance: the default font
+DEFAULT_FONT = {"size": {"pt": 12.0}}  # /req/vector/font-inheritance: the default font (spec PR #261)
 
 
 def _font_in_effect(own: Any, parent: dict, view: View, opts: Options) -> dict:
