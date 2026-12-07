@@ -1,0 +1,82 @@
+{
+ "check-01": {
+  "intended": 6,
+  "why": "no tuple expected: subtraction"
+ },
+ "check-02": {
+  "intended": 6,
+  "why": "no tuple expected: subtraction"
+ },
+ "check-03": {
+  "intended": true,
+  "why": "comparison operand: subtraction"
+ },
+ "check-04": {
+  "intended": 6,
+  "why": "function argument: subtraction"
+ },
+ "check-05": {
+  "intended": "and(dataLayer.id = Huts, (a - 4) > 0)",
+  "why": "selector: subtraction"
+ },
+ "check-06": {
+  "intended": "point (10, -4)",
+  "why": "position takes a UnitPoint: tuple"
+ },
+ "check-07": {
+  "intended": "point (x, -4), x a property",
+  "why": "position takes a UnitPoint: tuple"
+ },
+ "check-08": {
+  "intended": "10 - 4 (6)",
+  "why": "size is a number: subtraction"
+ },
+ "check-09": {
+  "intended": "two ValueColors: (-10, black), (0, white)",
+  "why": "ValueColor: tuple"
+ },
+ "check-10": {
+  "intended": "open: (100, -4) is not a ValueColor",
+  "why": "not settled by the text; probe"
+ },
+ "check-11": {
+  "intended": "red 6, white 3, blue 3",
+  "why": "index 2 = length: appends"
+ },
+ "check-12": {
+  "intended": "red 6, white 3, blue 3, green 2",
+  "why": "length when each update applies: two appends"
+ },
+ "check-13": {
+  "intended": "red 6, white 3, green 3",
+  "why": "append, then update of the new element"
+ },
+ "check-14": {
+  "intended": "red 6, white 3, green 3",
+  "why": "append in one rule, update in a later rule"
+ },
+ "check-15": {
+  "intended": "white 14, red 10, Text 'Hut' at 12 0",
+  "why": "example 4 at 1:4000: appends"
+ },
+ "check-16": {
+  "intended": "white 14, red 10",
+  "why": "example 4 at 1:20000: the nested rule is not selected"
+ },
+ "check-17": {
+  "intended": "open: index past the length",
+  "why": "not settled by the text; probe"
+ },
+ "check-18": {
+  "intended": "open: update on marker null",
+  "why": "not settled by the text; probe"
+ },
+ "check-19": {
+  "intended": 25000,
+  "why": "viz.sd is the scale denominator"
+ },
+ "check-20": {
+  "intended": "error or NULL: not defined",
+  "why": "no longer named anywhere in the text"
+ }
+}

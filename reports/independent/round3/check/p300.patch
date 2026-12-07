@@ -1,0 +1,42 @@
+diff --git a/1-core/schemas/CartoSymCSSLexer.g4 b/1-core/schemas/CartoSymCSSLexer.g4
+index 4b01d9b..00e5ef8 100644
+--- a/1-core/schemas/CartoSymCSSLexer.g4
++++ b/1-core/schemas/CartoSymCSSLexer.g4
+@@ -57,7 +57,8 @@ NUMERIC_LITERAL :
+     ([eE] ('+'|'-')? [0-9]+)?;
+ 
+ // A '-' that follows whitespace and comes directly before a number is the sign of that number, so that
+-// `10 -4` is the tuple (10, -4), while `10 - 4` and `10-4` are subtractions. The whitespace is part of the
++// `position: 10 -4` is the tuple (10, -4), while `10 - 4` and `10-4` are subtractions. Where no tuple is
++// expected, as in `[a -4 > 0]`, clause 16 reads it as a subtraction too. The whitespace is part of the
+ // token: as the longest match, it wins over WS only where a number directly follows the '-'.
+ NEGATIVE_NUMERIC_LITERAL : [ \t\r\n]+ '-' NUMERIC_LITERAL;
+ 
+diff --git a/1-core/schemas/CartoSymCSSParser.g4 b/1-core/schemas/CartoSymCSSParser.g4
+index c25c5aa..fdc1628 100644
+--- a/1-core/schemas/CartoSymCSSParser.g4
++++ b/1-core/schemas/CartoSymCSSParser.g4
+@@ -70,7 +70,9 @@ expression:
+ 
+    | expression LSBR expression RSBR  // Indexing
+ 
+-   // Above the unary operator, so that in `-4 2` the sign belongs to the first element
++   // Above the unary operator, so that in `-4 2` the sign belongs to the first element.
++   // `a -4` parses as a tuple everywhere; where no tuple is expected (a selector, an argument,
++   // a numeric property), clause 16 reads it as the subtraction `a - 4`, as in CQL2-Text
+    | tuple
+ 
+    // Operations
+diff --git a/1-core/sections/clause_16_cscss.adoc b/1-core/sections/clause_16_cscss.adoc
+index 9cd6350..e8ac67d 100644
+--- a/1-core/sections/clause_16_cscss.adoc
++++ b/1-core/sections/clause_16_cscss.adoc
+@@ -243,7 +243,7 @@ The following are some equivalent examples of valid definitions where a polygon
+ Each element of a tuple is an identifier, a variable (as in `position: @dx @dy`), a hexadecimal color such as `#ff0000`, or a number, which can have a sign and a unit, as in `-50 pc`.
+ 
+ [[cscss-tuples-sign]]
+-A `+` or `-` before a number, where a value is expected, is the sign of that number, with or without whitespace between them: `-1` and `- 1` are one constant, the number -1, and not an operation on 1. So `[a=-1]` compares `a` with the number -1, which is `-1` in CartoSym-JSON, and `position:-4 2` is the point (-4, 2). A `-` that follows whitespace and comes directly before a number is also the sign of that number, which then starts a new element of the tuple, as in CSS: `position: 10 -4` is the point (10, -4). With whitespace after the `-`, as in `10 - 4`, or none before it, as in `10-4`, the `-` is a subtraction. In the grammar, the token `NEGATIVE_NUMERIC_LITERAL` makes this distinction. A `+` is only allowed as the sign of a number, as in CQL2: `+1` is the number 1, while `+x` and `+(1)` are not valid.
++A `+` or `-` before a number, where a value is expected, is the sign of that number, with or without whitespace between them: `-1` and `- 1` are one constant, the number -1, and not an operation on 1. So `[a=-1]` compares `a` with the number -1, which is `-1` in CartoSym-JSON, and `position:-4 2` is the point (-4, 2). Where a tuple is expected, that is, as the value of one of the classes listed below that can be encoded as a tuple, a `-` that follows whitespace and comes directly before a number is also the sign of that number, which then starts a new element of the tuple, as in CSS: `position: 10 -4` is the point (10, -4). Anywhere else, as in a selector, a function argument or the value of a numeric property, it is a subtraction, as in CQL2-Text: `[a -4 > 0]` is `[a - 4 > 0]`. With whitespace after the `-`, as in `10 - 4`, or none before it, as in `10-4`, the `-` is always a subtraction. In the grammar, the token `NEGATIVE_NUMERIC_LITERAL` marks a `-` that follows whitespace and comes directly before a number. Whether a tuple is expected depends on the property, which the grammar does not show: a parse tree reads `a -4` as a tuple everywhere, and the rule in this paragraph applies on top of it. A `+` is only allowed as the sign of a number, as in CQL2: `+1` is the number 1, while `+x` and `+(1)` are not valid.
+ 
+ When the base of `^` is a number with a `-` sign, the sign applies to the result, as a negation would: `-2 ^ 2` is -4, just as `-b ^ 2` is -4 when `b` is 2. The grammar alone does not show this: since `-2` is one constant, a parse tree reads `(-2) ^ 2`, and the rule in this paragraph applies on top of it. A converter writes it to CartoSym-JSON as `{"op": "-", "args": [{"op": "^", "args": [2, 2]}]}`. To raise a negative number to a power, write it in parentheses: `(-2) ^ 2` is 4.
+ 

@@ -1,0 +1,67 @@
+diff --git a/1-core/requirements/rc-json.adoc b/1-core/requirements/rc-json.adoc
+index d4f3ae1..39560cb 100644
+--- a/1-core/requirements/rc-json.adoc
++++ b/1-core/requirements/rc-json.adoc
+@@ -54,9 +54,9 @@ part:: A Renderer SHALL support preserving the values of the properties not spec
+ ====
+ [%metadata]
+ identifier:: /req/json/array-element-update
+-part:: A Consumer SHALL support parsing updates to elements of an array property, represented by an array of updates: objects each with an `index` property set to the zero-based index of an element of the array property, and a `value` property set to the new value of that element.
++part:: A Consumer SHALL support parsing updates to elements of an array property, represented by an array of updates: objects each with an `index` property set to the zero-based index of an element of the array property, or to the number of elements of that array to add an element at its end, and a `value` property set to the new value of that element.
+ part:: A Producer SHALL NOT mix updates and new elements in the same array: either every element of the array is an update, or none is.
+-part:: A Renderer SHALL support updating only the array elements identified by `index`, preserving the other elements of the array, and applying the updates in the order of the array, so that when two updates have the same `index`, the later one applies.
++part:: A Renderer SHALL support updating only the array elements identified by `index`, preserving the other elements of the array, and applying the updates in the order of the array, so that when two updates have the same `index`, the later one applies. An update whose `index` is the number of elements the array has when that update applies adds its `value` as a new element at the end of the array.
+ ====
+ 
+ [[rec-json-array-element-update-same-index]]
+diff --git a/1-core/sections/annex_b_sld_se_mapping.adoc b/1-core/sections/annex_b_sld_se_mapping.adoc
+index af287af..dcc5716 100644
+--- a/1-core/sections/annex_b_sld_se_mapping.adoc
++++ b/1-core/sections/annex_b_sld_se_mapping.adoc
+@@ -57,13 +57,13 @@ Standard.
+ [width="90%",options="header"]
+ |===
+ | Construct                      | SE Equivalent
+-| visualization                  | N/A
+-| visualization.scaleDenominator | `<MaxScaleDenominator>`, `<MinScaleDenominator>`
+-| visualization.dateTime         | N/A
+-| visualization.date             | N/A
+-| visualization.timeOfDay        | N/A
+-| visualization.timeInterval     | N/A
+-| visualization.pass             | Order of `<FeatureTypeStyles>` in a `<UserStyle>` (sortBy and sortByGroup vendor options in GeoServer for additional control)
++| viz                            | N/A
++| viz.sd                         | `<MaxScaleDenominator>`, `<MinScaleDenominator>`
++| viz.dateTime                   | N/A
++| viz.date                       | N/A
++| viz.timeOfDay                  | N/A
++| viz.timeInterval               | N/A
++| viz.pass                       | Order of `<FeatureTypeStyles>` in a `<UserStyle>` (sortBy and sortByGroup vendor options in GeoServer for additional control)
+ | feature.pass                   | Order of symbolizers in the `<Rule>`
+ | dataLayer                      | N/A
+ | dataLayer.id                   | `<se:FeatureTypeName>` or `<se:CoverageName>`, in `<sld:LayerFeatureConstraints>` / `<sld:LayerCoverageConstraints>` or in the `<se:FeatureTypeStyle>` / `<se:CoverageStyle>` (`<FeatureTypeName>` in SLD 1.0); `<Name>` of the `<NamedLayer>` or `<UserLayer>` only as a fallback, for compatibility
+diff --git a/1-core/sections/clause_17_json.adoc b/1-core/sections/clause_17_json.adoc
+index 87dcd09..a8f39fc 100644
+--- a/1-core/sections/clause_17_json.adoc
++++ b/1-core/sections/clause_17_json.adoc
+@@ -25,7 +25,7 @@ specified, as well as setting the `"alter"` property to `true`. For example, the
+ ```
+ 
+ A similar mechanism is also defined to modify only some elements of an array by using an array of updates, each an object with `"index"` set
+-to the zero-based index of the element to modify, and `"value"` set to the new value of that element. Either every element of such an array is an update,
++to the zero-based index of the element to modify, or to the number of elements of the array to add one at its end, and `"value"` set to the new value of that element. Either every element of such an array is an update,
+ or none is. All the updates of one array within a styling rule are written in the same array of updates, in the order in which they apply.
+ This mechanism can be combined with the partial update of objects
+ to only modify some properties of an object array element, or to partially modify an array inside of an object property.
+diff --git a/1-core/sections/clause_7_core.adoc b/1-core/sections/clause_7_core.adoc
+index b4ed5fa..bff924c 100644
+--- a/1-core/sections/clause_7_core.adoc
++++ b/1-core/sections/clause_7_core.adoc
+@@ -355,7 +355,7 @@ identifier:: /rec/core/opacity-together
+ part:: A Renderer SHOULD apply the Symbolizer `opacity` to the fill, the stroke and the graphics of markers together, so that they do not show through each other where they overlap, either for each feature or for all features of a data layer with the same `zOrder` drawn at once.
+ ====
+ 
+-NOTE: Applying the opacity per feature lets overlapping features of the same data layer show through each other, but can be costly for many features; applying it to all features of a data layer and `zOrder` at once can be done in a single drawing operation, but those features then no longer show through each other. Which of these to recommend is still under consideration. A style can select on `visualization.pass` (as in the Visualization passes use case of <<annex-mapgallery>>) to control what is drawn in which pass.
++NOTE: Applying the opacity per feature lets overlapping features of the same data layer show through each other, but can be costly for many features; applying it to all features of a data layer and `zOrder` at once can be done in a single drawing operation, but those features then no longer show through each other. Which of these to recommend is still under consideration. A style can select on `viz.pass` (as in the Visualization passes use case of <<annex-mapgallery>>) to control what is drawn in which pass.
+ 
+ [[req-core-z-order]]
+ ==== Symbolizer `zOrder` property

@@ -1,0 +1,222 @@
+{
+ "check-01": 6,
+ "check-02": 6,
+ "check-03": true,
+ "check-04": 6,
+ "check-05": {
+  "op": "and",
+  "args": [
+   {
+    "op": "=",
+    "args": [
+     {
+      "sysId": "dataLayer.id"
+     },
+     "Huts"
+    ]
+   },
+   {
+    "op": ">",
+    "args": [
+     {
+      "op": "-",
+      "args": [
+       {
+        "property": "a"
+       },
+       4
+      ]
+     },
+     0
+    ]
+   }
+  ]
+ },
+ "check-06": {
+  "x": 10,
+  "y": -4
+ },
+ "check-07": {
+  "x": {
+   "property": "x"
+  },
+  "y": -4
+ },
+ "check-08": {
+  "op": "-",
+  "args": [
+   10,
+   4
+  ]
+ },
+ "check-09": [
+  [
+   -10,
+   "#000000"
+  ],
+  [
+   0,
+   "#ffffff"
+  ]
+ ],
+ "check-10": {
+  "error": "a number is not a color"
+ },
+ "check-11": [
+  {
+   "type": "Dot",
+   "size": {
+    "px": 6
+   },
+   "color": "red"
+  },
+  {
+   "type": "Dot",
+   "size": {
+    "px": 3
+   },
+   "color": "white"
+  },
+  {
+   "type": "Dot",
+   "size": {
+    "px": 3
+   },
+   "color": "blue"
+  }
+ ],
+ "check-12": [
+  {
+   "type": "Dot",
+   "size": {
+    "px": 6
+   },
+   "color": "red"
+  },
+  {
+   "type": "Dot",
+   "size": {
+    "px": 3
+   },
+   "color": "white"
+  },
+  {
+   "type": "Dot",
+   "size": {
+    "px": 3
+   },
+   "color": "blue"
+  },
+  {
+   "type": "Dot",
+   "size": {
+    "px": 2
+   },
+   "color": "green"
+  }
+ ],
+ "check-13": [
+  {
+   "type": "Dot",
+   "size": {
+    "px": 6
+   },
+   "color": "red"
+  },
+  {
+   "type": "Dot",
+   "size": {
+    "px": 3
+   },
+   "color": "white"
+  },
+  {
+   "type": "Dot",
+   "size": {
+    "px": 3
+   },
+   "color": "green"
+  }
+ ],
+ "check-14": [
+  {
+   "type": "Dot",
+   "size": {
+    "px": 6
+   },
+   "color": "red"
+  },
+  {
+   "type": "Dot",
+   "size": {
+    "px": 3
+   },
+   "color": "white"
+  },
+  {
+   "type": "Dot",
+   "size": {
+    "px": 3
+   },
+   "color": "green"
+  }
+ ],
+ "check-15": [
+  {
+   "type": "Dot",
+   "size": {
+    "px": 14
+   },
+   "color": "white"
+  },
+  {
+   "type": "Dot",
+   "size": {
+    "px": 10
+   },
+   "color": [
+    184,
+    50,
+    42
+   ]
+  },
+  {
+   "type": "Text",
+   "text": {
+    "property": "name"
+   },
+   "position": {
+    "x": 12,
+    "y": 0
+   }
+  }
+ ],
+ "check-16": [
+  {
+   "type": "Dot",
+   "size": {
+    "px": 14
+   },
+   "color": "white"
+  },
+  {
+   "type": "Dot",
+   "size": {
+    "px": 10
+   },
+   "color": [
+    184,
+    50,
+    42
+   ]
+  }
+ ],
+ "check-17": {
+  "error": "index 3 is beyond the end of an array of 2 elements"
+ },
+ "check-18": {
+  "error": "partial update of a value that is not set"
+ },
+ "check-19": 25000,
+ "check-20": null
+}

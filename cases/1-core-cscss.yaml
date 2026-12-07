@@ -21,6 +21,11 @@
    csjson: {at: /stylingRules/0/selector/args/1/args/0, expect: {op: "-", args: [{property: a}, 4]}},
    expect: "{op: '-', args: [{property: a}, 4]}",
    note: "Where no tuple is expected, a `-` after whitespace and before a number is a subtraction (#300)."}
+- {id: cscss-selector-minus-priority, requirement: /req/cscss/expressions, kind: style, format: cscss,
+   input: "Huts[a -4 * 2 > 0] { opacity: 0.5; }\n",
+   csjson: {at: /stylingRules/0/selector/args/1/args/0, expect: {op: "-", args: [{property: a}, {op: "*", args: [4, 2]}]}},
+   expect: "{op: '-', args: [{property: a}, {op: '*', args: [4, 2]}]}",
+   note: "Read as `a - 4 * 2`, with the usual priorities, not `(a - 4) * 2` (check round after round 3)."}
 #
 # Issue #100 (agreed Nov 18-19): a Font `size` without a unit is in pixels, like every other length, and the
 # examples write `pt`. The font-size PR makes the schema's Font `size` a unitValue, so `12 pt` is `{"pt": 12}` in

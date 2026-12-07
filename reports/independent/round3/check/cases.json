@@ -1,0 +1,190 @@
+[
+ {
+  "id": "check-01",
+  "requirement": "/req/cscss/expressions",
+  "kind": "expression",
+  "cql2_text": "10 -4"
+ },
+ {
+  "id": "check-02",
+  "requirement": "/req/cscss/expressions",
+  "kind": "expression",
+  "cql2_text": "a -4",
+  "properties": {
+   "a": 10
+  }
+ },
+ {
+  "id": "check-03",
+  "requirement": "/req/cscss/expressions",
+  "kind": "expression",
+  "cql2_text": "a -4 > 0",
+  "properties": {
+   "a": 10
+  }
+ },
+ {
+  "id": "check-04",
+  "requirement": "/req/cscss/expressions",
+  "kind": "expression",
+  "cql2_text": "max(a -4, 0)",
+  "properties": {
+   "a": 10
+  }
+ },
+ {
+  "id": "check-05",
+  "requirement": "/req/cscss/expressions",
+  "kind": "style",
+  "style": "Huts[a -4 > 0] { opacity: 0.5; }\n",
+  "at": "/stylingRules/0/selector"
+ },
+ {
+  "id": "check-06",
+  "requirement": "/req/cscss/expressions",
+  "kind": "style",
+  "style": "Huts { marker: { elements: [ Dot { position: 10 -4, size: 6 } ] }; }\n",
+  "at": "/stylingRules/0/symbolizer/marker/elements/0/position"
+ },
+ {
+  "id": "check-07",
+  "requirement": "/req/cscss/expressions",
+  "kind": "style",
+  "style": "Huts { marker: { elements: [ Dot { position: x -4, size: 6 } ] }; }\n",
+  "at": "/stylingRules/0/symbolizer/marker/elements/0/position"
+ },
+ {
+  "id": "check-08",
+  "requirement": "/req/cscss/expressions",
+  "kind": "style",
+  "style": "Huts { marker: { elements: [ Dot { size: 10 -4 } ] }; }\n",
+  "at": "/stylingRules/0/symbolizer/marker/elements/0/size"
+ },
+ {
+  "id": "check-09",
+  "requirement": "/req/cscss/expressions",
+  "kind": "style",
+  "style": "Elevation { singleChannel: elevation; colorMap: [ -10 #000000, 0 #ffffff ]; }\n",
+  "at": "/stylingRules/0/symbolizer/colorMap"
+ },
+ {
+  "id": "check-10",
+  "requirement": "/req/cscss/expressions",
+  "kind": "style",
+  "style": "Elevation { singleChannel: elevation; colorMap: [ 0 #000000, 100 -4 ]; }\n",
+  "at": "/stylingRules/0/symbolizer/colorMap"
+ },
+ {
+  "id": "check-11",
+  "requirement": "/req/json/array-element-update",
+  "kind": "resolved",
+  "style": "Huts { marker: { elements: [ Dot { size: 6 px, color: red }, Dot { size: 3 px, color: white } ] }; }\nHuts { marker.elements[2]: Dot { size: 3 px, color: blue }; }\n",
+  "layer": "Huts",
+  "properties": {
+   "kind": "cabin"
+  },
+  "at": "/marker/elements"
+ },
+ {
+  "id": "check-12",
+  "requirement": "/req/json/array-element-update",
+  "kind": "resolved",
+  "style": "Huts { marker: { elements: [ Dot { size: 6 px, color: red }, Dot { size: 3 px, color: white } ] }; }\nHuts { marker.elements[2]: Dot { size: 3 px, color: blue }; marker.elements[3]: Dot { size: 2 px, color: green }; }\n",
+  "layer": "Huts",
+  "properties": {
+   "kind": "cabin"
+  },
+  "at": "/marker/elements"
+ },
+ {
+  "id": "check-13",
+  "requirement": "/req/json/array-element-update",
+  "kind": "resolved",
+  "style": "Huts { marker: { elements: [ Dot { size: 6 px, color: red }, Dot { size: 3 px, color: white } ] }; }\nHuts { marker.elements[2]: Dot { size: 3 px, color: blue }; marker.elements[2].color: green; }\n",
+  "layer": "Huts",
+  "properties": {
+   "kind": "cabin"
+  },
+  "at": "/marker/elements"
+ },
+ {
+  "id": "check-14",
+  "requirement": "/req/json/array-element-update",
+  "kind": "resolved",
+  "style": "Huts { marker: { elements: [ Dot { size: 6 px, color: red }, Dot { size: 3 px, color: white } ] }; }\nHuts[kind = 'cabin'] { marker.elements[2]: Dot { size: 3 px, color: blue }; }\nHuts[staffed] { marker.elements[2].color: green; }\n",
+  "layer": "Huts",
+  "properties": {
+   "kind": "cabin",
+   "staffed": true
+  },
+  "at": "/marker/elements"
+ },
+ {
+  "id": "check-15",
+  "requirement": "/req/json/array-element-update",
+  "kind": "resolved",
+  "style": "Huts\n{\n   marker: { elements: [ Dot { size: 14 px, color: white }, Dot { size: 10 px, color: #b8322a } ] };\n   [viz.sd < 5000] { marker.elements[2]: Text { text: name, position: 12 0 }; }\n}\n",
+  "layer": "Huts",
+  "properties": {
+   "name": "Hut"
+  },
+  "at": "/marker/elements",
+  "system": {
+   "viz.sd": 4000
+  }
+ },
+ {
+  "id": "check-16",
+  "requirement": "/req/json/array-element-update",
+  "kind": "resolved",
+  "style": "Huts\n{\n   marker: { elements: [ Dot { size: 14 px, color: white }, Dot { size: 10 px, color: #b8322a } ] };\n   [viz.sd < 5000] { marker.elements[2]: Text { text: name, position: 12 0 }; }\n}\n",
+  "layer": "Huts",
+  "properties": {
+   "name": "Hut"
+  },
+  "at": "/marker/elements",
+  "system": {
+   "viz.sd": 20000
+  }
+ },
+ {
+  "id": "check-17",
+  "requirement": "/req/json/array-element-update",
+  "kind": "resolved",
+  "style": "Huts { marker: { elements: [ Dot { size: 6 px, color: red }, Dot { size: 3 px, color: white } ] }; }\nHuts { marker.elements[3]: Dot { size: 3 px, color: blue }; }\n",
+  "layer": "Huts",
+  "properties": {
+   "kind": "cabin"
+  },
+  "at": "/marker/elements"
+ },
+ {
+  "id": "check-18",
+  "requirement": "/req/json/array-element-update",
+  "kind": "resolved",
+  "style": "Huts { marker: null; }\nHuts { marker.elements[0].size: 4 px; }\n",
+  "layer": "Huts",
+  "properties": {
+   "kind": "cabin"
+  },
+  "at": "/marker/elements"
+ },
+ {
+  "id": "check-19",
+  "requirement": "/req/core/scale",
+  "kind": "expression",
+  "cql2_text": "viz.sd",
+  "system": {
+   "viz.sd": 25000
+  }
+ },
+ {
+  "id": "check-20",
+  "requirement": "/req/core/scale",
+  "kind": "expression",
+  "cql2_text": "visualization.scaleDenominator",
+  "system": {
+   "viz.sd": 25000
+  }
+ }
+]

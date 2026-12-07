@@ -1,0 +1,212 @@
+{
+  "check-01": 6,
+  "check-02": 6,
+  "check-03": true,
+  "check-04": 6,
+  "check-05": {
+    "op": "and",
+    "args": [
+      {
+        "op": "=",
+        "args": [
+          {
+            "sysId": "dataLayer.id"
+          },
+          "Huts"
+        ]
+      },
+      {
+        "op": ">",
+        "args": [
+          {
+            "op": "-",
+            "args": [
+              {
+                "property": "a"
+              },
+              4
+            ]
+          },
+          0
+        ]
+      }
+    ]
+  },
+  "check-06": [
+    10,
+    -4
+  ],
+  "check-07": [
+    {
+      "property": "x"
+    },
+    -4
+  ],
+  "check-08": {
+    "op": "-",
+    "args": [
+      10,
+      4
+    ]
+  },
+  "check-09": [
+    [
+      -10,
+      "#000000"
+    ],
+    [
+      0,
+      "#ffffff"
+    ]
+  ],
+  "check-10": {
+    "error": "colorMap colour -4 is not a Color"
+  },
+  "check-11": [
+    {
+      "type": "Dot",
+      "size": {
+        "px": 6
+      },
+      "color": "red"
+    },
+    {
+      "type": "Dot",
+      "size": {
+        "px": 3
+      },
+      "color": "white"
+    },
+    {
+      "type": "Dot",
+      "size": {
+        "px": 3
+      },
+      "color": "blue"
+    }
+  ],
+  "check-12": [
+    {
+      "type": "Dot",
+      "size": {
+        "px": 6
+      },
+      "color": "red"
+    },
+    {
+      "type": "Dot",
+      "size": {
+        "px": 3
+      },
+      "color": "white"
+    },
+    {
+      "type": "Dot",
+      "size": {
+        "px": 3
+      },
+      "color": "blue"
+    },
+    {
+      "type": "Dot",
+      "size": {
+        "px": 2
+      },
+      "color": "green"
+    }
+  ],
+  "check-13": [
+    {
+      "type": "Dot",
+      "size": {
+        "px": 6
+      },
+      "color": "red"
+    },
+    {
+      "type": "Dot",
+      "size": {
+        "px": 3
+      },
+      "color": "white"
+    },
+    {
+      "type": "Dot",
+      "size": {
+        "px": 3
+      },
+      "color": "green"
+    }
+  ],
+  "check-14": [
+    {
+      "type": "Dot",
+      "size": {
+        "px": 6
+      },
+      "color": "red"
+    },
+    {
+      "type": "Dot",
+      "size": {
+        "px": 3
+      },
+      "color": "white"
+    },
+    {
+      "type": "Dot",
+      "size": {
+        "px": 3
+      },
+      "color": "green"
+    }
+  ],
+  "check-15": [
+    {
+      "type": "Dot",
+      "size": {
+        "px": 14
+      },
+      "color": "white"
+    },
+    {
+      "type": "Dot",
+      "size": {
+        "px": 10
+      },
+      "color": "#b8322a"
+    },
+    {
+      "type": "Text",
+      "text": "Hut",
+      "position": [
+        12,
+        0
+      ]
+    }
+  ],
+  "check-16": [
+    {
+      "type": "Dot",
+      "size": {
+        "px": 14
+      },
+      "color": "white"
+    },
+    {
+      "type": "Dot",
+      "size": {
+        "px": 10
+      },
+      "color": "#b8322a"
+    }
+  ],
+  "check-17": {
+    "error": "array index 3 is neither an element (length 2) nor the end"
+  },
+  "check-18": {
+    "error": "a graphic in elements has no type"
+  },
+  "check-19": 25000,
+  "check-20": null
+}
