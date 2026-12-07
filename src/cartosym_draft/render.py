@@ -1196,7 +1196,8 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
             if sym.get("visibility") is False:
                 continue
             # /req/vector/font-inheritance: the Symbolizer `font` under those of the marker's and label's graphics.
-            sym_font = _font_in_effect(sym.get("font"), DEFAULT_FONT, view, opts)
+            default_font = {**DEFAULT_FONT, "size": {"px": to_px(DEFAULT_FONT["size"], view)}}
+            sym_font = _font_in_effect(sym.get("font"), default_font, view, opts)
             sym = {**sym, **{k: _with_fonts(sym[k], sym_font, view, opts) for k in ("marker", "label") if k in sym}}
             op = float(sym.get("opacity", 1))
             mul = op if opts.opacity == "per-element" else 1.0
