@@ -1022,11 +1022,14 @@ RECORD_PAGES = {
         note="A record: the walkthrough of #192 (renders in the Part 1 document), merged on 20 November 2026. "
              "The replies after that are on GitHub.",
         extra_css="body > .topbar { margin: -8px -8px 0; }"),  # its body keeps the browser's 8 px margin
+    "round3-readings.html": dict(
+        note="A record: the third round of independent readings, 7 December 2026 (tools/build_round3_walkthrough.py).",
+        extra_css="body > .topbar { margin: -8px -8px 0; }"),
 }
 
 
 # Where the images of a record go when they are moved out of the page (assets.externalize_data_images).
-RECORD_IMAGES = {"pr192-renders-walkthrough.html": "pr192"}
+RECORD_IMAGES = {"pr192-renders-walkthrough.html": "pr192", "round3-readings.html": "round3"}
 
 
 def _record_bar(gallery_dir: Path) -> None:

@@ -25,6 +25,8 @@ RECORDS = [
      "The Part 1 requirements class by class, as prepared for the SWG meeting of 13 November 2026, where #133 was merged"),
     ("pr192-renders-walkthrough.html", "#192 walkthrough",
      "The examples and figures in the Part 1 document, and the wording checked with independent renderers"),
+    ("round3-readings.html", "Round 3 of readings",
+     "Part 1 with our open PRs, read by fresh renderers and evaluators: what holds, what splits, the fixes and their check"),
     (f"{REPO}/blob/main/reports/wording-decisions.md", "Wording decisions",
      "For each requirement whose wording #192 tightened: the text before, how each reader rendered it, the reading proposed"),
     (f"{REPO}/tree/main/reports/independent", "Independent renders",
