@@ -53,11 +53,17 @@ def evaluate(expr: Any, ctx: Context) -> Any:
         return ctx.properties.get(expr["property"])
     if "sysId" in expr:
         return ctx.system.get(expr["sysId"])
-    if "$ref" in expr:  # /req/variables/expression, /req/json/variables
-        ref = expr["$ref"]
-        if not isinstance(ref, str) or not ref.startswith(_VARIABLE_REF):
-            raise EvaluationError(f"unsupported $ref {ref!r}")
-        name = ref[len(_VARIABLE_REF):]
+    if "variable" in expr or "$ref" in expr:  # /req/variables/expression, /req/json/variables
+        if "variable" in expr:
+            # By name, as in spec #273 (option 2, agreed Dec 5); `$ref` is the form on main until then.
+            name = expr["variable"]
+            if not isinstance(name, str):
+                raise EvaluationError(f"variable name {name!r} is not a string")
+        else:
+            ref = expr["$ref"]
+            if not isinstance(ref, str) or not ref.startswith(_VARIABLE_REF):
+                raise EvaluationError(f"unsupported $ref {ref!r}")
+            name = ref[len(_VARIABLE_REF):]
         if name in ctx.variables:
             return ctx.variables[name]
         if name in ctx.definitions:

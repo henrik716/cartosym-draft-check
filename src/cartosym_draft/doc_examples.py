@@ -789,7 +789,7 @@ def _take_fill_members(css: str) -> tuple[str, list[dict]]:
 
 # Keys whose string values are names or keywords, not text literals.
 _NAME_KEYS = {"op", "type", "property", "sysId", "color", "tint", "blackTint", "uri", "path", "id", "ext", "$comment",
-              "title", "abstract", "description", "keywords", "face", "$ref", "colorMap", "cap"}
+              "title", "abstract", "description", "keywords", "face", "$ref", "variable", "colorMap", "cap"}
 _KEYWORDS = {"left", "right", "center", "middle", "top", "bottom", "vector", "coverage", "map"}
 
 
@@ -857,6 +857,26 @@ def _context_styles(own: list[str]) -> tuple[dict, dict, dict | None]:
                          "symbolizer": {"stroke": {"color": [160, 192, 216], "width": {"px": 1.2}}}}]}]}
     return land, relief, rivers
 
+# Set by build() when the spec's schema references a variable by name, `{ "variable": … }` (spec #273, option 2),
+# rather than by `{ "$ref": "#/$variables/…" }`, which pycartosym 0.9.0 still writes.
+VARIABLE_BY_NAME = False
+
+
+def _variables_by_name(v: object) -> int:
+    """Rewrite each `{ "$ref": "#/$variables/<name>" }` in *v* as `{ "variable": "<name>" }`; return how many."""
+    count = 0
+    if isinstance(v, list):
+        return sum(_variables_by_name(x) for x in v)
+    if isinstance(v, dict):
+        ref = v.get("$ref")
+        if isinstance(ref, str) and ref.startswith("#/$variables/"):
+            del v["$ref"]
+            v["variable"] = ref[len("#/$variables/"):]
+            count += 1
+        count += sum(_variables_by_name(x) for x in v.values())
+    return count
+
+
 def to_json(css: str) -> tuple[dict, list[str]]:
     """Convert CartoSym-CSS to CartoSym-JSON with pycartosym; the second value lists warnings and fix-ups.
 
@@ -903,6 +923,8 @@ def to_json(css: str) -> tuple[dict, list[str]]:
                 fill.update(found)
             names = sorted({k for found in fill_members for k in found})
             fixups.append(f"fill.{' and fill.'.join(names)} (dropped by pycartosym 0.9.0, spec #184)")
+    if VARIABLE_BY_NAME and _variables_by_name(style):
+        fixups.append("variables by name (pycartosym 0.9.0 writes $ref, spec #273)")
     return style, fixups
 
 
@@ -1225,6 +1247,8 @@ def build(spec: Path, names: list[str] | None = None, extra_schema: Path | None 
     schemas = {"main": json.loads((core / "schemas" / "CartoSym-JSON.schema.json").read_text(encoding="utf-8"))}
     if extra_schema:
         schemas[extra_schema.stem] = json.loads(extra_schema.read_text(encoding="utf-8"))
+    global VARIABLE_BY_NAME
+    VARIABLE_BY_NAME = schemas["main"]["$defs"].get("variableRef", {}).get("required") == ["variable"]
     import resvg_py
     from PIL import Image
 

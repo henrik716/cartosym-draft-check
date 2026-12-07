@@ -158,3 +158,25 @@
 # `(-2) ^ 2` in the parse tree; clause 16 makes it -4.
 - {selector: "a = - 1", expect: "(a = (- 1))", rule: "expConstant - 1"}
 - {selector: "a = - 2 ^ 2", expect: "(a = ((- 2) ^ 2))", rule: "expConstant - 2"}
+
+# --- Variables after styling rules, variable controls (spec #273, #276) --------------------------------
+# One value per variable, the one set last in the expanded sheet (Jérôme, #273, Nov 29), so a theme's
+# variables follow the included base's rules. On main the variable after a rule is rejected.
+- {style: "{ opacity: 1; }\n@w = 3;\n", expect: accepted, rule: "variableDef"}
+- {style: ".title 'Base'\n@w = 2;\n{ stroke: { width: @w }; }\n@w = 3;\n", expect: accepted}
+- {style: "@w = 2;\n{ opacity: 1; }\n@c = red;\n{ fill: { color: @c }; }\n@w = 3;\n", expect: accepted}
+# Variable controls: the variable, then a block and a semicolon (kraftto and Maxime, #276, Nov 30 and Dec 4).
+- {style: "@w = 2;\n@w { title: 'Width'; minimum: 0.5; maximum: 5; step: 0.5; override: user };\n{ opacity: 1; }\n", expect: accepted, rule: "variableControl"}
+- {style: "@w { title: 'Width' };\n", expect: accepted, rule: "variableControl"}
+- {style: "@w { title: 'Width'; };\n", expect: accepted, rule: "variableControl"}
+- {style: "@w { };\n", expect: accepted, rule: "variableControl"}
+- {style: "@c = #E6A082;\n@c { title: 'Wohnbauflächen'; options: [ { value: #E6A082; title: 'Standard' }, { value: #C0504D; title: 'Kräftig' } ] };\n", expect: accepted, rule: "variableControl"}
+- {style: "{ opacity: 1; }\n@w { title: 'Width' };\n", expect: accepted, rule: "variableControl"}
+# A name followed by a block stays an instance in a definition (Henrik, #276, Nov 30).
+- {style: "@j = miter { title: 'Join' };\n", expect: accepted, rule: "variableDef", no_rule: "variableControl"}
+# Must stay errors.
+- {style: "@w { title: 'Width' }\n{ opacity: 1; }\n", expect: rejected}
+- {style: "@w { title: 'Width' }\n", expect: rejected}
+- {style: "{ @w = 2; opacity: 1; }\n", expect: rejected}
+- {style: "{ opacity: 1; }\n.title 'Late'\n", expect: rejected}
+- {style: "@w = 2\n{ opacity: 1; }\n", expect: rejected}

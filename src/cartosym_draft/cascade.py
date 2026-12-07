@@ -30,7 +30,7 @@ DEFAULTS: dict[str, Any] = {
 
 
 def _is_expression(v: Any) -> bool:
-    return isinstance(v, dict) and ("op" in v or "property" in v or "sysId" in v or "$ref" in v)
+    return isinstance(v, dict) and ("op" in v or "property" in v or "sysId" in v or "variable" in v or "$ref" in v)
 
 
 def _is_element_update(v: Any) -> bool:
@@ -145,7 +145,8 @@ def load(path: str | Path) -> dict:
     """Read a CartoSym-JSON style, resolving `$include` (/req/json/include).
 
     Rules of included style sheets come before the including file's rules;
-    `$variables` of the including file override those of included ones.
+    `$variables` of the including file override those of included ones, and so
+    do its `$variableControls` (spec #273, #276).
     """
     path = Path(path)
     style = json.loads(path.read_text(encoding="utf-8"))
@@ -154,14 +155,19 @@ def load(path: str | Path) -> dict:
         includes = [includes]
     rules: list = []
     variables: dict = {}
+    controls: dict = {}
     for inc in includes:
         base = load(path.parent / inc)
         rules += base.get("stylingRules", [])
         variables.update(base.get("$variables", {}))
+        controls.update(base.get("$variableControls", {}))
     variables.update(style.get("$variables", {}))
+    controls.update(style.get("$variableControls", {}))
     style["stylingRules"] = rules + style.get("stylingRules", [])
     if variables:
         style["$variables"] = variables
+    if controls:
+        style["$variableControls"] = controls
     return style
 
 
