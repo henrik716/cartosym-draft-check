@@ -9,6 +9,7 @@ taken from :class:`~cartosym_draft.options.Options`.
 from __future__ import annotations
 
 import datetime
+import hashlib
 import math
 import random
 import re
@@ -137,7 +138,7 @@ _ARITY = {
     "lowercase": 1, "lower": 1, "uppercase": 1, "upper": 1, "substitute": 3,
     "abs": 1, "acos": 1, "asin": 1, "atan": 1, "ceil": 1, "cos": 1, "cosh": 1, "exp": 1, "floor": 1,
     "log": 1, "log10": 1, "sin": 1, "sinh": 1, "sqrt": 1, "tan": 1, "tanh": 1, "round": 1,
-    "atan2": 2, "pow": 2, "^": 2, "random": 0, "*": 2, "/": 2, "div": 2, "//": 2, "%": 2, "mod": 2,
+    "atan2": 2, "pow": 2, "^": 2, "random": 0, "seededrandom": 2, "*": 2, "/": 2, "div": 2, "//": 2, "%": 2, "mod": 2,
     "+": 2, "=": 2, "eq": 2, "<>": 2, "!=": 2, "ne": 2, "<": 2, ">": 2, "<=": 2, ">=": 2,
     "?:": 3, "if": 3,
 }
@@ -151,7 +152,7 @@ _ARITY = {
 # draft renderer does not use /per/functions/type-casts.
 _FUNCTIONS = {
     "abs", "acos", "asin", "atan", "atan2", "ceil", "cos", "cosh", "exp", "floor", "log", "log10", "max", "min",
-    "pow", "random", "round", "sin", "sinh", "sqrt", "tan", "tanh",
+    "pow", "random", "round", "seededrandom", "sin", "sinh", "sqrt", "tan", "tanh",
     "casei", "caseinsensitize", "accenti", "accentinsensitize", "lowercase", "lower", "uppercase", "upper",
     "concatenate", "substitute", "format", "contains", "startswith", "endswith",
 }
@@ -272,8 +273,19 @@ def _operation(op: str, args: list, ctx: Context) -> Any:
     raise EvaluationError(f"unsupported operator or function {op!r}")
 
 
+def _seeded_random(seed: Any, n: Any) -> float:
+    """/req/math/seeded-random: the *n*-th value of the sequence for *seed*, in [0, 1). Counter-based, as the
+    NOTE suggests: a hash of the two integers, so it keeps no state and gives the same value in every evaluation."""
+    if any(isinstance(x, bool) or not isinstance(x, int) for x in (seed, n)):
+        raise EvaluationError(f"seededRandom takes two integers, got {seed!r}, {n!r}")
+    digest = hashlib.blake2b(f"{seed}:{n}".encode(), digest_size=8).digest()
+    return (int.from_bytes(digest, "big") >> 11) / 2 ** 53
+
+
 def _call_function(op_l: str, v: list) -> Any:
     """A standard function, with arguments already evaluated and not null."""
+    if op_l == "seededrandom":
+        return _seeded_random(v[0], v[1])
     # Text relation functions (/req/text-relation/contains, starts-with, ends-with).
     # Their negations are written with `not`, as the NOTE in rc-text-relation says.
     if op_l in ("contains", "startswith", "endswith"):

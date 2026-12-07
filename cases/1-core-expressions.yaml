@@ -59,6 +59,27 @@
   input: "2 ^ 10"
   json: {"op": "^", "args": [2, 10]}
   expect: 1024
+- id: arith-neg
+  requirement: /req/arithmetic/neg
+  kind: expression
+  input: "-(2 - 5)"
+  json: {"op": "-", "args": [{"op": "-", "args": [2, 5]}]}
+  expect: 3
+  note: "`neg` is `-` with one argument in CartoSym-JSON (clause 14)."
+- id: arith-neg-before-pow
+  requirement: /req/arithmetic/neg
+  kind: expression
+  input: "-(2) ^ 2"
+  json: {"op": "-", "args": [{"op": "^", "args": [2, 2]}]}
+  expect: -4
+  note: "Clause 14: `neg` applies after `pow`, so `-a ^ 2` is `-(a ^ 2)`. The parentheses keep `-2` from being read as a signed number literal."
+- id: arith-neg-before-pow-call
+  requirement: /req/arithmetic/neg
+  kind: expression
+  input: "-abs(2) ^ 2"
+  json: {"op": "-", "args": [{"op": "^", "args": [{"op": "abs", "args": [2]}, 2]}]}
+  expect: -4
+  note: "As arith-neg-before-pow, with a function call as the operand of `-`."
 
 # --- Core logical and relational operators (clause_7_core.adoc) --------------
 - id: core-and

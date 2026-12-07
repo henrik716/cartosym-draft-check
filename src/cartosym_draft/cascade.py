@@ -14,6 +14,7 @@ from __future__ import annotations
 import copy
 import dataclasses
 import json
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -41,6 +42,10 @@ def _merge(base: Any, update: Any) -> Any:
     # An array of {index, value} updates, applied in order: for the same index the later one wins
     # (/req/json/array-element-update, the array form only since spec #285).
     if isinstance(update, list) and update and all(map(_is_element_update, update)):
+        indexes = [u["index"] for u in update]
+        repeated = sorted({i for i in indexes if indexes.count(i) > 1})
+        if repeated:  # /rec/json/array-element-update-same-index
+            warnings.warn(f"two updates in the same array have the same index: {repeated}", stacklevel=2)
         result = list(base) if isinstance(base, list) else []
         for u in update:
             while len(result) <= u["index"]:

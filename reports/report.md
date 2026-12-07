@@ -8,14 +8,14 @@ Expected values are what the **draft requirement** says. `FAIL` means the implem
 
 | Implementation | pass | FAIL | unsupported | CRASH | error |
 |---|---|---|---|---|---|
-| draft renderer | 149 | 0 | 0 | 0 | 0 |
-| libCartoSym | 57 | 20 | 39 | 4 | 25 |
-| pycartosym | 141 | 3 | 0 | 0 | 1 |
+| draft renderer | 154 | 0 | 0 | 0 | 0 |
+| libCartoSym | 58 | 22 | 39 | 4 | 27 |
+| pycartosym | 145 | 4 | 0 | 0 | 1 |
 
 ## How the cases are run
 
 - **libCartoSym:** the Input text is written to `expr.cql2` and evaluated with `cs-canif eval expr.cql2` (cs-canif from `cartosym` 0.0.1, `ecrt` 0.0.6). Where the spec gives no CartoSym-CSS syntax for an operation, a case can give libCartoSym's own (_as …_ in its column).
-- **pycartosym:** pycartosym does not evaluate expressions. Where a case gives its own CQL2-JSON (103 cases), the Input text is converted with `pycartosym.cql2.to_cql2_json(cql2.parse_text(input))` and passes if the result is that CQL2-JSON; otherwise it passes if `pycartosym.cql2.parse_text(input)` parses it.
+- **pycartosym:** pycartosym does not evaluate expressions. Where a case gives its own CQL2-JSON (108 cases), the Input text is converted with `pycartosym.cql2.to_cql2_json(cql2.parse_text(input))` and passes if the result is that CQL2-JSON; otherwise it passes if `pycartosym.cql2.parse_text(input)` parses it.
 - **draft renderer:** `cartosym_draft.evaluate.evaluate(expression, Context(...))`. Where a case gives its own CQL2-JSON, that is what it evaluates, and the result is marked _(CQL2-JSON)_, so it does not depend on pycartosym's parser; otherwise the Input text is converted with pycartosym as above.
 - **Comparing results:** quotes around text are ignored and numbers are compared as numbers, so `3.0` passes for `3`, except in cases marked `exact`, where the printed result must be the expected text (used to check that a result is an integer).
 - **Values:** feature properties, system identifiers, style variables (`@name`) and variables set by the application that a case is evaluated with are listed under its input (_with …_).
@@ -64,6 +64,17 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
 | arith-mul | `3 * 4` | `12` | pass: 12 | pass: parses | pass: 12 |
+
+### `/req/arithmetic/neg`
+
+| Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
+|---|---|---|---|---|---|
+| arith-neg | `-(2 - 5)` | `3` | pass: 3 | pass: converts to the case's CQL2-JSON | pass: 3 _(CQL2-JSON)_ |
+| | _`neg` is `-` with one argument in CartoSym-JSON (clause 14)._ | | | | |
+| arith-neg-before-pow | `-(2) ^ 2` | `-4` | FAIL: got `4.0`, draft expects `-4` | pass: converts to the case's CQL2-JSON | pass: -4 _(CQL2-JSON)_ |
+| | _Clause 14: `neg` applies after `pow`, so `-a ^ 2` is `-(a ^ 2)`. The parentheses keep `-2` from being read as a signed number literal._ | | | | |
+| arith-neg-before-pow-call | `-abs(2) ^ 2` | `-4` | error: Unresolved expression (flags: isNotLiteral = True, isNotLiteral = True) | FAIL: converts to `{"op": "^", "args": [{"op": "-", "args": [{"op": "abs", "args": [2]}]}, 2]}`, case has `{"op": "-", "args": [{"op": "^", "args": [{"op": "abs", "args": [2]}, 2]}]}` | pass: -4 _(CQL2-JSON)_ |
+| | _As arith-neg-before-pow, with a function call as the operand of `-`._ | | | | |
 
 ### `/req/arithmetic/pow`
 
@@ -379,6 +390,14 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 | | _Draft says halfway cases round away from zero, as C (#162)._ | | | | |
 | math-round-negative-half | `round(-2.5)` | `-3` | unsupported: returned `null` (function or operator not recognised) | pass: parses | pass: -3 |
 | | _Away from zero gives -3; the earlier draft (toward positive infinity) gave -2._ | | | | |
+
+### `/req/math/seeded-random`
+
+| Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
+|---|---|---|---|---|---|
+| math-seeded-random-range | `seededRandom(7, 3) >= 0 AND seededRandom(7, 3) < 1` | `true` | error: Unresolved expression (flags: isNotLiteral = True, isNotLiteral = True) | pass: converts to the case's CQL2-JSON | pass: true _(CQL2-JSON)_ |
+| math-seeded-random-same | `seededRandom(7, 3) = seededRandom(7, 3)` | `true` | FAIL: got `false`, draft expects `True` | pass: converts to the case's CQL2-JSON | pass: true _(CQL2-JSON)_ |
+| | _The same arguments give the same value in every evaluation. The generator is not prescribed, so the value itself is not checked._ | | | | |
 
 ### `/req/math/sin`
 

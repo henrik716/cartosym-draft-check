@@ -45,7 +45,7 @@ The three validators must also agree with each other on every document; `check.m
 
 ## Results
 
-On spec `main` at 51a9d4a (the snapshot in this repository, with #285's array form) and at 4adfc94 (2026-12-07), with all three validators:
+On spec `main` at 4adfc94 (the snapshot in this repository since 2026-12-07; also at 51a9d4a, the earlier snapshot with #285's array form), with all three validators:
 - Part 3: 0 wrong of 769
 - Part 1: 0 wrong of the 559 documents without Part 3 operations
 - The three validators give the same result for every document and both schemas

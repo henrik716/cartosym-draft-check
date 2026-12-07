@@ -79,10 +79,17 @@ def map_value(entries: list, value: float, opts: Options, convert, sorted_maps: 
         if opts.map_outside == "transparent":
             return None
         return pts[0][1] if value < pts[0][0] else pts[-1][1]
-    for (v0, o0), (v1, o1) in zip(pts, pts[1:]):
+    for i, ((v0, o0), (v1, o1)) in enumerate(zip(pts, pts[1:])):
         if v0 <= value <= v1:
+            if value == v1:
+                # Two entries with the same value mark a break: the value itself takes the second entry's output
+                # (/req/coverage/color-map, /req/coverage/opacity-map, spec #288). sorted() keeps their order.
+                j = i + 1
+                while j + 1 < len(pts) and pts[j + 1][0] == v1:
+                    j += 1
+                return pts[j][1]
             if opts.map_mode == "step" or v1 == v0:
-                return o1 if value == v1 else o0
+                return o0
             t = (value - v0) / (v1 - v0)
             if isinstance(o0, tuple):
                 return tuple(a + (b - a) * t for a, b in zip(o0, o1))

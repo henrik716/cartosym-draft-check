@@ -34,6 +34,19 @@
   input: "random() >= 0 AND random() < 1"
   json: {op: and, args: [{op: ">=", args: [{op: random, args: []}, 0]}, {op: "<", args: [{op: random, args: []}, 1]}]}
   expect: true
+- id: math-seeded-random-range
+  requirement: /req/math/seeded-random
+  kind: expression
+  input: "seededRandom(7, 3) >= 0 AND seededRandom(7, 3) < 1"
+  json: {op: and, args: [{op: ">=", args: [{op: seededRandom, args: [7, 3]}, 0]}, {op: "<", args: [{op: seededRandom, args: [7, 3]}, 1]}]}
+  expect: true
+- id: math-seeded-random-same
+  requirement: /req/math/seeded-random
+  kind: expression
+  input: "seededRandom(7, 3) = seededRandom(7, 3)"
+  json: {op: "=", args: [{op: seededRandom, args: [7, 3]}, {op: seededRandom, args: [7, 3]}]}
+  expect: true
+  note: "The same arguments give the same value in every evaluation. The generator is not prescribed, so the value itself is not checked."
 
 # --- Text relation (rc-text-relation.adoc) ----------------------------------
 - {id: text-contains, requirement: /req/text-relation/contains, kind: expression, input: "contains('Oslo', 'sl')", libcartosym_input: "'Oslo' ~ 'sl'", json: {op: contains, args: [Oslo, sl]}, expect: true}

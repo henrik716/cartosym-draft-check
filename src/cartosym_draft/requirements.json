@@ -1,6 +1,6 @@
 {
  "branch": "origin/main",
- "commit": "51a9d4a",
+ "commit": "4adfc94",
  "uncommitted_changes": false,
  "requirements": {
   "/req/arithmetic/add": {
@@ -184,16 +184,16 @@
    "file": "1-core/requirements/rc-coverage.adoc",
    "line": 85,
    "parts": [
-    "An Encoding SHALL support defining a `colorMap` Symbolizer property as an array of `value` (number) and `color` (Color) pairs which can be tagged with a `name`.",
-    "A Renderer SHALL support portraying each coverage cell with the color mapped from its `singleChannel` value by the `colorMap`, using the color of an entry for a value equal to that entry's `value`, interpolating between the colors of the two closest entries for other values within the range of the map, and using the color of the first or last entry for values outside the range of the map."
+    "An Encoding SHALL support defining a `colorMap` Symbolizer property as an array of `value` (number) and `color` (Color) pairs which can be tagged with a `name`, where two consecutive entries (but not more) can have the same `value`, marking a break.",
+    "A Renderer SHALL support portraying each coverage cell with the color mapped from its `singleChannel` value by the `colorMap`, using the color of an entry for a value equal to that entry's `value` (of the second entry at a break), interpolating between the colors of the two closest entries for other values within the range of the map, and using the color of the first or last entry for values outside the range of the map."
    ]
   },
   "/req/coverage/opacity-map": {
    "file": "1-core/requirements/rc-coverage.adoc",
    "line": 102,
    "parts": [
-    "An Encoding SHALL support defining a `opacityMap` Symbolizer property as an array of `value` (number) and `opacity` (number) pairs which can be tagged with a `name`.",
-    "A Renderer SHALL support portraying each coverage cell with the opacity mapped from its `singleChannel` value by the `opacityMap`, using the opacity of an entry for a value equal to that entry's `value`, interpolating between the opacities of the two closest entries for other values within the range of the map, and using the opacity of the first or last entry for values outside the range of the map."
+    "An Encoding SHALL support defining a `opacityMap` Symbolizer property as an array of `value` (number) and `opacity` (number) pairs which can be tagged with a `name`, where two consecutive entries (but not more) can have the same `value`, marking a break.",
+    "A Renderer SHALL support portraying each coverage cell with the opacity mapped from its `singleChannel` value by the `opacityMap`, using the opacity of an entry for a value equal to that entry's `value` (of the second entry at a break), interpolating between the opacities of the two closest entries for other values within the range of the map, and using the opacity of the first or last entry for values outside the range of the map."
    ]
   },
   "/rec/coverage/map-interpolation": {
@@ -685,7 +685,7 @@
    "line": 191,
    "parts": [
     "An Encoding SHALL support defining a call to the `random` standard function taking no argument.",
-    "A Renderer SHALL support evaluating `random()` as a pseudo-random real number greater than or equal to 0 and less than 1."
+    "A Renderer SHALL support evaluating `random()` as a pseudo-random real number greater than or equal to 0 and less than 1, whose value may differ between evaluations, tiles and renderings."
    ]
   },
   "/req/math/round": {
@@ -696,9 +696,17 @@
     "A Renderer SHALL support evaluating `round(x)` as the integer closest to `x`, rounding halfway cases away from zero."
    ]
   },
-  "/req/math/sin": {
+  "/req/math/seeded-random": {
    "file": "1-core/requirements/rc-math.adoc",
    "line": 213,
+   "parts": [
+    "An Encoding SHALL support defining a call to the `seededRandom` standard function taking two integer arguments: a seed and an index.",
+    "A Renderer SHALL support evaluating `seededRandom(seed, n)` as a pseudo-random real number greater than or equal to 0 and less than 1 that depends only on `seed` and `n`, so that the same arguments give the same value in every evaluation, tile and rendering."
+   ]
+  },
+  "/req/math/sin": {
+   "file": "1-core/requirements/rc-math.adoc",
+   "line": 226,
    "parts": [
     "An Encoding SHALL support defining a call to the `sin` standard function taking one numeric argument.",
     "A Renderer SHALL support evaluating `sin(x)` as the sine of `x` expressed in radians."
@@ -706,7 +714,7 @@
   },
   "/req/math/sinh": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 224,
+   "line": 237,
    "parts": [
     "An Encoding SHALL support defining a call to the `sinh` standard function taking one numeric argument.",
     "A Renderer SHALL support evaluating `sinh(x)` as the hyperbolic sine of `x`."
@@ -714,7 +722,7 @@
   },
   "/req/math/sqrt": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 235,
+   "line": 248,
    "parts": [
     "An Encoding SHALL support defining a call to the `sqrt` standard function taking one numeric argument.",
     "A Renderer SHALL support evaluating `sqrt(x)` as the positive square root of `x`.",
@@ -723,7 +731,7 @@
   },
   "/req/math/tan": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 247,
+   "line": 260,
    "parts": [
     "An Encoding SHALL support defining a call to the `tan` standard function taking one numeric argument.",
     "A Renderer SHALL support evaluating `tan(x)` as the tangent of `x` expressed in radians."
@@ -731,7 +739,7 @@
   },
   "/req/math/tanh": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 258,
+   "line": 271,
    "parts": [
     "An Encoding SHALL support defining a call to the `tanh` standard function taking one numeric argument.",
     "A Renderer SHALL support evaluating `tanh(x)` as the hyperbolic tangent of `x`."
@@ -911,7 +919,7 @@
    "file": "1-core/requirements/rc-vector.adoc",
    "line": 61,
    "parts": [
-    "An Encoding SHALL support qualifying distance properties identified as \"uom-qualified\" with a unit of measure (pixel, millimeter, inch, point, percentage, meter, foot).",
+    "An Encoding SHALL support qualifying distance properties identified as \"uom-qualified\" with a unit of measure (pixel, millimeter, centimeter, inch, point, em, percentage, meter, foot).",
     "A Renderer SHALL support applying the appropriate unit transformation when rendering elements specifying a uom-qualified distances."
    ]
   },
@@ -992,9 +1000,18 @@
     "A Renderer SHALL support drawing text using the fonts specified."
    ]
   },
+  "/req/vector/font-inheritance": {
+   "file": "1-core/requirements/rc-vector.adoc",
+   "line": 224,
+   "parts": [
+    "An Encoding SHALL support defining a `font` on a MultiGraphic (such as a Marker or a Label) and on the Symbolizer.",
+    "A Renderer SHALL support font inheritance, property by property, in the Symbolizer that results from the cascade of the selected styling rules: the `font` of a Text Graphic inherits each property it does not set from the `font` of the Marker or Label it is in, that `font` from the `font` of the Symbolizer, and the Symbolizer's `font` from the default font, whose `size` is 12 pt.",
+    "A Renderer SHALL support lengths in `em`, one em being the `size` of the font in effect where the length is used: for a Font `size`, the font that this Font inherits from; for another length in a Text or a MultiGraphic, its own font; in another Graphic, the font of the MultiGraphic it is in; elsewhere, such as for a Stroke `width`, the font of the Symbolizer."
+   ]
+  },
   "/req/core/rules": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 91,
+   "line": 95,
    "parts": [
     "An Encoding SHALL support individually storing and preserving the order of each StylingRule constituting a Style.",
     "A Renderer SHALL support considering in order each individual StylingRule constituting a style.",
@@ -1003,7 +1020,7 @@
   },
   "/req/core/selector": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 174,
+   "line": 178,
    "parts": [
     "An Encoding SHALL support defining an optional `selector` for a StylingRule as an Expression evaluating to a boolean value.",
     "A Renderer SHALL support applying the Symbolizer of a StylingRule to a feature or coverage cell only if the rule has no `selector` or if its `selector` evaluates to true for that feature or coverage cell."
@@ -1011,7 +1028,7 @@
   },
   "/req/core/nested": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 193,
+   "line": 197,
    "parts": [
     "An Encoding SHALL support defining a StylingRule with an ordered list of nested StylingRules.",
     "A Renderer SHALL support considering the nested rules of a StylingRule only if that parent rule is selected.",
@@ -1022,7 +1039,7 @@
   },
   "/req/core/symbolizer": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 298,
+   "line": 302,
    "parts": [
     "An Encoding SHALL support defining a Symbolizer for a StylingRule, specifying any subset of the Symbolizer properties.",
     "A Renderer SHALL support portraying data using the Symbolizer properties resulting from all selected StylingRules, using the default values for properties not set by any selected rule.",
@@ -1031,7 +1048,7 @@
   },
   "/req/core/visibility": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 316,
+   "line": 320,
    "parts": [
     "An Encoding SHALL support defining a `visibility` Symbolizer property as a boolean.",
     "A Renderer SHALL support not portraying a feature or coverage cell for which the resolved `visibility` property is false."
@@ -1039,7 +1056,7 @@
   },
   "/req/core/opacity": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 333,
+   "line": 337,
    "parts": [
     "An Encoding SHALL support defining an `opacity` Symbolizer property as a number between 0 (fully transparent) and 1 (fully opaque).",
     "A Renderer SHALL support applying the resolved `opacity` property by multiplying it with the opacity of the fill, the stroke, the graphics of markers and the opacity channel of coverage cells."
@@ -1047,14 +1064,14 @@
   },
   "/rec/core/opacity-together": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 350,
+   "line": 354,
    "parts": [
     "A Renderer SHOULD apply the Symbolizer `opacity` to the fill, the stroke and the graphics of markers together, so that they do not show through each other where they overlap, either for each feature or for all features of a data layer with the same `zOrder` drawn at once."
    ]
   },
   "/req/core/z-order": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 362,
+   "line": 366,
    "parts": [
     "An Encoding SHALL support defining a `zOrder` Symbolizer property as an integer.",
     "A Renderer SHALL support portraying features and coverage cells of a single rendering pass in increasing order of their resolved `zOrder` property, so that portrayals with a higher `zOrder` are drawn on top of those with a lower `zOrder`."
@@ -1062,7 +1079,7 @@
   },
   "/req/core/parameters": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 429,
+   "line": 433,
    "parts": [
     "An Encoding SHALL support defining Symbolizer properties as Parameter Values using Literal Expressions compatible with the data type expected by the property.",
     "A Renderer SHALL support resolving Parameter Values to the data type expected by the Symbolizer property."
@@ -1070,7 +1087,7 @@
   },
   "/req/core/expressions-field-identifiers": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 452,
+   "line": 453,
    "parts": [
     "An Encoding SHALL support defining Identifier Expressions referring to feature properties or coverage range fields by name.",
     "A Renderer SHALL support resolving an Identifier Expression to the value of the named feature property or coverage range field for the feature or coverage cell being portrayed."
@@ -1078,7 +1095,7 @@
   },
   "/req/core/expressions-system-identifiers": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 791,
+   "line": 535,
    "parts": [
     "An Encoding SHALL support defining System Identifier Expressions referring to the System Identifiers defined in this requirements class, including the `capabilities` System Identifiers.",
     "A Renderer SHALL support resolving System Identifier Expressions to the corresponding state of the system, with each `capabilities` System Identifier resolving to true if and only if the Renderer supports the corresponding requirements class."
@@ -1086,31 +1103,31 @@
   },
   "/req/core/scale": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 806,
+   "line": 575,
    "parts": [
-    "An Encoding SHALL support defining expressions using the `visualization.scaleDenominator` System Identifier.",
-    "A Renderer SHALL support resolving the `visualization.scaleDenominator` System Identifier to the scale denominator of the map being rendered."
+    "An Encoding SHALL support defining expressions using the `sd` property of the `viz` System Identifier.",
+    "A Renderer SHALL support resolving the `sd` property of the `viz` System Identifier to the scale denominator of the map being rendered."
    ]
   },
   "/req/core/time": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 821,
+   "line": 671,
    "parts": [
-    "An Encoding SHALL support defining expressions using the `visualization.dateTime`, `visualization.date`, `visualization.timeOfDay` and `visualization.timeInterval` System Identifiers.",
-    "A Renderer SHALL support resolving the visualization time System Identifiers to the time instant or interval of the map being rendered."
+    "An Encoding SHALL support defining expressions using the `dateTime`, `date`, `timeOfDay` and `timeInterval` properties of the `viz` System Identifier.",
+    "A Renderer SHALL support resolving these properties to the time instant or interval of the map being rendered."
    ]
   },
   "/req/core/layers": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 836,
+   "line": 752,
    "parts": [
-    "An Encoding SHALL support defining expressions using the `dataLayer.identifier` and `dataLayer.type` System Identifiers.",
-    "A Renderer SHALL support resolving the `dataLayer.identifier` System Identifier to the identifier of the data layer being portrayed, and the `dataLayer.type` System Identifier to its type (`map`, `vector` or `coverage`)."
+    "An Encoding SHALL support defining expressions using the `dataLayer` System Identifier and its `id` and `type` properties.",
+    "A Renderer SHALL support resolving the `id` property of the `dataLayer` System Identifier to the identifier of the data layer being portrayed, and its `type` property to the type of that data layer (`map`, `vector` or `coverage`)."
    ]
   },
   "/req/core/literals": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 919,
+   "line": 920,
    "parts": [
     "An Encoding SHALL support defining integer, real, text, null, enumeration value, boolean, array and instance literals.",
     "A Renderer SHALL support resolving literal expressions to their fixed value."
@@ -1118,7 +1135,7 @@
   },
   "/req/core/operations": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 1024,
+   "line": 1025,
    "parts": [
     "An Encoding SHALL support defining operation expressions consisting of operands and an operator for unary, binary and ternary operators.",
     "An Encoding SHALL support defining the priority of expressions using multiple operators (e.g., using parentheses: `(` `)`).",
@@ -1128,7 +1145,7 @@
   },
   "/req/core/logical": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 1045,
+   "line": 1046,
    "parts": [
     "An Encoding SHALL support defining operation expressions using the `and`, `or` and `not` logical operators.",
     "A Renderer SHALL support evaluating the `and`, `or` and `not` logical operators as defined in the Logical Operators table."
@@ -1136,7 +1153,7 @@
   },
   "/req/core/relational": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 1060,
+   "line": 1061,
    "parts": [
     "An Encoding SHALL support defining operation expressions using the relational operators `equal`, `notEqual`, `is`, `isNot`, `lesser`, `greater`, `lesserEqual`, `greaterEqual`, `in`, `notIn`, `between` and `notBetween`.",
     "A Renderer SHALL support evaluating the relational operators as defined in the Relational Operators table.",
@@ -1147,7 +1164,7 @@
   },
   "/req/core/arrays": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 1091,
+   "line": 1092,
    "parts": [
     "An Encoding SHALL support defining array expressions as an ordered list of zero or more element expressions.",
     "A Renderer SHALL support resolving array expressions to an ordered array of the values of their element expressions."
@@ -1155,7 +1172,7 @@
   },
   "/req/core/instances": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 1141,
+   "line": 1142,
    "parts": [
     "An Encoding SHALL support defining instance expressions of a class, optionally specifying values for its members.",
     "An Encoding SHALL support overriding a single member of an object Symbolizer property without replacing the other members.",
@@ -1164,7 +1181,7 @@
   },
   "/req/core/default-values": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 1238,
+   "line": 1239,
    "parts": [
     "An Encoding SHALL support omitting Symbolizer properties and object members for which a default value is defined in this section.",
     "A Renderer SHALL support using the default values defined in this section for Symbolizer properties and object members which are not set by any selected StylingRule."
