@@ -169,6 +169,9 @@ def _fill_paint(svg: _Svg, fill: dict, path: str, opacity_mul: float, opts: Opti
     fc = color(fill.get("color"))
     fo = float(fill.get("opacity", 1)) * opacity_mul
     hatch, stipple, dots = fill.get("hatch"), fill.get("stipple"), fill.get("dotpattern")
+    random_dots = fill.get("randomDots")
+    if isinstance(stipple, dict):  # before spec #184: /req/stipples/ratio, now /req/random-dot-fills/density
+        random_dots, stipple = {"density": stipple.get("ratio", 0.5)}, None
     gradient = fill.get("gradient")
 
     if gradient:  # Part 2 /req/gradients/*
@@ -176,7 +179,7 @@ def _fill_paint(svg: _Svg, fill: dict, path: str, opacity_mul: float, opts: Opti
         return out
 
     # An empty object ({}) means "with default values", so test for presence.
-    if hatch is None and stipple is None and dots is None:
+    if hatch is None and stipple is None and dots is None and random_dots is None:
         out.append(f'<path d="{path}" fill="{fc}" fill-opacity="{fo:g}" fill-rule="evenodd"/>')
         return out
 
@@ -199,14 +202,23 @@ def _fill_paint(svg: _Svg, fill: dict, path: str, opacity_mul: float, opts: Opti
         )
         out.append(f'<path d="{path}" fill="url(#{pid})" fill-opacity="{fo:g}" fill-rule="evenodd"/>')
 
-    # How a stipple or dot-pattern dot looks is not defined (#84): either small
+    # How a random dot or dot-pattern dot looks was not defined before spec #184 (#84): either small
     # dots in the fill color, or the Dot class defaults (white, 10 px).
     dot_defaults = opts.dots == "dot-defaults"
     dot_color = "white" if dot_defaults else fc
     dot_size = 10.0 if dot_defaults else 1.0
 
-    if stipple is not None:  # /req/stipples/ratio: fraction of the area covered by dots
-        ratio = float(stipple.get("ratio", 0.5))
+    if stipple is not None:  # /req/stipple-fills/stipple: a 32 x 32 bitmask, top row first, leftmost bit = MSB
+        # Where the mask is anchored is left to the Renderer: here at the top left corner of the map.
+        pid = svg.new_id("stipple")
+        rects = "".join(f'<rect x="{x}" y="{y}" width="1" height="1"/>'
+                        for y, row in enumerate(stipple[:32]) for x in range(32) if int(row) >> (31 - x) & 1)
+        svg.defs.append(f'<pattern id="{pid}" width="32" height="32" patternUnits="userSpaceOnUse">'
+                        f'<g fill="{fc}" shape-rendering="crispEdges">{rects}</g></pattern>')
+        out.append(f'<path d="{path}" fill="url(#{pid})" fill-opacity="{fo:g}" fill-rule="evenodd"/>')
+
+    if random_dots is not None:  # /req/random-dot-fills/density: fraction of the area covered by dots
+        ratio = float(random_dots.get("density", 0.5))
         rng = random.Random(42)
         n = int(ratio * view.width * view.height / (dot_size * dot_size))
         if dot_defaults:
@@ -1129,7 +1141,7 @@ def _label_overlap(a: _Label, b: _Label) -> bool:
 CAPABILITIES = {f"capabilities.{c}": True for c in (
     "vector", "coverage", "labels", "hillshading", "fontoutlines", "hatches", "stipples", "dashes", "casing",
     "parametervalues", "functions", "math", "arrayrelations", "textmanipulation", "arithmetic", "textrelation",
-    "righthand", "conditional", "variables", "dotpatterns")}
+    "righthand", "conditional", "variables", "dotpatterns", "randomdots")}
 
 # The NULL reports of the last call to render() (/rec/parameter-values/report-null).
 LAST_NULL_REPORTS: list = []

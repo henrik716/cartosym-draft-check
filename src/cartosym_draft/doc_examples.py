@@ -326,6 +326,16 @@ _LAKE_STROKE = "   stroke: { color: #3f7fb3; width: 1 px };\n"
 _MARKER2 = "marker: { elements: [ Dot { size: 7 px, color: white }, Dot { size: 4.5 px, color: #b8322a } ] }"
 _HATCH = "hatch: { width: 1 px; angle: 45; distance: 6 px }"
 _DOTS = "dotpattern: { distance: { horizontal: 6 px; vertical: 6 px } }"
+# /req/stipple-fills/stipple (spec #184): 32 rows of 32 bits, written as in 1-core/examples/requirements/*.cscss.
+_STIPPLE_GRID4 = [0x88888888 if r % 4 == 0 else 0 for r in range(32)]
+_STIPPLE_CHECKER = [0xAAAAAAAA if r % 2 == 0 else 0x55555555 for r in range(32)]
+_STIPPLE_DIAGONAL = [0x88888888 >> (r % 4) for r in range(32)]
+
+
+def _stipple_css(rows: list[int]) -> str:
+    lines = [", ".join(str(v) for v in rows[i:i + 8]) for i in range(0, 32, 8)]
+    return "stipple: [\n" + ",\n".join(" " * 9 + line for line in lines) + " ]"
+
 _RGB = ("colorChannels.r: B04 / 2500;", "colorChannels.g: B03 / 2500;", "colorChannels.b: B02 / 2500;")
 _COND = "size: elevation >= 1900 ? 8 : 4, color"
 _LINE_DOT = "Dot { size: 7 px, color: #b8322a },\n                           "
@@ -636,6 +646,16 @@ REQUIREMENT_EXAMPLES = [
     _vig("stipples-ratio", "Stipple fills on the forest around Myrtjørna", ["/req/stipples/ratio"], ["Landcover"],
          Panel(20000, MYRTJORNA, VW, VH), "the `ratio` of the stipple",
          _values("ratio: 0.3", [("ratio: 0.1", "ratio: 0.1"), ("ratio: 0.3", "ratio: 0.3"), ("ratio: 0.6", "ratio: 0.6")])),
+    # Spec #184: the stipple of ratio becomes the random dot fill; the stipple is now a 32 x 32 bitmask, and the dot
+    # pattern goes. On a spec checkout before #184 these two are skipped (no .cscss), and the three above render.
+    _vig("random-dot-fills-density", "Random dot fills on the forest around Myrtjørna", ["/req/random-dot-fills/density"],
+         ["Landcover"], Panel(20000, MYRTJORNA, VW, VH), "the `density` of the random dots",
+         _values("density: 0.3", [(f"density: {d}", f"density: {d}") for d in (0.1, 0.3, 0.6)])),
+    _vig("stipple-fills-stipple", "Stipple fills on the forest around Myrtjørna", ["/req/stipple-fills/stipple"],
+         ["Landcover"], Panel(20000, MYRTJORNA, VW, VH), "the bitmask of the `stipple`",
+         _values(_stipple_css(_STIPPLE_GRID4), [("one pixel every 4 × 4", _stipple_css(_STIPPLE_GRID4)),
+                                                ("checkerboard", _stipple_css(_STIPPLE_CHECKER)),
+                                                ("diagonal lines", _stipple_css(_STIPPLE_DIAGONAL))])),
     # --- Additional expressions (clause 13) and functions (clause 15)
     _vig("parameter-values-expressions", "Dot size computed from the elevation of each spot height",
          ["/req/parameter-values/expressions"], ["SpotHeights"], Panel(100000, RONDSLOTTET, VW, VH),
@@ -728,6 +748,45 @@ def _styling_blocks(obj, kind: str) -> list[dict]:
     return out
 
 
+# pycartosym 0.9.0 knows neither `randomDots` (it warns and drops it) nor the array form of `stipple` (dropped
+# without a warning): the Fill members of spec #184. to_json takes them out of each `fill: { }` and puts them back
+# in the JSON. Only numbers are read: `randomDots: { density: 0.3 }` and `stipple: [ 2290649224, 0, ... ]`.
+_FILL_OPEN = re.compile(r"\bfill\s*:\s*\{")
+_RANDOM_DOTS = re.compile(r"\brandomDots\s*:\s*\{([^{}]*)\}")
+_STIPPLE_ARRAY = re.compile(r"\bstipple\s*:\s*\[([^\[\]]*)\]")
+
+
+def _take_fill_members(css: str) -> tuple[str, list[dict]]:
+    """The CSS without `randomDots` and an array `stipple` in `fill: { }`, and per fill block the members taken out."""
+    out, taken, pos = [], [], 0
+    for m in _FILL_OPEN.finditer(css):
+        if m.start() < pos:
+            continue
+        depth, end = 1, m.end()
+        while depth and end < len(css):
+            depth += {"{": 1, "}": -1}.get(css[end], 0)
+            end += 1
+        body, found = css[m.end():end - 1], {}
+
+        def random_dots(h: re.Match) -> str:
+            found["randomDots"] = {k.strip(): float(v) for k, v in
+                                   (p.split(":", 1) for p in re.split(r"[;,]", h.group(1)) if p.strip())}
+            return ""
+
+        def stipple(h: re.Match) -> str:
+            found["stipple"] = [int(v) for v in h.group(1).replace(",", " ").split()]
+            return ""
+
+        body = _STIPPLE_ARRAY.sub(stipple, _RANDOM_DOTS.sub(random_dots, body))
+        if found:
+            body = re.sub(r"^\s*;", " ", re.sub(r";\s*(?=;)", "", body))
+        taken.append(found)
+        out.append(css[pos:m.end()] + body + "}")
+        pos = end
+    out.append(css[pos:])
+    return "".join(out), taken
+
+
 # Keys whose string values are names or keywords, not text literals.
 _NAME_KEYS = {"op", "type", "property", "sysId", "color", "tint", "blackTint", "uri", "path", "id", "ext", "$comment",
               "title", "abstract", "description", "keywords", "face", "$ref", "colorMap", "cap"}
@@ -814,6 +873,7 @@ def to_json(css: str) -> tuple[dict, list[str]]:
                 warnings.append(record.getMessage())
 
     css, caps = _take_styling_caps(css)
+    css, fill_members = _take_fill_members(css)
     handler = _Collect()
     logging.getLogger().addHandler(handler)
     try:
@@ -833,6 +893,16 @@ def to_json(css: str) -> tuple[dict, list[str]]:
             if cap:
                 block["cap"] = cap
         fixups.append(f"{kind}.cap (dropped by pycartosym 0.9.0)")
+    if any(fill_members):
+        fills = _styling_blocks(style, "fill")
+        if len(fills) != len(fill_members):
+            fixups.append(f"pycartosym warning: {len(fill_members)} fill blocks in the CSS but {len(fills)} in the "
+                          f"JSON, so their randomDots and stipple could not be put back")
+        else:
+            for fill, found in zip(fills, fill_members):
+                fill.update(found)
+            names = sorted({k for found in fill_members for k in found})
+            fixups.append(f"fill.{' and fill.'.join(names)} (dropped by pycartosym 0.9.0, spec #184)")
     return style, fixups
 
 
