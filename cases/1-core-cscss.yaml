@@ -14,6 +14,14 @@
    input: "Huts { marker: { elements: [ Dot { position: 10 4; size: 6 } ] }; }\n",
    csjson: {at: /stylingRules/0/symbolizer/marker/elements/0/position, expect: {x: 10, y: 4}}, expect: "{x: 10, y: 4}"}
 #
+# The same `-` where no tuple is expected (#300, after the third reading round): in a selector, `a -4` is the
+# subtraction `a - 4`, as in CQL2-Text. All six readers of round 3 read it as a tuple, which clause 16 allowed then.
+- {id: cscss-selector-minus, requirement: /req/cscss/expressions, kind: style, format: cscss,
+   input: "Huts[a -4 > 0] { opacity: 0.5; }\n",
+   csjson: {at: /stylingRules/0/selector/args/1/args/0, expect: {op: "-", args: [{property: a}, 4]}},
+   expect: "{op: '-', args: [{property: a}, 4]}",
+   note: "Where no tuple is expected, a `-` after whitespace and before a number is a subtraction (#300)."}
+#
 # Issue #100 (agreed Nov 18-19): a Font `size` without a unit is in pixels, like every other length, and the
 # examples write `pt`. The font-size PR makes the schema's Font `size` a unitValue, so `12 pt` is `{"pt": 12}` in
 # CartoSym-JSON. The plain number is the control.

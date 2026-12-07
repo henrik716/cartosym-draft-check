@@ -159,10 +159,11 @@
   requirement: /req/core/scale
   kind: expression
   draft_only: true
-  input: "visualization.scaleDenominator"
-  json: {sysId: visualization.scaleDenominator}
-  system: {visualization.scaleDenominator: 25000}
+  input: "viz.sd"
+  json: {sysId: viz.sd}
+  system: {viz.sd: 25000}
   expect: 25000
+  note: "Was `visualization.scaleDenominator`, a name clause 7 no longer defines (only Annex B still wrote it); found by the third reading round."
 - id: param-expression
   requirement: /req/parameter-values/expressions
   kind: expression

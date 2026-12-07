@@ -1,0 +1,107 @@
+{
+  "case-01": {
+    "example": "12-visualization-passes",
+    "panel": 1,
+    "label": ""
+  },
+  "case-02": {
+    "example": "13-feature-passes",
+    "panel": 1,
+    "label": ""
+  },
+  "case-03": {
+    "example": "14-coverage-rem",
+    "panel": 1,
+    "label": ""
+  },
+  "case-04": {
+    "example": "requirements/core-nested",
+    "panel": 1,
+    "label": "without the nested rule"
+  },
+  "case-05": {
+    "example": "requirements/core-nested",
+    "panel": 2,
+    "label": "nested in the forest rule"
+  },
+  "case-06": {
+    "example": "requirements/core-nested",
+    "panel": 3,
+    "label": "not nested"
+  },
+  "case-07": {
+    "example": "requirements/vector-marker",
+    "panel": 1,
+    "label": "marker: null"
+  },
+  "case-08": {
+    "example": "requirements/vector-marker",
+    "panel": 2,
+    "label": "a marker of two Dots"
+  },
+  "case-09": {
+    "example": "requirements/coverage-color-map",
+    "panel": 1,
+    "label": "two entries"
+  },
+  "case-10": {
+    "example": "requirements/coverage-color-map",
+    "panel": 2,
+    "label": "three entries"
+  },
+  "case-11": {
+    "example": "requirements/coverage-color-map",
+    "panel": 3,
+    "label": "five entries"
+  },
+  "case-12": {
+    "example": "requirements/labels-line-curves",
+    "panel": 1,
+    "label": "curvesWithLine: true"
+  },
+  "case-13": {
+    "example": "requirements/labels-line-curves",
+    "panel": 2,
+    "label": "curvesWithLine: false"
+  },
+  "case-14": {
+    "example": "requirements/labels-line-alternate",
+    "panel": 1,
+    "label": "alternate: false"
+  },
+  "case-15": {
+    "example": "requirements/labels-line-alternate",
+    "panel": 2,
+    "label": "alternate: true"
+  },
+  "case-16": {
+    "example": "requirements/random-dot-fills-density",
+    "panel": 1,
+    "label": "density: 0.1"
+  },
+  "case-17": {
+    "example": "requirements/random-dot-fills-density",
+    "panel": 2,
+    "label": "density: 0.3"
+  },
+  "case-18": {
+    "example": "requirements/random-dot-fills-density",
+    "panel": 3,
+    "label": "density: 0.6"
+  },
+  "case-19": {
+    "example": "requirements/stipple-fills-stipple",
+    "panel": 1,
+    "label": "one pixel every 4 × 4"
+  },
+  "case-20": {
+    "example": "requirements/stipple-fills-stipple",
+    "panel": 2,
+    "label": "checkerboard"
+  },
+  "case-21": {
+    "example": "requirements/stipple-fills-stipple",
+    "panel": 3,
+    "label": "diagonal lines"
+  }
+}
