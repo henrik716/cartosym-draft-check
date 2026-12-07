@@ -28,6 +28,18 @@ from .options import Options
 
 MM_PER_PX = 0.28  # standard display pixel (OGC API - Maps, SE)
 
+# /req/stipple-fills/stipple: the named stipples (spec #301, Jérôme Dec 7: his masks, with light and heavy of two
+# alternating rows so that they draw no 45° lines). Rows top first, repeated down to the 32nd row.
+_STIPPLE_ROWS = {
+    "faint": [0x01010101, 0x08080808, 0x40404040, 0x02020202, 0x10101010, 0x80808080, 0x04040404, 0x20202020],
+    "light": [0x88888888, 0x22222222],
+    "medium": [0x55555555, 0xAAAAAAAA],
+    "dense": [0x57575757, 0xBABABABA, 0xD5D5D5D5, 0xAEAEAEAE, 0x75757575, 0xABABABAB, 0x5D5D5D5D, 0xEAEAEAEA],
+    "heavy": [0x77777777, 0xDDDDDDDD],
+    "veryHeavy": [0x7F7F7F7F, 0xFBFBFBFB, 0xDFDFDFDF, 0xFEFEFEFE, 0xF7F7F7F7, 0xBFBFBFBF, 0xFDFDFDFD, 0xEFEFEFEF],
+}
+STIPPLES = {name: [rows[r % len(rows)] for r in range(32)] for name, rows in _STIPPLE_ROWS.items()}
+
 
 @dataclass
 class Layer:
@@ -210,6 +222,8 @@ def _fill_paint(svg: _Svg, fill: dict, path: str, opacity_mul: float, opts: Opti
 
     if stipple is not None:  # /req/stipple-fills/stipple: a 32 x 32 bitmask, top row first, leftmost bit = MSB
         # Where the mask is anchored is left to the Renderer: here at the top left corner of the map.
+        if isinstance(stipple, str):  # a named stipple
+            stipple = STIPPLES[stipple]
         pid = svg.new_id("stipple")
         rects = "".join(f'<rect x="{x}" y="{y}" width="1" height="1"/>'
                         for y, row in enumerate(stipple[:32]) for x in range(32) if int(row) >> (31 - x) & 1)

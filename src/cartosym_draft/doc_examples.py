@@ -328,12 +328,11 @@ _HATCH = "hatch: { width: 1 px; angle: 45; distance: 6 px }"
 _DOTS = "dotpattern: { distance: { horizontal: 6 px; vertical: 6 px } }"
 # /req/stipple-fills/stipple (spec #184): 32 rows of 32 bits, written as in 1-core/examples/requirements/*.cscss.
 _STIPPLE_GRID4 = [0x88888888 if r % 4 == 0 else 0 for r in range(32)]
-_STIPPLE_CHECKER = [0xAAAAAAAA if r % 2 == 0 else 0x55555555 for r in range(32)]
-_STIPPLE_DIAGONAL = [0x88888888 >> (r % 4) for r in range(32)]
 
 
 def _stipple_css(rows: list[int]) -> str:
-    lines = [", ".join(str(v) for v in rows[i:i + 8]) for i in range(0, 32, 8)]
+    """The rows as `#` hexadecimal numbers (clause 16, spec #301), four to a line."""
+    lines = [", ".join(f"#{v:08X}" for v in rows[i:i + 4]) for i in range(0, 32, 4)]
     return "stipple: [\n" + ",\n".join(" " * 9 + line for line in lines) + " ]"
 
 _RGB = ("colorChannels.r: B04 / 2500;", "colorChannels.g: B03 / 2500;", "colorChannels.b: B02 / 2500;")
@@ -653,9 +652,8 @@ REQUIREMENT_EXAMPLES = [
          _values("density: 0.3", [(f"density: {d}", f"density: {d}") for d in (0.1, 0.3, 0.6)])),
     _vig("stipple-fills-stipple", "Stipple fills on the forest around Myrtjørna", ["/req/stipple-fills/stipple"],
          ["Landcover"], Panel(20000, MYRTJORNA, VW, VH), "the bitmask of the `stipple`",
-         _values(_stipple_css(_STIPPLE_GRID4), [("one pixel every 4 × 4", _stipple_css(_STIPPLE_GRID4)),
-                                                ("checkerboard", _stipple_css(_STIPPLE_CHECKER)),
-                                                ("diagonal lines", _stipple_css(_STIPPLE_DIAGONAL))])),
+         _values(_stipple_css(_STIPPLE_GRID4), [("one pixel every 4 × 4", _stipple_css(_STIPPLE_GRID4))]
+                 + [(f"stipple: {n}", f"stipple: {n}") for n in ("faint", "medium", "veryHeavy")])),
     # --- Additional expressions (clause 13) and functions (clause 15)
     _vig("parameter-values-expressions", "Dot size computed from the elevation of each spot height",
          ["/req/parameter-values/expressions"], ["SpotHeights"], Panel(100000, RONDSLOTTET, VW, VH),
@@ -750,14 +748,16 @@ def _styling_blocks(obj, kind: str) -> list[dict]:
 
 # pycartosym 0.9.0 knows neither `randomDots` (it warns and drops it) nor the array form of `stipple` (dropped
 # without a warning): the Fill members of spec #184. to_json takes them out of each `fill: { }` and puts them back
-# in the JSON. Only numbers are read: `randomDots: { density: 0.3 }` and `stipple: [ 2290649224, 0, ... ]`.
+# in the JSON. Only numbers are read: `randomDots: { density: 0.3 }` and `stipple: [ 2290649224, #00000000, ... ]`
+# (decimal or `#` hexadecimal rows); also a named stipple (`stipple: medium`, spec #301), which pycartosym drops too.
 _FILL_OPEN = re.compile(r"\bfill\s*:\s*\{")
 _RANDOM_DOTS = re.compile(r"\brandomDots\s*:\s*\{([^{}]*)\}")
 _STIPPLE_ARRAY = re.compile(r"\bstipple\s*:\s*\[([^\[\]]*)\]")
+_STIPPLE_NAME = re.compile(r"\bstipple\s*:\s*(faint|light|medium|dense|heavy|veryHeavy)\b")
 
 
 def _take_fill_members(css: str) -> tuple[str, list[dict]]:
-    """The CSS without `randomDots` and an array `stipple` in `fill: { }`, and per fill block the members taken out."""
+    """The CSS without `randomDots` and `stipple` (array or name) in `fill: { }`, and per fill block the members taken out."""
     out, taken, pos = [], [], 0
     for m in _FILL_OPEN.finditer(css):
         if m.start() < pos:
@@ -774,10 +774,15 @@ def _take_fill_members(css: str) -> tuple[str, list[dict]]:
             return ""
 
         def stipple(h: re.Match) -> str:
-            found["stipple"] = [int(v) for v in h.group(1).replace(",", " ").split()]
+            found["stipple"] = [int(v[1:], 16) if v.startswith("#") else int(v)
+                                for v in h.group(1).replace(",", " ").split()]
             return ""
 
-        body = _STIPPLE_ARRAY.sub(stipple, _RANDOM_DOTS.sub(random_dots, body))
+        def stipple_name(h: re.Match) -> str:
+            found["stipple"] = h.group(1)
+            return ""
+
+        body = _STIPPLE_NAME.sub(stipple_name, _STIPPLE_ARRAY.sub(stipple, _RANDOM_DOTS.sub(random_dots, body)))
         if found:
             body = re.sub(r"^\s*;", " ", re.sub(r";\s*(?=;)", "", body))
         taken.append(found)
