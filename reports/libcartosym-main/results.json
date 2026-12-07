@@ -44,6 +44,21 @@
    }
   }
  },
+ "cscss-selector-minus-priority": {
+  "requirement": "/req/cscss/expressions",
+  "input": "Huts[a -4 * 2 > 0] { opacity: 0.5; }\n",
+  "expect": "{op: '-', args: [{property: a}, {op: '*', args: [4, 2]}]}",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "{\"op\": \"-\", \"args\": [{\"property\": \"a\"}, {\"op\": \"*\", \"args\": [4, 2]}]}"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "{\"op\": \"-\", \"args\": [{\"property\": \"a\"}, {\"op\": \"*\", \"args\": [4, 2]}]}"
+   }
+  }
+ },
  "cscss-font-size-pt": {
   "requirement": "/req/vector/fonts",
   "input": "Huts { marker: { elements: [ Text { text: 'a', font: { size: 12 pt } } ] }; }\n",
