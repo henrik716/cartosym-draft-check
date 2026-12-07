@@ -242,6 +242,70 @@
      ]
     }
    },
+   "math-seeded-random-range": {
+    "to_json": "ok",
+    "vs_case": "/args/0/args/0/op: `\"seededRandom\"` vs `\"SEEDEDRANDOM\"`",
+    "text": "SEEDEDRANDOM(7, 3) >= 0 AND SEEDEDRANDOM(7, 3) < 1",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "and",
+     "args": [
+      {
+       "op": ">=",
+       "args": [
+        {
+         "op": "SEEDEDRANDOM",
+         "args": [
+          7,
+          3
+         ]
+        },
+        0
+       ]
+      },
+      {
+       "op": "<",
+       "args": [
+        {
+         "op": "SEEDEDRANDOM",
+         "args": [
+          7,
+          3
+         ]
+        },
+        1
+       ]
+      }
+     ]
+    }
+   },
+   "math-seeded-random-same": {
+    "to_json": "ok",
+    "vs_case": "/args/0/op: `\"seededRandom\"` vs `\"SEEDEDRANDOM\"`",
+    "text": "SEEDEDRANDOM(7, 3) = SEEDEDRANDOM(7, 3)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "=",
+     "args": [
+      {
+       "op": "SEEDEDRANDOM",
+       "args": [
+        7,
+        3
+       ]
+      },
+      {
+       "op": "SEEDEDRANDOM",
+       "args": [
+        7,
+        3
+       ]
+      }
+     ]
+    }
+   },
    "text-contains": {
     "to_json": "ok",
     "vs_case": "same",
@@ -668,6 +732,68 @@
      "args": [
       2,
       10
+     ]
+    }
+   },
+   "arith-neg": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "-2 - 5",
+    "stable": "/args: 1 items vs 2",
+    "escaped": "-",
+    "json": {
+     "op": "-",
+     "args": [
+      {
+       "op": "-",
+       "args": [
+        2,
+        5
+       ]
+      }
+     ]
+    }
+   },
+   "arith-neg-before-pow": {
+    "to_json": "ok",
+    "vs_case": "/args: 1 items vs 2",
+    "text": "-2 ^ 2",
+    "stable": "/args/0: `{\"op\": \"-\", \"args\": [2]}` vs `-2`",
+    "escaped": "-",
+    "json": {
+     "op": "^",
+     "args": [
+      {
+       "op": "-",
+       "args": [
+        2
+       ]
+      },
+      2
+     ]
+    }
+   },
+   "arith-neg-before-pow-call": {
+    "to_json": "ok",
+    "vs_case": "/args: 1 items vs 2",
+    "text": "-ABS(2) ^ 2",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "^",
+     "args": [
+      {
+       "op": "-",
+       "args": [
+        {
+         "op": "abs",
+         "args": [
+          2
+         ]
+        }
+       ]
+      },
+      2
      ]
     }
    },
@@ -2393,6 +2519,70 @@
      ]
     }
    },
+   "math-seeded-random-range": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "seededRandom(7, 3) >= 0 and seededRandom(7, 3) < 1",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "and",
+     "args": [
+      {
+       "op": ">=",
+       "args": [
+        {
+         "op": "seededRandom",
+         "args": [
+          7,
+          3
+         ]
+        },
+        0
+       ]
+      },
+      {
+       "op": "<",
+       "args": [
+        {
+         "op": "seededRandom",
+         "args": [
+          7,
+          3
+         ]
+        },
+        1
+       ]
+      }
+     ]
+    }
+   },
+   "math-seeded-random-same": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "seededRandom(7, 3) = seededRandom(7, 3)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "=",
+     "args": [
+      {
+       "op": "seededRandom",
+       "args": [
+        7,
+        3
+       ]
+      },
+      {
+       "op": "seededRandom",
+       "args": [
+        7,
+        3
+       ]
+      }
+     ]
+    }
+   },
    "text-contains": {
     "to_json": "ok",
     "vs_case": "same",
@@ -2819,6 +3009,68 @@
      "args": [
       2,
       10
+     ]
+    }
+   },
+   "arith-neg": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "{'op': '-', 'args': [{'op': '-', 'args': [2, 5]}]}",
+    "stable": "/args: missing",
+    "escaped": "-",
+    "json": {
+     "op": "-",
+     "args": [
+      {
+       "op": "-",
+       "args": [
+        2,
+        5
+       ]
+      }
+     ]
+    }
+   },
+   "arith-neg-before-pow": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "{'op': '-', 'args': [{'op': '^', 'args': [2, 2]}]}",
+    "stable": "/args: missing",
+    "escaped": "-",
+    "json": {
+     "op": "-",
+     "args": [
+      {
+       "op": "^",
+       "args": [
+        2,
+        2
+       ]
+      }
+     ]
+    }
+   },
+   "arith-neg-before-pow-call": {
+    "to_json": "ok",
+    "vs_case": "/args: 1 items vs 2",
+    "text": "({'op': '-', 'args': [{'op': 'abs', 'args': [2]}]}) ^ 2",
+    "stable": "/args: 2 items vs 3",
+    "escaped": "-",
+    "json": {
+     "op": "^",
+     "args": [
+      {
+       "op": "-",
+       "args": [
+        {
+         "op": "abs",
+         "args": [
+          2
+         ]
+        }
+       ]
+      },
+      2
      ]
     }
    },
@@ -4367,8 +4619,7 @@
      ],
      "metadata": {
       "title": "Styling a land cover layer",
-      "description": "This is a simple example of how to style a land cover layer using Style & Symbology Core.",
-      "abstract": "Styling land cover data with Style & Symbology Core"
+      "description": "This is a simple example of how to style a land cover layer using Style & Symbology Core."
      }
     }
    },
@@ -4663,7 +4914,7 @@
                   "ext": "svg",
                   "id": "bog",
                   "path": "icons/bog.svg",
-                  "uri": "http://example.com/icons/bog.svg"
+                  "url": "http://example.com/icons/bog.svg"
                  },
                  "tint": "white"
                 }
@@ -4707,7 +4958,7 @@
                   "ext": "svg",
                   "id": "forest",
                   "path": "icons/forest.svg",
-                  "uri": "http://example.com/icons/forest.svg"
+                  "url": "http://example.com/icons/forest.svg"
                  },
                  "tint": "white"
                 }
@@ -4751,7 +5002,7 @@
                   "ext": "svg",
                   "id": "lake",
                   "path": "icons/lake.svg",
-                  "uri": "http://example.com/icons/lake.svg"
+                  "url": "http://example.com/icons/lake.svg"
                  },
                  "tint": "white"
                 }
@@ -4768,7 +5019,7 @@
      ],
      "metadata": {
       "title": "Styling polygon vector features",
-      "abstract": "Basic vector features styling (polygons): land cover in Rondane, Norway (N50 Kartdata)"
+      "description": "Basic vector features styling (polygons): land cover in Rondane, Norway (N50 Kartdata)"
      }
     }
    },
@@ -5062,7 +5313,7 @@
      ],
      "metadata": {
       "title": "Styling line vector features",
-      "abstract": "Basic vector features styling (lines): roads in Sel, Norway (N50 Kartdata), colored by road class"
+      "description": "Basic vector features styling (lines): roads in Sel, Norway (N50 Kartdata), colored by road class"
      }
     }
    },
@@ -5277,7 +5528,7 @@
      ],
      "metadata": {
       "title": "Styling point vector features",
-      "abstract": "Basic vector features styling (points): tourist cabins in Dørålen, Rondane, Norway (N50 Kartdata)"
+      "description": "Basic vector features styling (points): tourist cabins in Dørålen, Rondane, Norway (N50 Kartdata)"
      }
     }
    },
@@ -5382,7 +5633,7 @@
      ],
      "metadata": {
       "title": "DEM with color map",
-      "abstract": "Applying a color map to a Digital Elevation Model with Style & Symbology Basic Coverage Styling"
+      "description": "Applying a color map to a Digital Elevation Model with Style & Symbology Basic Coverage Styling"
      }
     }
    },
@@ -5473,7 +5724,7 @@
      ],
      "metadata": {
       "title": "sentinel-2 natural color",
-      "abstract": "Styling a Sentinel-2 L2A coverage with Style & Symbology Basic Coverage Styling"
+      "description": "Styling a Sentinel-2 L2A coverage with Style & Symbology Basic Coverage Styling"
      }
     }
    },
@@ -5621,7 +5872,7 @@
      ],
      "metadata": {
       "title": "sentinel-2 NDVI",
-      "abstract": "Styling a Sentinel-2 L2A coverage for NDVI with Style & Symbology Basic Coverage Styling"
+      "description": "Styling a Sentinel-2 L2A coverage for NDVI with Style & Symbology Basic Coverage Styling"
      }
     }
    },
@@ -5733,7 +5984,7 @@
      ],
      "metadata": {
       "title": "hill-shaded DEM with color map",
-      "abstract": "Applying hill-shading and a color map to a Digital Elevation Model with Style & Symbology Basic Coverage Styling"
+      "description": "Applying hill-shading and a color map to a Digital Elevation Model with Style & Symbology Basic Coverage Styling"
      }
     }
    },
@@ -5839,15 +6090,15 @@
      ],
      "metadata": {
       "title": "hill-shaded DEM with opacity and color map for shading intensity",
-      "abstract": "Applying hill-shading a color map to a Digital Elevation Model with Style & Symbology Basic Coverage Styling"
+      "description": "Applying hill-shading a color map to a Digital Elevation Model with Style & Symbology Basic Coverage Styling"
      }
     }
    },
    "10-natural_earth_economies": {
     "css_to_json": "ok",
-    "vs_spec": "/metadata/abstract: `\"This style is used to draw the economic status...` vs `\"This style is used to draw the economic status...`",
+    "vs_spec": "/metadata/description: `\"This style is used to draw the economic status...` vs `\"This style is used to draw the economic status...`",
     "stable": "yes",
-    "json_trip": "to CartoSym-CSS: error: Warning: Value type mismatch (1:306)",
+    "json_trip": "to CartoSym-CSS: error: Warning: Value type mismatch (1:309)",
     "json": {
      "stylingRules": [
       {
@@ -6055,15 +6306,15 @@
      ],
      "metadata": {
       "title": "Economy status by country",
-      "abstract": "This style is used to draw the economic status of the natural earth countries.\nThis style uses the natural earth shapefile available at https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/"
+      "description": "This style is used to draw the economic status of the natural earth countries.\nThis style uses the natural earth shapefile available at https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/"
      }
     }
    },
    "10-protected-areas": {
     "css_to_json": "ok",
-    "vs_spec": "/metadata/abstract: `\"This style is used to draw the protected areas...` vs `\"This style is used to draw the protected areas...`",
+    "vs_spec": "/metadata/description: `\"This style is used to draw the protected areas...` vs `\"This style is used to draw the protected areas...`",
     "stable": "/stylingRules/0/nestedRules/0/symbolizer/label/placement: missing",
-    "json_trip": "to CartoSym-CSS: error: Warning: Value type mismatch (1:387)",
+    "json_trip": "to CartoSym-CSS: error: Warning: Value type mismatch (1:390)",
     "json": {
      "stylingRules": [
       {
@@ -6344,7 +6595,7 @@
      ],
      "metadata": {
       "title": "Protected areas by class",
-      "abstract": "This style is used to draw the protected areas around Rondane, Norway, by the kind of protection.\nThis style uses the protected areas of N50 Kartdata from the Norwegian Mapping Authority (Kartverket), available at https://kartkatalog.geonorge.no/metadata/n50-kartdata/ea192681-d039-42ec-b1bc-f3ce04c189ac"
+      "description": "This style is used to draw the protected areas around Rondane, Norway, by the kind of protection.\nThis style uses the protected areas of N50 Kartdata from the Norwegian Mapping Authority (Kartverket), available at https://kartkatalog.geonorge.no/metadata/n50-kartdata/ea192681-d039-42ec-b1bc-f3ce04c189ac"
      }
     }
    },
@@ -8018,7 +8269,7 @@
      ],
      "metadata": {
       "title": "Rondane overview map",
-      "abstract": "A map of the area around Rondane, Norway, from several N50 Kartdata layers and the elevation model"
+      "description": "A map of the area around Rondane, Norway, from several N50 Kartdata layers and the elevation model"
      }
     }
    }
@@ -8032,7 +8283,6 @@
     "json": {
      "metadata": {
       "title": "Styling a land cover layer",
-      "abstract": "Styling land cover data with Style & Symbology Core",
       "description": "This is a simple example of how to style a land cover layer using Style & Symbology Core."
      },
      "stylingRules": [
@@ -8103,13 +8353,13 @@
    },
    "2-vector-polygon": {
     "css_to_json": "ok",
-    "vs_spec": "/stylingRules/0/nestedRules/0/nestedRules/3/nestedRules/0/symbolizer/marker/elements: `[{\"index\": 1, \"value\": {\"type\": \"Image\", \"image...` vs `{\"index\": 1, \"value\": {\"type\": \"Image\", \"image\"...`",
+    "vs_spec": "same",
     "stable": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas",
     "json_trip": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas",
     "json": {
      "metadata": {
       "title": "Styling polygon vector features",
-      "abstract": "Basic vector features styling (polygons): land cover in Rondane, Norway (N50 Kartdata)"
+      "description": "Basic vector features styling (polygons): land cover in Rondane, Norway (N50 Kartdata)"
      },
      "stylingRules": [
       {
@@ -8380,34 +8630,36 @@
              "symbolizer": {
               "marker": {
                "alter": true,
-               "elements": {
-                "index": 1,
-                "value": {
-                 "type": "Image",
-                 "image": {
-                  "uri": "http://example.com/icons/bog.svg",
-                  "path": "icons/bog.svg",
-                  "id": "bog",
-                  "type": "image/svg+xml",
-                  "ext": "svg"
-                 },
-                 "hotSpot": [
-                  {
-                   "pc": 50
+               "elements": [
+                {
+                 "index": 1,
+                 "value": {
+                  "type": "Image",
+                  "image": {
+                   "url": "http://example.com/icons/bog.svg",
+                   "path": "icons/bog.svg",
+                   "id": "bog",
+                   "type": "image/svg+xml",
+                   "ext": "svg"
                   },
-                  {
-                   "pc": 50
-                  }
-                 ],
-                 "tint": "white",
-                 "blackTint": [
-                  107,
-                  95,
-                  42
-                 ],
-                 "alphaThreshold": 0.1
+                  "hotSpot": [
+                   {
+                    "pc": 50
+                   },
+                   {
+                    "pc": 50
+                   }
+                  ],
+                  "tint": "white",
+                  "blackTint": [
+                   107,
+                   95,
+                   42
+                  ],
+                  "alphaThreshold": 0.1
+                 }
                 }
-               }
+               ]
               }
              }
             },
@@ -8424,34 +8676,36 @@
              "symbolizer": {
               "marker": {
                "alter": true,
-               "elements": {
-                "index": 1,
-                "value": {
-                 "type": "Image",
-                 "image": {
-                  "uri": "http://example.com/icons/forest.svg",
-                  "path": "icons/forest.svg",
-                  "id": "forest",
-                  "type": "image/svg+xml",
-                  "ext": "svg"
-                 },
-                 "hotSpot": [
-                  {
-                   "pc": 50
+               "elements": [
+                {
+                 "index": 1,
+                 "value": {
+                  "type": "Image",
+                  "image": {
+                   "url": "http://example.com/icons/forest.svg",
+                   "path": "icons/forest.svg",
+                   "id": "forest",
+                   "type": "image/svg+xml",
+                   "ext": "svg"
                   },
-                  {
-                   "pc": 50
-                  }
-                 ],
-                 "tint": "white",
-                 "blackTint": [
-                  47,
-                  93,
-                  42
-                 ],
-                 "alphaThreshold": 0.1
+                  "hotSpot": [
+                   {
+                    "pc": 50
+                   },
+                   {
+                    "pc": 50
+                   }
+                  ],
+                  "tint": "white",
+                  "blackTint": [
+                   47,
+                   93,
+                   42
+                  ],
+                  "alphaThreshold": 0.1
+                 }
                 }
-               }
+               ]
               }
              }
             },
@@ -8468,34 +8722,36 @@
              "symbolizer": {
               "marker": {
                "alter": true,
-               "elements": {
-                "index": 1,
-                "value": {
-                 "type": "Image",
-                 "image": {
-                  "uri": "http://example.com/icons/lake.svg",
-                  "path": "icons/lake.svg",
-                  "id": "lake",
-                  "type": "image/svg+xml",
-                  "ext": "svg"
-                 },
-                 "hotSpot": [
-                  {
-                   "pc": 50
+               "elements": [
+                {
+                 "index": 1,
+                 "value": {
+                  "type": "Image",
+                  "image": {
+                   "url": "http://example.com/icons/lake.svg",
+                   "path": "icons/lake.svg",
+                   "id": "lake",
+                   "type": "image/svg+xml",
+                   "ext": "svg"
                   },
-                  {
-                   "pc": 50
-                  }
-                 ],
-                 "tint": "white",
-                 "blackTint": [
-                  31,
-                  78,
-                  121
-                 ],
-                 "alphaThreshold": 0.1
+                  "hotSpot": [
+                   {
+                    "pc": 50
+                   },
+                   {
+                    "pc": 50
+                   }
+                  ],
+                  "tint": "white",
+                  "blackTint": [
+                   31,
+                   78,
+                   121
+                  ],
+                  "alphaThreshold": 0.1
+                 }
                 }
-               }
+               ]
               }
              }
             }
@@ -8516,7 +8772,7 @@
     "json": {
      "metadata": {
       "title": "Styling line vector features",
-      "abstract": "Basic vector features styling (lines): roads in Sel, Norway (N50 Kartdata), colored by road class"
+      "description": "Basic vector features styling (lines): roads in Sel, Norway (N50 Kartdata), colored by road class"
      },
      "stylingRules": [
       {
@@ -8809,13 +9065,13 @@
    },
    "4-vector-point": {
     "css_to_json": "ok",
-    "vs_spec": "/stylingRules/0/nestedRules/0/nestedRules/0/nestedRules/0/symbolizer/marker/elements: `[{\"index\": 2, \"value\": {\"type\": \"Text\", \"positi...` vs `{\"index\": 2, \"value\": {\"type\": \"Text\", \"positio...`",
+    "vs_spec": "same",
     "stable": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas",
     "json_trip": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas",
     "json": {
      "metadata": {
       "title": "Styling point vector features",
-      "abstract": "Basic vector features styling (points): tourist cabins in Dørålen, Rondane, Norway (N50 Kartdata)"
+      "description": "Basic vector features styling (points): tourist cabins in Dørålen, Rondane, Norway (N50 Kartdata)"
      },
      "stylingRules": [
       {
@@ -8983,37 +9239,39 @@
               "$comment": "Add a Text graphic to Marker at 1:5000",
               "marker": {
                "alter": true,
-               "elements": {
-                "index": 2,
-                "value": {
-                 "type": "Text",
-                 "position": {
-                  "x": 12.0,
-                  "y": 0.0
-                 },
-                 "text": {
-                  "property": "name"
-                 },
-                 "alignment": [
-                  "left",
-                  "middle"
-                 ],
-                 "font": {
-                  "face": "Arial",
-                  "size": {
-                   "pt": 12
+               "elements": [
+                {
+                 "index": 2,
+                 "value": {
+                  "type": "Text",
+                  "position": {
+                   "x": 12.0,
+                   "y": 0.0
                   },
-                  "bold": true,
-                  "italic": false,
-                  "opacity": 1.0,
-                  "color": [
-                   43,
-                   43,
-                   43
-                  ]
+                  "text": {
+                   "property": "name"
+                  },
+                  "alignment": [
+                   "left",
+                   "middle"
+                  ],
+                  "font": {
+                   "face": "Arial",
+                   "size": {
+                    "pt": 12
+                   },
+                   "bold": true,
+                   "italic": false,
+                   "opacity": 1.0,
+                   "color": [
+                    43,
+                    43,
+                    43
+                   ]
+                  }
                  }
                 }
-               }
+               ]
               }
              }
             }
@@ -9034,7 +9292,7 @@
     "json": {
      "metadata": {
       "title": "DEM with color map",
-      "abstract": "Applying a color map to a Digital Elevation Model with Style & Symbology Basic Coverage Styling"
+      "description": "Applying a color map to a Digital Elevation Model with Style & Symbology Basic Coverage Styling"
      },
      "stylingRules": [
       {
@@ -9139,7 +9397,7 @@
     "json": {
      "metadata": {
       "title": "sentinel-2 natural color",
-      "abstract": "Styling a Sentinel-2 L2A coverage with Style & Symbology Basic Coverage Styling"
+      "description": "Styling a Sentinel-2 L2A coverage with Style & Symbology Basic Coverage Styling"
      },
      "stylingRules": [
       {
@@ -9260,7 +9518,7 @@
     "json": {
      "metadata": {
       "title": "sentinel-2 NDVI",
-      "abstract": "Styling a Sentinel-2 L2A coverage for NDVI with Style & Symbology Basic Coverage Styling"
+      "description": "Styling a Sentinel-2 L2A coverage for NDVI with Style & Symbology Basic Coverage Styling"
      },
      "stylingRules": [
       {
@@ -9408,7 +9666,7 @@
     "json": {
      "metadata": {
       "title": "hill-shaded DEM with color map",
-      "abstract": "Applying hill-shading and a color map to a Digital Elevation Model with Style & Symbology Basic Coverage Styling"
+      "description": "Applying hill-shading and a color map to a Digital Elevation Model with Style & Symbology Basic Coverage Styling"
      },
      "stylingRules": [
       {
@@ -9521,7 +9779,7 @@
     "json": {
      "metadata": {
       "title": "hill-shaded DEM with opacity and color map for shading intensity",
-      "abstract": "Applying hill-shading a color map to a Digital Elevation Model with Style & Symbology Basic Coverage Styling"
+      "description": "Applying hill-shading a color map to a Digital Elevation Model with Style & Symbology Basic Coverage Styling"
      },
      "stylingRules": [
       {
@@ -9628,7 +9886,7 @@
     "json": {
      "metadata": {
       "title": "Economy status by country",
-      "abstract": "This style is used to draw the economic status of the natural earth countries.\n This style uses the natural earth shapefile available at https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/",
+      "description": "This style is used to draw the economic status of the natural earth countries.\n This style uses the natural earth shapefile available at https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/",
       "keywords": [
        "Economy",
        "Country",
@@ -9849,7 +10107,7 @@
     "json": {
      "metadata": {
       "title": "Protected areas by class",
-      "abstract": "This style is used to draw the protected areas around Rondane, Norway, by the kind of protection.\n This style uses the protected areas of N50 Kartdata from the Norwegian Mapping Authority (Kartverket), available at https://kartkatalog.geonorge.no/metadata/n50-kartdata/ea192681-d039-42ec-b1bc-f3ce04c189ac",
+      "description": "This style is used to draw the protected areas around Rondane, Norway, by the kind of protection.\n This style uses the protected areas of N50 Kartdata from the Norwegian Mapping Authority (Kartverket), available at https://kartkatalog.geonorge.no/metadata/n50-kartdata/ea192681-d039-42ec-b1bc-f3ce04c189ac",
       "keywords": [
        "Protected area",
        "National park",
@@ -11169,13 +11427,13 @@
    },
    "11-rondane-overview": {
     "css_to_json": "ok",
-    "vs_spec": "/stylingRules/5/nestedRules/2/selector/args/0/args: missing",
+    "vs_spec": "same",
     "stable": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas",
     "json_trip": "to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas",
     "json": {
      "metadata": {
       "title": "Rondane overview map",
-      "abstract": "A map of the area around Rondane, Norway, from several N50 Kartdata layers and the elevation model"
+      "description": "A map of the area around Rondane, Norway, from several N50 Kartdata layers and the elevation model"
      },
      "stylingRules": [
       {
@@ -11597,12 +11855,20 @@
         },
         {
          "selector": {
-          "op": "=",
+          "op": "and",
           "args": [
            {
-            "property": "class"
+            "op": "=",
+            "args": [
+             {
+              "property": "class"
+             },
+             "path"
+            ]
            },
-           "path"
+           {
+            "property": "marked"
+           }
           ]
          },
          "symbolizer": {

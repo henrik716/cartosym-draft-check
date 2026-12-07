@@ -1,6 +1,6 @@
 # Round trips through CQL2-JSON and CartoSym-JSON
 
-Generated 2026-12-04 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ e9342b6 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.8.1; the style examples are those of opengeospatial/cartographic-symbology at `51a9d4a` (branch `main`).
+Generated 2026-12-07 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ e9342b6 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0; the style examples are those of opengeospatial/cartographic-symbology at `4adfc94` (branch `main`).
 
 This checks conversion only: whether each implementation writes the same JSON as the case or the example, and whether converting back and forth gives the same JSON again. It does not evaluate anything; [`report.md`](report.md) has the evaluation results. A difference from a case or an example may be in the case, the example or the implementation.
 
@@ -8,12 +8,12 @@ This checks conversion only: whether each implementation writes the same JSON as
 
 | | libCartoSym | pycartosym |
 |---|---|---|
-| Expressions converted to CQL2-JSON (of 133) | 133 | 133 |
-| Same CQL2-JSON as the case (of the 87 cases that give one) | 85 | 87 |
-| Text → JSON → text → JSON gives the same JSON (of 133) | 127 | 133 |
+| Expressions converted to CQL2-JSON (of 138) | 138 | 138 |
+| Same CQL2-JSON as the case (of the 92 cases that give one) | 86 | 91 |
+| Text → JSON → text → JSON gives the same JSON (of 138) | 130 | 135 |
 | CQL2-JSON with `\u` escapes gives the same CQL2-Text (of the 4 cases with non-ASCII text) | 4 | 4 |
 | Examples converted from CartoSym-CSS to CartoSym-JSON (of 13) | 13 | 13 |
-| Same CartoSym-JSON as the example (of 13) | 6 | 10 |
+| Same CartoSym-JSON as the example (of 13) | 6 | 13 |
 | CSS → JSON → CSS → JSON gives the same JSON (of 13) | 12 | 6 |
 | The example's JSON → CSS → JSON gives it back (of 13) | 6 | 6 |
 
@@ -46,6 +46,8 @@ This checks conversion only: whether each implementation writes the same JSON as
 | math-tan | `tan(0)` | ok | same | `TAN(0)` | - | yes |
 | math-tanh | `tanh(0)` | ok | same | `TANH(0)` | - | yes |
 | math-random | `random() >= 0 AND random() < 1` | ok | same | `RANDOM() >= 0 AND RANDOM() < 1` | - | yes |
+| math-seeded-random-range | `seededRandom(7, 3) >= 0 AND seededRandom(7, 3) < 1` | ok | /args/0/args/0/op: `"seededRandom"` vs `"SEEDEDRANDOM"` | `SEEDEDRANDOM(7, 3) >= 0 AND SEEDEDRANDOM(7, 3) < 1` | - | yes |
+| math-seeded-random-same | `seededRandom(7, 3) = seededRandom(7, 3)` | ok | /args/0/op: `"seededRandom"` vs `"SEEDEDRANDOM"` | `SEEDEDRANDOM(7, 3) = SEEDEDRANDOM(7, 3)` | - | yes |
 | text-contains | `contains('Oslo', 'sl')` | ok | same | `CONTAINS('Oslo', 'sl')` | - | yes |
 | text-starts-with | `startsWith('Oslo', 'Os')` | ok | same | `STARTSWITH('Oslo', 'Os')` | - | yes |
 | text-ends-with | `endsWith('Oslo', 'lo')` | ok | same | `ENDSWITH('Oslo', 'lo')` | - | yes |
@@ -75,6 +77,9 @@ This checks conversion only: whether each implementation writes the same JSON as
 | arith-mod | `7 % 3` | ok | - | `7  3` | - | /args: missing |
 | arith-mod-negative | `-7 % 3` | ok | - | `-7  3` | - | /args: missing |
 | arith-pow | `2 ^ 10` | ok | same | `2 ^ 10` | - | yes |
+| arith-neg | `-(2 - 5)` | ok | same | `-2 - 5` | - | /args: 1 items vs 2 |
+| arith-neg-before-pow | `-(2) ^ 2` | ok | /args: 1 items vs 2 | `-2 ^ 2` | - | /args/0: `{"op": "-", "args": [2]}` vs `-2` |
+| arith-neg-before-pow-call | `-abs(2) ^ 2` | ok | /args: 1 items vs 2 | `-ABS(2) ^ 2` | - | yes |
 | core-and | `1 < 2 and 3 < 4` | ok | - | `1 < 2 AND 3 < 4` | - | yes |
 | core-or | `1 > 2 or 3 < 4` | ok | - | `1 > 2 OR 3 < 4` | - | yes |
 | core-not | `not (1 = 2)` | ok | - | `NOT(1 = 2)` | - | yes |
@@ -184,6 +189,8 @@ This checks conversion only: whether each implementation writes the same JSON as
 | math-tan | `tan(0)` | ok | same | `tan(0)` | - | yes |
 | math-tanh | `tanh(0)` | ok | same | `tanh(0)` | - | yes |
 | math-random | `random() >= 0 AND random() < 1` | ok | same | `random() >= 0 and random() < 1` | - | yes |
+| math-seeded-random-range | `seededRandom(7, 3) >= 0 AND seededRandom(7, 3) < 1` | ok | same | `seededRandom(7, 3) >= 0 and seededRandom(7, 3) < 1` | - | yes |
+| math-seeded-random-same | `seededRandom(7, 3) = seededRandom(7, 3)` | ok | same | `seededRandom(7, 3) = seededRandom(7, 3)` | - | yes |
 | text-contains | `contains('Oslo', 'sl')` | ok | same | `contains('Oslo', 'sl')` | - | yes |
 | text-starts-with | `startsWith('Oslo', 'Os')` | ok | same | `startsWith('Oslo', 'Os')` | - | yes |
 | text-ends-with | `endsWith('Oslo', 'lo')` | ok | same | `endsWith('Oslo', 'lo')` | - | yes |
@@ -213,6 +220,9 @@ This checks conversion only: whether each implementation writes the same JSON as
 | arith-mod | `7 % 3` | ok | - | `7 % 3` | - | yes |
 | arith-mod-negative | `-7 % 3` | ok | - | `-7 % 3` | - | yes |
 | arith-pow | `2 ^ 10` | ok | same | `2 ^ 10` | - | yes |
+| arith-neg | `-(2 - 5)` | ok | same | `{'op': '-', 'args': [{'op': '-', 'args': [2, 5]}]}` | - | /args: missing |
+| arith-neg-before-pow | `-(2) ^ 2` | ok | same | `{'op': '-', 'args': [{'op': '^', 'args': [2, 2]}]}` | - | /args: missing |
+| arith-neg-before-pow-call | `-abs(2) ^ 2` | ok | /args: 1 items vs 2 | `({'op': '-', 'args': [{'op': 'abs', 'args': [2]}]}) ^ 2` | - | /args: 2 items vs 3 |
 | core-and | `1 < 2 and 3 < 4` | ok | - | `1 < 2 and 3 < 4` | - | yes |
 | core-or | `1 > 2 or 3 < 4` | ok | - | `1 > 2 or 3 < 4` | - | yes |
 | core-not | `not (1 = 2)` | ok | - | `not 1 = 2` | - | yes |
@@ -316,8 +326,8 @@ This checks conversion only: whether each implementation writes the same JSON as
 | 7-coverage-ndvi | ok | same | yes | yes |
 | 8-coverage-hillshading | ok | same | yes | yes |
 | 9-coverage-hillshading-opacity | ok | same | yes | yes |
-| 10-natural_earth_economies | ok | /metadata/abstract: `"This style is used to draw the economic status...` vs `"This style is used to draw the economic status...` | yes | to CartoSym-CSS: error: Warning: Value type mismatch (1:306) |
-| 10-protected-areas | ok | /metadata/abstract: `"This style is used to draw the protected areas...` vs `"This style is used to draw the protected areas...` | /stylingRules/0/nestedRules/0/symbolizer/label/placement: missing | to CartoSym-CSS: error: Warning: Value type mismatch (1:387) |
+| 10-natural_earth_economies | ok | /metadata/description: `"This style is used to draw the economic status...` vs `"This style is used to draw the economic status...` | yes | to CartoSym-CSS: error: Warning: Value type mismatch (1:309) |
+| 10-protected-areas | ok | /metadata/description: `"This style is used to draw the protected areas...` vs `"This style is used to draw the protected areas...` | /stylingRules/0/nestedRules/0/symbolizer/label/placement: missing | to CartoSym-CSS: error: Warning: Value type mismatch (1:390) |
 | 11-natural_earth_continents | ok | /stylingRules/5/nestedRules/0/symbolizer/label/elements/2/position/args: added (`[10, 4]`) | yes | /stylingRules/5/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": -4.0}` vs `[10.0, -4.0]` |
 | 11-rondane-overview | ok | /stylingRules/2/symbolizer/colorMap/0/1: `"#e4f4f7"` vs `[228, 244, 247]` | yes | /stylingRules/7/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": 4.0}` vs `[10.0, 4.0]` |
 
@@ -326,9 +336,9 @@ This checks conversion only: whether each implementation writes the same JSON as
 | Example | CSS to JSON | Same as the example's JSON | CSS → JSON → CSS → JSON stable | Example's JSON → CSS → JSON |
 |---|---|---|---|---|
 | 1-core | ok | same | yes | yes |
-| 2-vector-polygon | ok | /stylingRules/0/nestedRules/0/nestedRules/3/nestedRules/0/symbolizer/marker/elements: `[{"index": 1, "value": {"type": "Image", "image...` vs `{"index": 1, "value": {"type": "Image", "image"...` | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
+| 2-vector-polygon | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
 | 3-vector-line | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
-| 4-vector-point | ok | /stylingRules/0/nestedRules/0/nestedRules/0/nestedRules/0/symbolizer/marker/elements: `[{"index": 2, "value": {"type": "Text", "positi...` vs `{"index": 2, "value": {"type": "Text", "positio...` | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
+| 4-vector-point | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
 | 5-coverage-dem | ok | same | yes | yes |
 | 6-coverage-sentinel2 | ok | same | yes | yes |
 | 7-coverage-ndvi | ok | same | yes | yes |
@@ -337,4 +347,4 @@ This checks conversion only: whether each implementation writes the same JSON as
 | 10-natural_earth_economies | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8} is not valid under any of the given schemas |
 | 10-protected-areas | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8.5} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8.5} is not valid under any of the given schemas |
 | 11-natural_earth_continents | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 12} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 12} is not valid under any of the given schemas |
-| 11-rondane-overview | ok | /stylingRules/5/nestedRules/2/selector/args/0/args: missing | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas |
+| 11-rondane-overview | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas |

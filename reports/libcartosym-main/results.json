@@ -711,6 +711,94 @@
    }
   }
  },
+ "math-seeded-random-range": {
+  "requirement": "/req/math/seeded-random",
+  "input": "seededRandom(7, 3) >= 0 AND seededRandom(7, 3) < 1",
+  "expect": true,
+  "json": {
+   "op": "and",
+   "args": [
+    {
+     "op": ">=",
+     "args": [
+      {
+       "op": "seededRandom",
+       "args": [
+        7,
+        3
+       ]
+      },
+      0
+     ]
+    },
+    {
+     "op": "<",
+     "args": [
+      {
+       "op": "seededRandom",
+       "args": [
+        7,
+        3
+       ]
+      },
+      1
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "unsupported",
+    "detail": "returned `null` (function or operator not recognised)"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "math-seeded-random-same": {
+  "requirement": "/req/math/seeded-random",
+  "input": "seededRandom(7, 3) = seededRandom(7, 3)",
+  "expect": true,
+  "json": {
+   "op": "=",
+   "args": [
+    {
+     "op": "seededRandom",
+     "args": [
+      7,
+      3
+     ]
+    },
+    {
+     "op": "seededRandom",
+     "args": [
+      7,
+      3
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "unsupported",
+    "detail": "returned `null` (function or operator not recognised)"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
  "text-contains": {
   "requirement": "/req/text-relation/contains",
   "input": "contains('Oslo', 'sl')",
@@ -1889,6 +1977,104 @@
    "draft renderer": {
     "verdict": "pass",
     "detail": "-8"
+   }
+  }
+ },
+ "arith-neg": {
+  "requirement": "/req/arithmetic/neg",
+  "input": "-(2 - 5)",
+  "expect": 3,
+  "json": {
+   "op": "-",
+   "args": [
+    {
+     "op": "-",
+     "args": [
+      2,
+      5
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "3"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "3"
+   }
+  }
+ },
+ "arith-neg-before-pow": {
+  "requirement": "/req/arithmetic/neg",
+  "input": "-(2) ^ 2",
+  "expect": -4,
+  "json": {
+   "op": "-",
+   "args": [
+    {
+     "op": "^",
+     "args": [
+      2,
+      2
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got `4.0`, draft expects `-4`"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "-4"
+   }
+  }
+ },
+ "arith-neg-before-pow-call": {
+  "requirement": "/req/arithmetic/neg",
+  "input": "-abs(2) ^ 2",
+  "expect": -4,
+  "json": {
+   "op": "-",
+   "args": [
+    {
+     "op": "^",
+     "args": [
+      {
+       "op": "abs",
+       "args": [
+        2
+       ]
+      },
+      2
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got `4.0`, draft expects `-4`"
+   },
+   "pycartosym": {
+    "verdict": "FAIL",
+    "detail": "converts to `{\"op\": \"^\", \"args\": [{\"op\": \"-\", \"args\": [{\"op\": \"abs\", \"args\": [2]}]}, 2]}`, case has `{\"op\": \"-\", \"args\": [{\"op\": \"^\", \"args\": [{\"op\": \"abs\", \"args\": [2]}, 2]}]}`"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "-4"
    }
   }
  },
