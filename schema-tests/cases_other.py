@@ -65,7 +65,7 @@ cases = [
     ("intDiv", True, sym({"zOrder": op("div", P("a"), 2)})),
     ("hex number with junk", False, sym({"zOrder": op("bitAnd", "ffzz", 1)})),
     ("clause 16 alter example", True, sym({"fill": {"alter": True, "color": {"alter": True, "r": 100}}})),
-    ("clause 16 elements index example", True, sym({"marker": {"alter": True, "elements": {"index": 1, "value": {"type": "Text", "text": "Marker"}}}})),
+    ("clause 16 elements index example", True, sym({"marker": {"alter": True, "elements": [{"index": 1, "value": {"type": "Text", "text": "Marker"}}]}})),
     # graphics selected by type, markers by elements (kraftto on #188, 2026-11-17)
     ("graphic Text", True, sym({"marker": {"elements": [T("a")]}})),
     ("graphic Text with invalid conditional", False, sym({"marker": {"elements": [T(BAD_COND)]}})),
@@ -77,7 +77,7 @@ cases = [
     ("graphic Dot", True, sym({"marker": {"elements": [{"type": "Dot", "size": 4, "color": "red"}]}})),
     ("graphic Image", True, sym({"marker": {"elements": [{"type": "Image", "image": {"uri": "a.png"}}]}})),
     ("graphic MultiGraphic", True, sym({"marker": {"elements": [{"elements": [T("a")]}]}})),
-    ("elements index with invalid Text", False, sym({"marker": {"alter": True, "elements": {"index": 0, "value": T(BAD_COND)}}})),
+    ("elements index with invalid Text", False, sym({"marker": {"alter": True, "elements": [{"index": 0, "value": T(BAD_COND)}]}})),
     ("marker null", True, sym({"marker": None})),
     # null fill and stroke: not drawn, as for marker (kraftto and Jérôme on #207, 2026-11-19)
     ("fill null", True, sym({"fill": None})),
@@ -136,4 +136,20 @@ cases = [
     ("and of property and capability", True, sel(op("and", P("active"), S("capabilities.hillshading")))),
     ("not of property", True, sel(op("not", P("active")))),
     ("conditional on property", True, sym({"zOrder": op("?:", P("active"), 1, 0)})),
+    # array element updates: the array form only (spec #285, #93)
+    ("array update: old single object form", False, sym({"marker": {"alter": True, "elements": {"index": 1, "value": T("Marker")}}})),
+    ("array update: one update in an array", True, sym({"marker": {"alter": True, "elements": [{"index": 1, "value": T("Marker")}]}})),
+    ("array update: two updates (clause 17 example)", True, sym({"marker": {"alter": True, "elements": [{"index": 1, "value": T("Marker")}, {"index": 2, "value": T("Marker2")}]}})),
+    ("array update: two updates of the same index", True, sym({"marker": {"alter": True, "elements": [{"index": 1, "value": T("a")}, {"index": 1, "value": T("b")}]}})),
+    ("array update: update and new graphic mixed", False, sym({"marker": {"alter": True, "elements": [{"index": 1, "value": T("a")}, T("b")]}})),
+    ("array update: new graphic then update", False, sym({"marker": {"elements": [T("b"), {"index": 0, "value": T("a")}]}})),
+    ("array update: update without value", False, sym({"marker": {"alter": True, "elements": [{"index": 1}]}})),
+    ("array update: negative index", False, sym({"marker": {"alter": True, "elements": [{"index": -1, "value": T("a")}]}})),
+    ("array update: update with invalid Text", False, sym({"marker": {"alter": True, "elements": [{"index": 0, "value": T(BAD_COND)}]}})),
+    ("array update: plain graphics array", True, sym({"marker": {"elements": [T("a"), {"type": "Dot"}]}})),
+    ("array update: empty elements", True, sym({"marker": {"elements": []}})),
+    ("dashPattern lengths", True, sym({"stroke": {"dashPattern": [4, {"px": 2}]}})),
+    ("dashPattern update", True, sym({"stroke": {"alter": True, "dashPattern": [{"index": 1, "value": {"px": 3}}]}})),
+    ("dashPattern old single object form", False, sym({"stroke": {"alter": True, "dashPattern": {"index": 1, "value": 3}}})),
+    ("dashPattern update mixed with lengths", False, sym({"stroke": {"alter": True, "dashPattern": [4, {"index": 1, "value": 3}]}})),
 ]

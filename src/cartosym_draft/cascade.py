@@ -39,10 +39,10 @@ def _is_element_update(v: Any) -> bool:
 def _merge(base: Any, update: Any) -> Any:
     """Apply *update* on top of *base*."""
     # An array of {index, value} updates, applied in order: for the same index the later one wins
-    # (/req/json/array-element-update after spec #93). The single object is the form before #93.
-    if _is_element_update(update) or (isinstance(update, list) and update and all(map(_is_element_update, update))):
+    # (/req/json/array-element-update, the array form only since spec #285).
+    if isinstance(update, list) and update and all(map(_is_element_update, update)):
         result = list(base) if isinstance(base, list) else []
-        for u in update if isinstance(update, list) else [update]:
+        for u in update:
             while len(result) <= u["index"]:
                 result.append(None)
             result[u["index"]] = _merge(result[u["index"]], u["value"])

@@ -18,10 +18,12 @@
       "symbolizer": {
         "stroke": {
           "alter": true,
-          "dashPattern": {
-            "index": 1,
-            "value": 2
-          }
+          "dashPattern": [
+            {
+              "index": 1,
+              "value": 2
+            }
+          ]
         }
       }
     }

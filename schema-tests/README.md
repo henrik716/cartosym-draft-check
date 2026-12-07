@@ -24,16 +24,16 @@ node schema-tests/js/depth.mjs ../cartographic-symbology          # Ajv and Hype
 
 | Set | Documents | Where from | Expected |
 |---|---|---|---|
-| Expressions | 512 | [`cases_expressions.py`](cases_expressions.py): for each operator and function, valid uses and invalid ones (wrong number of arguments, an argument of the wrong kind, a malformed object), each put in a selector; since 2026-11-17 also array elements, operators of the wrong type inside other operations, and two expressions 16 levels deep | As written per case |
-| CartoSym-JSON examples | 11 | `1-core/examples/*.cs.json` of the checkout being tested | Valid |
+| Expressions | 520 | [`cases_expressions.py`](cases_expressions.py): for each operator and function, valid uses and invalid ones (wrong number of arguments, an argument of the wrong kind, a malformed object), each put in a selector; since 2026-11-17 also array elements, operators of the wrong type inside other operations, and two expressions 16 levels deep | As written per case |
+| CartoSym-JSON examples | 13 (spec `main`, December 2026) | `1-core/examples/*.cs.json` of the checkout being tested | Valid |
 | CQL2-JSON examples | 109 | The examples of OGC API - Features Part 3 (CQL2), fetched by [`fetch_cql2_examples.py`](fetch_cql2_examples.py) at commit `66faf8c`, each put in a selector | Valid |
-| Other changes | 112 | [`cases_other.py`](cases_other.py): the schema changes outside expressions (dot patterns, colours, value ranges, units, stroke, system identifiers), the examples of clause 16, since 2026-11-18 graphics, markers and variable references, and since 2026-11-20 `null` as a fill or stroke, an expression as a whole styling object (fill, stroke, hatch, font, label placement, hill shading and so on), and a property or system identifier as a boolean value | As written per case |
+| Other changes | 127 | [`cases_other.py`](cases_other.py): the schema changes outside expressions (dot patterns, colours, value ranges, units, stroke, system identifiers), the examples of clause 16, since 2026-11-18 graphics, markers and variable references, and since 2026-11-20 `null` as a fill or stroke, an expression as a whole styling object (fill, stroke, hatch, font, label placement, hill shading and so on), and a property or system identifier as a boolean value; since 2026-12-04 array element updates in the array form only (spec #285), for `elements` and `dashPattern` | As written per case |
 
 The two sets built by code are also published as plain JSON in [`cases.json`](cases.json), so they can be used without running Python: an array with one object per document (`set`, `name`, `valid`, `part3`, `group` and `note` where they apply, `document`), one per line. `part3` is true for the documents with an `s_*` or `t_*` operation (see below). It is written by `python schema-tests/export_cases.py`, and `--check` tells whether it is up to date with the case files. Pin a commit when downloading it.
 
 The expected outcome of each expression case was judged from the Part 1 requirements and from CQL2, counting the structure and the number of arguments. Argument types are counted only where the schema checks them, as the schema in the PR still does (whether to check the syntax only is open on #140). Questions of type conversion (#163) are left out.
 
-The expected outcomes are those of the Part 3 schema, which includes Part 1. Part 1 does not define the spatial and temporal relations or the geometry functions, and accepts them as generic function calls, as it does any function it does not define. So for Part 1, the runners compare only the documents without an `s_*` or `t_*` operation (534 of 744).
+The expected outcomes are those of the Part 3 schema, which includes Part 1. Part 1 does not define the spatial and temporal relations or the geometry functions, and accepts them as generic function calls, as it does any function it does not define. So for Part 1, the runners compare only the documents without an `s_*` or `t_*` operation (559 of 769).
 
 ## Validators
 
@@ -44,6 +44,11 @@ The expected outcomes are those of the Part 3 schema, which includes Part 1. Par
 The three validators must also agree with each other on every document; `check.mjs` counts any difference from python-jsonschema as a failure.
 
 ## Results
+
+On spec `main` at 51a9d4a (the snapshot in this repository, with #285's array form) and at 4adfc94 (2026-12-07), with all three validators:
+- Part 3: 0 wrong of 769
+- Part 1: 0 wrong of the 559 documents without Part 3 operations
+- The three validators give the same result for every document and both schemas
 
 On the [`schema-fixes`](https://github.com/henrik716/cartographic-symbology/tree/schema-fixes) branch at 469d7c0 (2026-11-20, expressions as whole styling objects, and a property or system identifier as a boolean value), with all three validators:
 - Part 3: 0 wrong of 744

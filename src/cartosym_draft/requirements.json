@@ -1,6 +1,6 @@
 {
  "branch": "origin/main",
- "commit": "fefe225",
+ "commit": "51a9d4a",
  "uncommitted_changes": false,
  "requirements": {
   "/req/arithmetic/add": {
@@ -19,9 +19,17 @@
     "A Renderer SHALL support evaluating a `sub` operation expression as the first operand minus the second operand."
    ]
   },
-  "/req/arithmetic/mul": {
+  "/req/arithmetic/neg": {
    "file": "1-core/requirements/rc-arithmetic.adoc",
    "line": 43,
+   "parts": [
+    "An Encoding SHALL support defining a `neg` operation expression taking one numeric operand.",
+    "A Renderer SHALL support evaluating a `neg` operation expression as its operand with the sign changed."
+   ]
+  },
+  "/req/arithmetic/mul": {
+   "file": "1-core/requirements/rc-arithmetic.adoc",
+   "line": 54,
    "parts": [
     "An Encoding SHALL support defining a `mul` operation expression taking two numeric operands.",
     "A Renderer SHALL support evaluating a `mul` operation expression as the product of its two operands."
@@ -29,34 +37,38 @@
   },
   "/req/arithmetic/div": {
    "file": "1-core/requirements/rc-arithmetic.adoc",
-   "line": 54,
+   "line": 65,
    "parts": [
     "An Encoding SHALL support defining a `div` operation expression taking two numeric operands.",
-    "A Renderer SHALL support evaluating a `div` operation expression as the real-valued quotient of the first operand divided by the second operand, including when both operands are integers."
+    "A Renderer SHALL support evaluating a `div` operation expression as the real-valued quotient of the first operand divided by the second operand, including when both operands are integers.",
+    "A Renderer SHALL support evaluating a `div` operation expression whose second operand is 0 to NULL."
    ]
   },
   "/req/arithmetic/int-div": {
    "file": "1-core/requirements/rc-arithmetic.adoc",
-   "line": 65,
+   "line": 77,
    "parts": [
     "An Encoding SHALL support defining an `intDiv` operation expression taking two numeric operands.",
-    "A Renderer SHALL support evaluating an `intDiv` operation expression as the integer quotient of the first operand divided by the second operand, truncated toward zero."
+    "A Renderer SHALL support evaluating an `intDiv` operation expression as the integer quotient of the first operand divided by the second operand, truncated toward zero.",
+    "A Renderer SHALL support evaluating an `intDiv` operation expression whose second operand is 0 to NULL."
    ]
   },
   "/req/arithmetic/mod": {
    "file": "1-core/requirements/rc-arithmetic.adoc",
-   "line": 76,
+   "line": 89,
    "parts": [
     "An Encoding SHALL support defining a `mod` operation expression taking two numeric operands.",
-    "A Renderer SHALL support evaluating a `mod` operation expression as the remainder of the first operand divided by the second operand, consistent with the `intDiv` operator (i.e., the result has the sign of the first operand)."
+    "A Renderer SHALL support evaluating a `mod` operation expression as the remainder of the first operand divided by the second operand, consistent with the `intDiv` operator (i.e., the result has the sign of the first operand).",
+    "A Renderer SHALL support evaluating a `mod` operation expression whose second operand is 0 to NULL."
    ]
   },
   "/req/arithmetic/pow": {
    "file": "1-core/requirements/rc-arithmetic.adoc",
-   "line": 87,
+   "line": 101,
    "parts": [
     "An Encoding SHALL support defining a `pow` operation expression taking two numeric operands.",
-    "A Renderer SHALL support evaluating a `pow` operation expression as the first operand raised to the power of the second operand."
+    "A Renderer SHALL support evaluating a `pow` operation expression as the first operand raised to the power of the second operand.",
+    "A Renderer SHALL support evaluating a `pow` operation expression to NULL when its first operand is 0 and its second operand is negative, or when its first operand is negative and its second operand is not an integer."
    ]
   },
   "/req/array-relations/a-contained-by": {
@@ -463,27 +475,35 @@
    "file": "1-core/requirements/rc-json.adoc",
    "line": 56,
    "parts": [
-    "A Consumer SHALL support parsing an update to a single element of an array property, represented by an object with an `index` property set to the zero-based index of the array element, and a `value` property set to the new value of that element.",
-    "A Renderer SHALL support updating only the array element identified by `index`, preserving the other elements of the array."
+    "A Consumer SHALL support parsing updates to elements of an array property, represented by an array of updates: objects each with an `index` property set to the zero-based index of an element of the array property, and a `value` property set to the new value of that element.",
+    "A Producer SHALL NOT mix updates and new elements in the same array: either every element of the array is an update, or none is.",
+    "A Renderer SHALL support updating only the array elements identified by `index`, preserving the other elements of the array, and applying the updates in the order of the array, so that when two updates have the same `index`, the later one applies."
+   ]
+  },
+  "/rec/json/array-element-update-same-index": {
+   "file": "1-core/requirements/rc-json.adoc",
+   "line": 66,
+   "parts": [
+    "A Consumer SHOULD report a warning when two updates in the same array have the same `index`."
    ]
   },
   "/req/json/dot-size-color": {
    "file": "1-core/requirements/rc-json.adoc",
-   "line": 67,
+   "line": 78,
    "parts": [
     "A Producer SHALL NOT set both `size` and `stroke.width`, nor both `color` and `stroke.color`, for the same Dot within a single styling rule."
    ]
   },
   "/req/json/variables": {
    "file": "1-core/requirements/rc-json.adoc",
-   "line": 79,
+   "line": 90,
    "parts": [
     "A Producer supporting the <<rc-variables,Variables>> requirements class SHALL encode variables as members of a top-level `$variables` object, referenced using a JSON Pointer within a `$ref` property (e.g., `{ \"$ref\": \"#/$variables/myVariable\" }`)."
    ]
   },
   "/req/json/include": {
    "file": "1-core/requirements/rc-json.adoc",
-   "line": 89,
+   "line": 100,
    "parts": [
     "A Consumer SHALL support parsing an `$include` property in the top-level object, specified as either a single relative file path string or an array of relative file path strings, which includes base style sheets.",
     "A Renderer SHALL support considering the styling rules of included style sheets before the styling rules defined by the including file.",
@@ -507,12 +527,32 @@
   },
   "/req/labels/placement": {
    "file": "1-core/requirements/rc-labels.adoc",
-   "line": 48,
+   "line": 50,
    "parts": [
     "An Encoding SHALL support defining a `placement` Label property as a LabelPlacement object including a `priority`, a `minSpacing` and a `maxSpacing`.",
     "A Renderer SHALL support placing labels so that a label with a higher `priority` is placed in preference to a conflicting label with a lower `priority`.",
     "A Renderer SHALL support repeating a label so that the distance between repetitions of that label is at least `minSpacing` and, where space allows, at most `maxSpacing`, both in pixels unless qualified with another unit (<<graphical-units-of-measure,Graphical Units of Measure>>).",
-    "A Renderer SHALL support treating as repetitions of a label all labels with the same content from the same data layer (so that a road split into several features is labelled as one), and measuring the distance between repetitions on the map between their positions."
+    "A Renderer SHALL support treating as repetitions of a label all labels with the same content from the same data layer (so that a road split into several features is labelled as one), and measuring the distance between two repetitions between their bounds (the gap between them): along the line for two repetitions placed along the same line, otherwise the shortest distance between them on the map."
+   ]
+  },
+  "/req/labels/line": {
+   "file": "1-core/requirements/rc-labels.adoc",
+   "line": 77,
+   "parts": [
+    "An Encoding SHALL support defining in a label's `placement` a `curvesWithLine` boolean property, `true` by default, and an `alternate` boolean property, `false` by default.",
+    "A Renderer SHALL support placing a label on a line geometry along that line, with each Text element of the label following the curve of the line, and each other graphical element turned to the direction of the line where it is placed.",
+    "A Renderer SHALL support placing each Text element of a label whose `curvesWithLine` is `false` along a line without bending it, turned to the direction of the line at the middle of the text, as other graphical elements are.",
+    "A Renderer SHALL support placing a label along a line so that it reads from left to right and is never upside down, whatever the direction in which the line is defined.",
+    "A Renderer SHALL support joining, before placing their labels, the line geometries of a data layer that have the same label and meet at their end points, so that a line split into several features (such as a road) is labelled along the joined line.",
+    "A Renderer SHALL support placing all the graphical elements of a label along a line together, unless its `alternate` is `true`, with the `x` of each element's `position` measured along the line in the direction in which the label reads, and its `y` perpendicular to the line, positive towards the bottom of the label, as a positive `y` is downwards for a label placed at a point (`/req/vector/graphics`).",
+    "A Renderer SHALL support placing the graphical elements of a label whose `alternate` is `true` and that is repeated along a line (with a `minSpacing` or a `maxSpacing`) one at each repetition, in the order of the elements and starting again with the first after the last, each element placed by its own `position` and counted as a repetition of the label for `minSpacing` and `maxSpacing` (`/req/labels/placement`)."
+   ]
+  },
+  "/rec/labels/line": {
+   "file": "1-core/requirements/rc-labels.adoc",
+   "line": 109,
+   "parts": [
+    "A Renderer SHOULD omit a label along a line where the line is shorter than the label."
    ]
   },
   "/req/math/abs": {
@@ -528,20 +568,22 @@
    "line": 32,
    "parts": [
     "An Encoding SHALL support defining a call to the `acos` standard function taking one numeric argument.",
-    "A Renderer SHALL support evaluating `acos(x)` as the arc cosine of `x`, in radians, in the range [0, π]."
+    "A Renderer SHALL support evaluating `acos(x)` as the arc cosine of `x`, in radians, in the range [0, π].",
+    "A Renderer SHALL support evaluating `acos(x)` to NULL when `x` is less than -1 or greater than 1."
    ]
   },
   "/req/math/asin": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 43,
+   "line": 44,
    "parts": [
     "An Encoding SHALL support defining a call to the `asin` standard function taking one numeric argument.",
-    "A Renderer SHALL support evaluating `asin(x)` as the arc sine of `x`, in radians, in the range [-π/2, π/2]."
+    "A Renderer SHALL support evaluating `asin(x)` as the arc sine of `x`, in radians, in the range [-π/2, π/2].",
+    "A Renderer SHALL support evaluating `asin(x)` to NULL when `x` is less than -1 or greater than 1."
    ]
   },
   "/req/math/atan": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 54,
+   "line": 56,
    "parts": [
     "An Encoding SHALL support defining a call to the `atan` standard function taking one numeric argument.",
     "A Renderer SHALL support evaluating `atan(x)` as the arc tangent of `x`, in radians, in the range [-π/2, π/2]."
@@ -549,7 +591,7 @@
   },
   "/req/math/atan2": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 65,
+   "line": 67,
    "parts": [
     "An Encoding SHALL support defining a call to the `atan2` standard function taking two numeric arguments.",
     "A Renderer SHALL support evaluating `atan2(y, x)` as the angle, in radians in the range [-π, π], between the positive x axis and the point (`x`, `y`)."
@@ -557,7 +599,7 @@
   },
   "/req/math/ceil": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 76,
+   "line": 78,
    "parts": [
     "An Encoding SHALL support defining a call to the `ceil` standard function taking one numeric argument.",
     "A Renderer SHALL support evaluating `ceil(x)` as the smallest integer greater than or equal to `x`."
@@ -565,7 +607,7 @@
   },
   "/req/math/cos": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 87,
+   "line": 89,
    "parts": [
     "An Encoding SHALL support defining a call to the `cos` standard function taking one numeric argument.",
     "A Renderer SHALL support evaluating `cos(x)` as the cosine of `x` expressed in radians."
@@ -573,7 +615,7 @@
   },
   "/req/math/cosh": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 98,
+   "line": 100,
    "parts": [
     "An Encoding SHALL support defining a call to the `cosh` standard function taking one numeric argument.",
     "A Renderer SHALL support evaluating `cosh(x)` as the hyperbolic cosine of `x`."
@@ -581,7 +623,7 @@
   },
   "/req/math/exp": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 109,
+   "line": 111,
    "parts": [
     "An Encoding SHALL support defining a call to the `exp` standard function taking one numeric argument.",
     "A Renderer SHALL support evaluating `exp(x)` as Euler's number _e_ raised to the power of `x`."
@@ -589,7 +631,7 @@
   },
   "/req/math/floor": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 120,
+   "line": 122,
    "parts": [
     "An Encoding SHALL support defining a call to the `floor` standard function taking one numeric argument.",
     "A Renderer SHALL support evaluating `floor(x)` as the largest integer less than or equal to `x`."
@@ -597,23 +639,25 @@
   },
   "/req/math/log": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 131,
+   "line": 133,
    "parts": [
     "An Encoding SHALL support defining a call to the `log` standard function taking one numeric argument.",
-    "A Renderer SHALL support evaluating `log(x)` as the natural (base _e_) logarithm of `x`."
+    "A Renderer SHALL support evaluating `log(x)` as the natural (base _e_) logarithm of `x`.",
+    "A Renderer SHALL support evaluating `log(x)` to NULL when `x` is 0 or negative."
    ]
   },
   "/req/math/log10": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 142,
+   "line": 145,
    "parts": [
     "An Encoding SHALL support defining a call to the `log10` standard function taking one numeric argument.",
-    "A Renderer SHALL support evaluating `log10(x)` as the base 10 logarithm of `x`."
+    "A Renderer SHALL support evaluating `log10(x)` as the base 10 logarithm of `x`.",
+    "A Renderer SHALL support evaluating `log10(x)` to NULL when `x` is 0 or negative."
    ]
   },
   "/req/math/max": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 153,
+   "line": 157,
    "parts": [
     "An Encoding SHALL support defining a call to the `max` standard function taking one or more numeric arguments.",
     "A Renderer SHALL support evaluating `max(x, y, ...)` as the greatest of its arguments, so that `max(x)` is `x`."
@@ -621,7 +665,7 @@
   },
   "/req/math/min": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 164,
+   "line": 168,
    "parts": [
     "An Encoding SHALL support defining a call to the `min` standard function taking one or more numeric arguments.",
     "A Renderer SHALL support evaluating `min(x, y, ...)` as the smallest of its arguments, so that `min(x)` is `x`."
@@ -629,15 +673,16 @@
   },
   "/req/math/pow": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 175,
+   "line": 179,
    "parts": [
     "An Encoding SHALL support defining a call to the `pow` standard function taking two numeric arguments.",
-    "A Renderer SHALL support evaluating `pow(x, y)` as `x` raised to the power of `y`."
+    "A Renderer SHALL support evaluating `pow(x, y)` as `x` raised to the power of `y`.",
+    "A Renderer SHALL support evaluating `pow(x, y)` to NULL when `x` is 0 and `y` is negative, or when `x` is negative and `y` is not an integer."
    ]
   },
   "/req/math/random": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 186,
+   "line": 191,
    "parts": [
     "An Encoding SHALL support defining a call to the `random` standard function taking no argument.",
     "A Renderer SHALL support evaluating `random()` as a pseudo-random real number greater than or equal to 0 and less than 1."
@@ -645,7 +690,7 @@
   },
   "/req/math/round": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 197,
+   "line": 202,
    "parts": [
     "An Encoding SHALL support defining a call to the `round` standard function taking one numeric argument.",
     "A Renderer SHALL support evaluating `round(x)` as the integer closest to `x`, rounding halfway cases away from zero."
@@ -653,7 +698,7 @@
   },
   "/req/math/sin": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 208,
+   "line": 213,
    "parts": [
     "An Encoding SHALL support defining a call to the `sin` standard function taking one numeric argument.",
     "A Renderer SHALL support evaluating `sin(x)` as the sine of `x` expressed in radians."
@@ -661,7 +706,7 @@
   },
   "/req/math/sinh": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 219,
+   "line": 224,
    "parts": [
     "An Encoding SHALL support defining a call to the `sinh` standard function taking one numeric argument.",
     "A Renderer SHALL support evaluating `sinh(x)` as the hyperbolic sine of `x`."
@@ -669,15 +714,16 @@
   },
   "/req/math/sqrt": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 230,
+   "line": 235,
    "parts": [
     "An Encoding SHALL support defining a call to the `sqrt` standard function taking one numeric argument.",
-    "A Renderer SHALL support evaluating `sqrt(x)` as the positive square root of `x`."
+    "A Renderer SHALL support evaluating `sqrt(x)` as the positive square root of `x`.",
+    "A Renderer SHALL support evaluating `sqrt(x)` to NULL when `x` is negative."
    ]
   },
   "/req/math/tan": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 241,
+   "line": 247,
    "parts": [
     "An Encoding SHALL support defining a call to the `tan` standard function taking one numeric argument.",
     "A Renderer SHALL support evaluating `tan(x)` as the tangent of `x` expressed in radians."
@@ -685,7 +731,7 @@
   },
   "/req/math/tanh": {
    "file": "1-core/requirements/rc-math.adoc",
-   "line": 252,
+   "line": 258,
    "parts": [
     "An Encoding SHALL support defining a call to the `tanh` standard function taking one numeric argument.",
     "A Renderer SHALL support evaluating `tanh(x)` as the hyperbolic tangent of `x`."
@@ -857,28 +903,30 @@
     "An Encoding SHALL support defining a `stroke` Symbolizer property as an object including a `color` and a units of measure-qualified (\"uom-qualified\") `width`.",
     "A Renderer SHALL support drawing the stroke of vector geometry based on a `stroke` property specifying a `color` and a uom-qualified `width`.",
     "A Renderer SHALL support drawing strokes with round caps at the ends of open lines and round joins at their vertices.",
-    "A Renderer SHALL support drawing nothing for a stroke whose `width` is 0 or less."
+    "A Renderer SHALL support drawing nothing for a stroke whose `width` is 0 or less.",
+    "A Renderer SHALL support drawing, within a single visualization pass, the strokes of all features with the same `zOrder` on top of the fills of all those features."
    ]
   },
   "/req/vector/units": {
    "file": "1-core/requirements/rc-vector.adoc",
-   "line": 60,
+   "line": 61,
    "parts": [
-    "An Encoding SHALL support qualifying distance properties identified as \"uom-qualified\" with a unit of measure (pixel, millimeter, inch, percentage, meter, foot).",
+    "An Encoding SHALL support qualifying distance properties identified as \"uom-qualified\" with a unit of measure (pixel, millimeter, inch, point, percentage, meter, foot).",
     "A Renderer SHALL support applying the appropriate unit transformation when rendering elements specifying a uom-qualified distances."
    ]
   },
   "/req/vector/marker": {
    "file": "1-core/requirements/rc-vector.adoc",
-   "line": 77,
+   "line": 78,
    "parts": [
     "An Encoding SHALL support defining a `marker` Symbolizer property as an array of graphical elements (Graphics).",
-    "A Renderer SHALL support drawing the graphical elements of a marker at the points of vector geometry (for points and line strings) and at the centroid of polygons."
+    "A Renderer SHALL support drawing the graphical elements of a marker at the points of vector geometry (for points and line strings) and at the centroid of polygons.",
+    "A Renderer SHALL support drawing, within a single visualization pass, the markers of all features with the same `zOrder` on top of the fills and strokes of all those features, including their casings and center lines. The fill and stroke of a Graphic itself, such as the stroke of a Dot, are part of the marker."
    ]
   },
   "/req/vector/graphics": {
    "file": "1-core/requirements/rc-vector.adoc",
-   "line": 94,
+   "line": 98,
    "parts": [
     "An Encoding SHALL support defining graphical elements (graphics) specifying a uom-qualified 2D real position offsetting the graphic from its original position.",
     "A Renderer SHALL support drawing the Graphics at the specified uom-qualified 2D position offset relative to its original position.",
@@ -887,7 +935,7 @@
   },
   "/req/vector/dot": {
    "file": "1-core/requirements/rc-vector.adoc",
-   "line": 112,
+   "line": 116,
    "parts": [
     "An Encoding SHALL support defining a Dot Graphic inheriting from a base Shape class specifying a stroke, with a uom-qualified `size` property and a `color` property that are the same values as the `width` and the `color` of its stroke.",
     "A Renderer SHALL support setting the `width` and the `color` of the stroke of a Dot when its `size` and `color` are set, and the reverse, so that the value set last applies to both.",
@@ -896,56 +944,57 @@
   },
   "/per/vector/dot-outline": {
    "file": "1-core/requirements/rc-vector.adoc",
-   "line": 130,
+   "line": 134,
    "parts": [
     "A Renderer MAY draw a hairline outline, no wider than 1 pixel, around a Dot in a color that contrasts with the Dot's `color`, so that the Dot remains visible on a background of its own color (such as the default white Dot on a white map)."
    ]
   },
   "/req/vector/image": {
    "file": "1-core/requirements/rc-vector.adoc",
-   "line": 140,
+   "line": 144,
    "parts": [
-    "An Encoding SHALL support defining an Image Graphic with an `image` property referencing an image resource, an optional uom-qualified `hotSpot` position within the image, optional `tint` and `blackTint` Colors, and an optional `alphaThreshold` real number between 0 and 1.",
-    "A Renderer SHALL support drawing the referenced image at its own size, one pixel of the image to one pixel of the map (for an SVG image, the size given by its `width` and `height`).",
+    "An Encoding SHALL support defining an Image Graphic with an `image` property referencing an image resource, an optional uom-qualified `hotSpot` position within the image, an optional uom-qualified `size` (a width and a height), optional `tint` and `blackTint` Colors, and an optional `alphaThreshold` real number between 0 and 1.",
+    "A Renderer SHALL support drawing the referenced image with the width and height given by its `size`: a single value sets both; a UnitPoint sets the width (`x`) and the height (`y`), and if only one of them is set, the other follows the aspect ratio of the image.",
+    "A Renderer SHALL support drawing the referenced image without a `size` at its own size, one pixel of the image to one pixel of the map (for an SVG image, the size given by its `width` and `height`).",
     "A Renderer SHALL support drawing the referenced image so that its `hotSpot` (by default, its center, `50 pc 50 pc`) is located at the position of the Graphic.",
-    "A Renderer SHALL support interpreting the `hotSpot` in the coordinates of the image, from its top left corner (`0 0`) with `x` to the right and `y` downwards, where a number without a unit is in pixels of the image, a value in `pc` is a percentage of the image's width or height, and a value in another unit is a length from that corner.",
+    "A Renderer SHALL support interpreting the `hotSpot` in the coordinates of the image, from its top left corner (`0 0`) with `x` to the right and `y` downwards, where a number without a unit is in pixels of the image file (scaled with the image when it is drawn at another size), a value in `pc` is a percentage of the image's width or height, and a value in another unit is a length from that corner.",
     "A Renderer SHALL support recoloring the image so that each red, green and blue component _v_ (between 0 and 1) of each pixel becomes `tint` × _v_ + `blackTint` × (1 − _v_), using the same component of `tint` and `blackTint`."
    ]
   },
   "/per/vector/image-alpha-test": {
    "file": "1-core/requirements/rc-vector.adoc",
-   "line": 166,
+   "line": 171,
    "parts": [
     "A Renderer MAY use `alphaThreshold` as the threshold of an alpha test, by not drawing the pixels of the image whose alpha value is below it."
    ]
   },
   "/per/vector/image-linear-light": {
    "file": "1-core/requirements/rc-vector.adoc",
-   "line": 174,
+   "line": 179,
    "parts": [
     "A Renderer MAY convert the sRGB components of the image, `tint` and `blackTint` to linear light, recolor the image there, and convert the result back to sRGB for output."
    ]
   },
   "/req/vector/text": {
    "file": "1-core/requirements/rc-vector.adoc",
-   "line": 184,
+   "line": 189,
    "parts": [
-    "An Encoding SHALL support defining a Text Graphic with a `text` unicode string content, a `font`, and an `alignment` with a horizontal (`horzAlignment`: `left`, `right` or `center`) and vertical component (`vertAlignment`: `top`, `middle`, `bottom`).",
+    "An Encoding SHALL support defining a Text Graphic with a `text` unicode string content, a `font`, and an `alignment` with a horizontal (`horizontal`: `left`, `right` or `center`) and vertical component (`vertical`: `top`, `middle`, `bottom`).",
     "A Renderer SHALL support drawing the `text` of a Text Graphic using the `font` and the `alignment` specified.",
     "A Renderer SHALL support aligning the text so that the edge or center of its box named by the `alignment` is at the position of the Graphic: `left` puts the start of the text there, `right` its end, `top` the top of the font's ascent, `bottom` the bottom of its descent, and `middle` the point halfway between them; the default `alignment` is `left` `top`."
    ]
   },
   "/req/vector/fonts": {
    "file": "1-core/requirements/rc-vector.adoc",
-   "line": 202,
+   "line": 207,
    "parts": [
-    "An Encoding SHALL support defining Fonts with a `face` property indicating the face name (also known as the font _family_), a `size` specified in _points_, a `bold` flag indicating to use a bold weight if true, and an `italic` flag indicating to use an italic style if true.",
+    "An Encoding SHALL support defining Fonts with a `face` property indicating the face name (also known as the font _family_), a uom-qualified `size` (in pixels when no unit is given, as for any uom-qualified property), a `bold` flag indicating to use a bold weight if true, and an `italic` flag indicating to use an italic style if true.",
     "A Renderer SHALL support drawing text using the fonts specified."
    ]
   },
   "/req/core/rules": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 96,
+   "line": 91,
    "parts": [
     "An Encoding SHALL support individually storing and preserving the order of each StylingRule constituting a Style.",
     "A Renderer SHALL support considering in order each individual StylingRule constituting a style.",
@@ -954,7 +1003,7 @@
   },
   "/req/core/selector": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 179,
+   "line": 174,
    "parts": [
     "An Encoding SHALL support defining an optional `selector` for a StylingRule as an Expression evaluating to a boolean value.",
     "A Renderer SHALL support applying the Symbolizer of a StylingRule to a feature or coverage cell only if the rule has no `selector` or if its `selector` evaluates to true for that feature or coverage cell."
@@ -962,16 +1011,18 @@
   },
   "/req/core/nested": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 198,
+   "line": 193,
    "parts": [
     "An Encoding SHALL support defining a StylingRule with an ordered list of nested StylingRules.",
     "A Renderer SHALL support considering the nested rules of a StylingRule only if that parent rule is selected.",
-    "A Renderer SHALL support the Symbolizer of a selected nested rule inheriting from, and overriding, the Symbolizer properties of its parent rule."
+    "A Renderer SHALL support the Symbolizer of a selected nested rule inheriting from, and overriding, the Symbolizer properties of its parent rule.",
+    "A Renderer SHALL consider a nested rule without a `selector` as selected whenever its parent rule is selected.",
+    "A Renderer SHALL apply the nested rules of a StylingRule in order, a later selected nested rule overriding the Symbolizer properties set by an earlier one."
    ]
   },
   "/req/core/symbolizer": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 278,
+   "line": 298,
    "parts": [
     "An Encoding SHALL support defining a Symbolizer for a StylingRule, specifying any subset of the Symbolizer properties.",
     "A Renderer SHALL support portraying data using the Symbolizer properties resulting from all selected StylingRules, using the default values for properties not set by any selected rule.",
@@ -980,7 +1031,7 @@
   },
   "/req/core/visibility": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 296,
+   "line": 316,
    "parts": [
     "An Encoding SHALL support defining a `visibility` Symbolizer property as a boolean.",
     "A Renderer SHALL support not portraying a feature or coverage cell for which the resolved `visibility` property is false."
@@ -988,7 +1039,7 @@
   },
   "/req/core/opacity": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 313,
+   "line": 333,
    "parts": [
     "An Encoding SHALL support defining an `opacity` Symbolizer property as a number between 0 (fully transparent) and 1 (fully opaque).",
     "A Renderer SHALL support applying the resolved `opacity` property by multiplying it with the opacity of the fill, the stroke, the graphics of markers and the opacity channel of coverage cells."
@@ -996,14 +1047,14 @@
   },
   "/rec/core/opacity-together": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 330,
+   "line": 350,
    "parts": [
     "A Renderer SHOULD apply the Symbolizer `opacity` to the fill, the stroke and the graphics of markers together, so that they do not show through each other where they overlap, either for each feature or for all features of a data layer with the same `zOrder` drawn at once."
    ]
   },
   "/req/core/z-order": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 342,
+   "line": 362,
    "parts": [
     "An Encoding SHALL support defining a `zOrder` Symbolizer property as an integer.",
     "A Renderer SHALL support portraying features and coverage cells of a single rendering pass in increasing order of their resolved `zOrder` property, so that portrayals with a higher `zOrder` are drawn on top of those with a lower `zOrder`."
@@ -1011,7 +1062,7 @@
   },
   "/req/core/parameters": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 412,
+   "line": 429,
    "parts": [
     "An Encoding SHALL support defining Symbolizer properties as Parameter Values using Literal Expressions compatible with the data type expected by the property.",
     "A Renderer SHALL support resolving Parameter Values to the data type expected by the Symbolizer property."
@@ -1019,7 +1070,7 @@
   },
   "/req/core/expressions-field-identifiers": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 435,
+   "line": 452,
    "parts": [
     "An Encoding SHALL support defining Identifier Expressions referring to feature properties or coverage range fields by name.",
     "A Renderer SHALL support resolving an Identifier Expression to the value of the named feature property or coverage range field for the feature or coverage cell being portrayed."
@@ -1027,7 +1078,7 @@
   },
   "/req/core/expressions-system-identifiers": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 783,
+   "line": 791,
    "parts": [
     "An Encoding SHALL support defining System Identifier Expressions referring to the System Identifiers defined in this requirements class, including the `capabilities` System Identifiers.",
     "A Renderer SHALL support resolving System Identifier Expressions to the corresponding state of the system, with each `capabilities` System Identifier resolving to true if and only if the Renderer supports the corresponding requirements class."
@@ -1035,7 +1086,7 @@
   },
   "/req/core/scale": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 798,
+   "line": 806,
    "parts": [
     "An Encoding SHALL support defining expressions using the `visualization.scaleDenominator` System Identifier.",
     "A Renderer SHALL support resolving the `visualization.scaleDenominator` System Identifier to the scale denominator of the map being rendered."
@@ -1043,7 +1094,7 @@
   },
   "/req/core/time": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 813,
+   "line": 821,
    "parts": [
     "An Encoding SHALL support defining expressions using the `visualization.dateTime`, `visualization.date`, `visualization.timeOfDay` and `visualization.timeInterval` System Identifiers.",
     "A Renderer SHALL support resolving the visualization time System Identifiers to the time instant or interval of the map being rendered."
@@ -1051,7 +1102,7 @@
   },
   "/req/core/layers": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 828,
+   "line": 836,
    "parts": [
     "An Encoding SHALL support defining expressions using the `dataLayer.identifier` and `dataLayer.type` System Identifiers.",
     "A Renderer SHALL support resolving the `dataLayer.identifier` System Identifier to the identifier of the data layer being portrayed, and the `dataLayer.type` System Identifier to its type (`map`, `vector` or `coverage`)."
@@ -1059,7 +1110,7 @@
   },
   "/req/core/literals": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 911,
+   "line": 919,
    "parts": [
     "An Encoding SHALL support defining integer, real, text, null, enumeration value, boolean, array and instance literals.",
     "A Renderer SHALL support resolving literal expressions to their fixed value."
@@ -1067,7 +1118,7 @@
   },
   "/req/core/operations": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 1014,
+   "line": 1024,
    "parts": [
     "An Encoding SHALL support defining operation expressions consisting of operands and an operator for unary, binary and ternary operators.",
     "An Encoding SHALL support defining the priority of expressions using multiple operators (e.g., using parentheses: `(` `)`).",
@@ -1077,7 +1128,7 @@
   },
   "/req/core/logical": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 1033,
+   "line": 1045,
    "parts": [
     "An Encoding SHALL support defining operation expressions using the `and`, `or` and `not` logical operators.",
     "A Renderer SHALL support evaluating the `and`, `or` and `not` logical operators as defined in the Logical Operators table."
@@ -1085,15 +1136,18 @@
   },
   "/req/core/relational": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 1048,
+   "line": 1060,
    "parts": [
     "An Encoding SHALL support defining operation expressions using the relational operators `equal`, `notEqual`, `is`, `isNot`, `lesser`, `greater`, `lesserEqual`, `greaterEqual`, `in`, `notIn`, `between` and `notBetween`.",
-    "A Renderer SHALL support evaluating the relational operators as defined in the Relational Operators table."
+    "A Renderer SHALL support evaluating the relational operators as defined in the Relational Operators table.",
+    "A Renderer SHALL support evaluating an `in` operation expression whose array has no elements to false, including when the first operand is NULL.",
+    "A Renderer SHALL support evaluating an `in` operation expression whose array has an element that is NULL to NULL, unless the first operand is equal to another element of the array.",
+    "A Renderer SHALL support evaluating a `notIn` operation expression as the negation (`not`) of the corresponding `in` operation expression."
    ]
   },
   "/req/core/arrays": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 1074,
+   "line": 1091,
    "parts": [
     "An Encoding SHALL support defining array expressions as an ordered list of zero or more element expressions.",
     "A Renderer SHALL support resolving array expressions to an ordered array of the values of their element expressions."
@@ -1101,7 +1155,7 @@
   },
   "/req/core/instances": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 1124,
+   "line": 1141,
    "parts": [
     "An Encoding SHALL support defining instance expressions of a class, optionally specifying values for its members.",
     "An Encoding SHALL support overriding a single member of an object Symbolizer property without replacing the other members.",
@@ -1110,7 +1164,7 @@
   },
   "/req/core/default-values": {
    "file": "1-core/sections/clause_7_core.adoc",
-   "line": 1221,
+   "line": 1238,
    "parts": [
     "An Encoding SHALL support omitting Symbolizer properties and object members for which a default value is defined in this section.",
     "A Renderer SHALL support using the default values defined in this section for Symbolizer properties and object members which are not set by any selected StylingRule."

@@ -45,7 +45,7 @@ The [gallery maps](https://henrik716.github.io/cartosym-draft-check/gallery/maps
 | | Where | What it is |
 |---|---|---|
 | **Judgement calls** | [`gallery/index.html`](gallery/index.html) | The decision matrix, then 23 cards, one per judgement call: the requirement text, the same map rendered with the text's choice and the alternatives, and sources. See [Reading the judgement calls](#reading-the-judgement-calls). |
-| **Requirements** | [`gallery/requirements.html`](gallery/requirements.html) | All 142 requirements, recommendations and permissions, each with its text, how it is checked and the evidence. Straightforward visual requirements get one of 18 sample renders, with a "Check" line saying what to look for. |
+| **Requirements** | [`gallery/requirements.html`](gallery/requirements.html) | All 146 requirements, recommendations and permissions, each with its text, how it is checked and the evidence. Straightforward visual requirements get one of 18 sample renders, with a "Check" line saying what to look for. |
 | **Rendering passes** | [`gallery/passes.html`](gallery/passes.html), [`passes.py`](src/cartosym_draft/passes.py) | 13 cases: 01 to 08 are Maxime Collombin's from pycartosym `examples/passes`; 09 to 13 add the center line, labels, a bridge in `feature.pass = -1`, two layers sharing a `zOrder` and a translucent layer, and draw each reading where the text is open. Each has a render kit (`gallery/kit/passes-<case>/`) with both style encodings, the draft renderer's image and a README with what should be drawn; SLD/SE, MapLibre and QGIS versions are welcome as pull requests. |
 | **Playground** | [`gallery/playground.html`](gallery/playground.html) | The draft renderer in the browser through [Pyodide](https://pyodide.org). |
 | **Render kits** | [`gallery/kit/`](gallery/kit/), [`gallery/kit.zip`](gallery/kit.zip) | The style, data and view settings of every card, sample and pass case, to render the same maps with another renderer. |
@@ -77,7 +77,7 @@ cases/*.yaml ──┬──> libCartoSym     (cs-canif eval)          ──┐
 draft renderer        ──┬──> index.html (root)          home page, with the overview map
 + examples 5–9          ├──> gallery/examples.html       the document's examples, figures and the gallery maps
 + sample data           ├──> gallery/index.html          judgement calls: decision matrix, 23 cards
-+ requirements.json     ├──> gallery/requirements.html   142 requirements, 18 samples, test cases per requirement
++ requirements.json     ├──> gallery/requirements.html   146 requirements, 18 samples, test cases per requirement
 + review.py             ├──> gallery/passes.html         13 pass cases
 + reports/libcartosym-  ├──> gallery/kit/, kit.zip       style, data and view per card, sample and pass case
   main/results.json     ├──> gallery/playground.html     the draft renderer in the browser (Pyodide)
@@ -138,7 +138,7 @@ Every style in the judgement calls and the samples is validated against the snap
 
 ## What is covered
 
-The snapshot in [`requirements.json`](src/cartosym_draft/requirements.json) has 142 identifiers: 131 requirements (125 in Part 1, 6 for the Part 2 gradient fills), 4 recommendations and 7 permissions. Every one is checked in at least one way: 37 by a judgement call, 42 by a sample render or a document example, 62 by test cases and 12 as encodings (some in more than one way); [`requirements.html`](gallery/requirements.html) lists how.
+The snapshot in [`requirements.json`](src/cartosym_draft/requirements.json) has 146 identifiers: 133 requirements (127 in Part 1, 6 for the Part 2 gradient fills), 6 recommendations and 7 permissions. 143 are checked in at least one way: 37 by a judgement call, 42 by a sample render or a document example, 65 by test cases and 12 as encodings (some in more than one way); [`requirements.html`](gallery/requirements.html) lists how. Three that came with the snapshot from 51a9d4a have no check yet: `/req/arithmetic/neg`, `/rec/json/array-element-update-same-index` and `/rec/labels/line`.
 
 - **Rendered:** vector styling (fill, stroke, units, markers, Dot, Text, Image), casing, dashes, hatches, stipples, dot patterns, font outlines, labels, coverage styling, hill shading and Part 2 gradients: judgement calls as cards, the rest as samples and document examples.
 - **Tested:** arithmetic, math, text relation and manipulation, array relations, conditionals, right-hand operands, function calls, variables, NULL, and core literals, arrays and identifiers, in the test harness.
@@ -173,7 +173,7 @@ uv run --no-project --with rasterio --with tifffile --with numpy python tools/fe
 uv run --no-project --with tifffile --with numpy --with scipy --with pyogrio --with geopandas --with shapely python tools/fetch_alta.py
 ```
 
-`extract_requirements.py` reads whatever is checked out in the spec checkout it is given. The current snapshot is `main` at fefe225, taken from a detached worktree of `origin/main` (`git worktree add --detach ../cartographic-symbology-main origin/main`). Run it again after the requirements change.
+`extract_requirements.py` reads whatever is checked out in the spec checkout it is given. The current snapshot is `main` at 51a9d4a, taken from a detached worktree of `origin/main` (`git worktree add --detach ../cartographic-symbology-main origin/main`). Run it again after the requirements change.
 
 - **pycartosym** 0.9.0 is installed from PyPI. It converts the CartoSym-CSS examples and the CQL2-Text test inputs.
 - **libCartoSym** comes from the `cartosym` 0.0.1 and `ecrt` 0.0.6 packages (built in November 2025) by default. To test a build from source instead, set `CS_CANIF` to the `cs-canif` executable and `CS_CANIF_LIBDIRS` to the folders with its libraries; `REPORT_DIR` and `LIBCARTOSYM_LABEL` set where the report goes and how libCartoSym is described in it.

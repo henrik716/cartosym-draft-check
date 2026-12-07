@@ -132,7 +132,7 @@ def samples() -> list[Sample]:
                 Panel({"stylingRules": [{"symbolizer": {"stroke": {"color": "red", "width": {"px": 6}, "dashPattern": [16, 8]}}}]},
                       [Layer("Roads", [roads[1]])], caption="before: dashPattern [16, 8]"),
                 Panel({"stylingRules": [{"symbolizer": {"stroke": {"color": "red", "width": {"px": 6}, "dashPattern": [16, 8]}}},
-                                        {"symbolizer": {"stroke": {"alter": True, "dashPattern": {"index": 1, "value": 2}}}}]},
+                                        {"symbolizer": {"stroke": {"alter": True, "dashPattern": [{"index": 1, "value": 2}]}}}]},
                       [Layer("Roads", [roads[1]])], caption="after: element 1 set to 2, [16, 2]")]),
         Sample("core-parameters", "Property values from expressions",
                ["/req/core/parameters", "/req/parameter-values/expressions"],
