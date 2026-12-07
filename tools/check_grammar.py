@@ -29,8 +29,9 @@ ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "cases" / "grammar" / "css-grammar.yaml"
 SCHEMAS = "1-core/schemas"
 EXAMPLES = "1-core/examples"
-# ANTLR requires a file to be named after its grammar, which the spec's files are not.
-GRAMMARS = {"CartoSym-CSS-Lexer.g4": "CartoSymCSSLexer.g4", "CartoSym-CSS-Grammar.g4": "CartoSymCSSGrammar.g4"}
+# The lexer and the parser grammar, each by its file name since spec #244 (b32f99f), then the one before.
+# ANTLR requires a file to be named after its grammar, so each is written out under the name it declares.
+GRAMMARS = (("CartoSymCSSLexer.g4", "CartoSym-CSS-Lexer.g4"), ("CartoSymCSSParser.g4", "CartoSym-CSS-Grammar.g4"))
 
 
 def read(spec: Path, ref: str | None, path: str) -> str:
@@ -38,6 +39,15 @@ def read(spec: Path, ref: str | None, path: str) -> str:
         return (spec / path).read_text(encoding="utf-8")
     return subprocess.run(["git", "-C", str(spec), "show", f"{ref}:{path}"], capture_output=True, check=True,
                           text=True, encoding="utf-8").stdout
+
+
+def read_grammar(spec: Path, ref: str | None, names: tuple[str, ...]) -> str:
+    for name in names:
+        try:
+            return read(spec, ref, f"{SCHEMAS}/{name}")
+        except (FileNotFoundError, subprocess.CalledProcessError):
+            continue
+    raise SystemExit(f"None of {', '.join(names)} in {SCHEMAS} of {ref or spec}")
 
 
 def examples(spec: Path, ref: str | None) -> list[str]:
@@ -48,26 +58,36 @@ def examples(spec: Path, ref: str | None) -> list[str]:
     return sorted(line for line in tree.splitlines() if line.endswith(".cscss"))
 
 
-def generate(spec: Path, ref: str | None, out: Path) -> None:
-    for source, target in GRAMMARS.items():
-        (out / target).write_text(read(spec, ref, f"{SCHEMAS}/{source}"), encoding="utf-8")
+def generate(spec: Path, ref: str | None, out: Path) -> tuple[str, str]:
+    """Write the grammars to out and generate them; the names of the lexer and the parser."""
+    targets = []
+    for names in GRAMMARS:
+        source = read_grammar(spec, ref, names)
+        declared = re.search(r"^\s*(?:lexer\s+|parser\s+)?grammar\s+(\w+)\s*;", source, re.M)
+        if declared is None:
+            raise SystemExit(f"No grammar declaration in {names[0]}")
+        targets.append(declared[1])
+        (out / f"{declared[1]}.g4").write_text(source, encoding="utf-8")
     # The generated parser must match the ANTLR runtime pycartosym brings in.
     antlr = ["antlr4", "-v", version("antlr4-python3-runtime"), "-Dlanguage=Python3"]
-    for target in GRAMMARS.values():
-        proc = subprocess.run([*antlr, target], cwd=out, capture_output=True, text=True, encoding="utf-8")
+    for target in targets:
+        proc = subprocess.run([*antlr, f"{target}.g4"], cwd=out, capture_output=True, text=True, encoding="utf-8")
         output = (proc.stdout + proc.stderr).strip()
         if proc.returncode != 0 or "error(" in output or "warning(" in output:
-            raise SystemExit(f"ANTLR on {target}:\n{output}")
+            raise SystemExit(f"ANTLR on {target}.g4:\n{output}")
+    return targets[0], targets[1]
 
 
-def load_parser(out: Path):
+def load_parser(out: Path, lexer_name: str, parser_name: str):
+    import importlib
+
     from antlr4 import CommonTokenStream, InputStream
     from antlr4.error.ErrorListener import ErrorListener
     from antlr4.tree.Tree import TerminalNode
 
     sys.path.insert(0, str(out))
-    from CartoSymCSSGrammar import CartoSymCSSGrammar
-    from CartoSymCSSLexer import CartoSymCSSLexer
+    CartoSymCSSLexer = getattr(importlib.import_module(lexer_name), lexer_name)  # noqa: N806 - a class
+    CartoSymCSSParser = getattr(importlib.import_module(parser_name), parser_name)  # noqa: N806 - a class
 
     class Errors(ErrorListener):
         def __init__(self):
@@ -84,7 +104,7 @@ def load_parser(out: Path):
         return children[0] if len(children) == 1 else "(" + " ".join(children) + ")"
 
     def first_selector(node):
-        if isinstance(node, CartoSymCSSGrammar.SelectorContext):
+        if isinstance(node, CartoSymCSSParser.SelectorContext):
             return node
         for child in node.getChildren():
             if not isinstance(child, TerminalNode) and (found := first_selector(child)) is not None:
@@ -98,7 +118,7 @@ def load_parser(out: Path):
         lexer.removeErrorListeners()
         lexer.addErrorListener(errors)
         tokens = CommonTokenStream(lexer)
-        parser = CartoSymCSSGrammar(tokens)
+        parser = CartoSymCSSParser(tokens)
         parser.removeErrorListeners()
         parser.addErrorListener(errors)
         tree = parser.styleSheet()
@@ -138,8 +158,8 @@ def main() -> int:
     opts = args.parse_args()
 
     with tempfile.TemporaryDirectory() as tmp:
-        generate(opts.spec, opts.ref, Path(tmp))
-        parse = load_parser(Path(tmp))
+        lexer_name, parser_name = generate(opts.spec, opts.ref, Path(tmp))
+        parse = load_parser(Path(tmp), lexer_name, parser_name)
         failures = 0
         cases = yaml.safe_load(CASES.read_text(encoding="utf-8"))
         for case in cases:
