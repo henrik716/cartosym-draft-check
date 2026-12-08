@@ -103,6 +103,12 @@ class Options:
     # the line where they are, kept upright, and left out where the line is shorter than the label or bends
     # too sharply (the proposal for #142: Jérôme on #142 and #241, "labels curving along the road").
     label_lines: str = "straight"
+    # Labels on a polygon of several parts: at the centroid of "every" part (the draft says nothing, clause 10),
+    # or at the "largest" part in view, plus the other parts in view of a similar area (at least
+    # LABEL_PARTS_SIMILAR of it), at the centroid of what is in view (Jérôme on #311, 2026-12-08: "the largest
+    # polygon in view of the feature", several "if 2+ disconnected regions of the same feature are of relatively
+    # similar and significant area"; he would leave it open to the label placement engine).
+    label_parts: str = "every"
 
     # /req/coverage/color-map, /req/coverage/opacity-map: "interpolate"
     # between entries, or "step" (each entry applies up to the next one).

@@ -1045,6 +1045,50 @@ def _laid_along(screen, length: float, d: float, group: list[tuple], extent: tup
     return "".join(frags), box, boxes, (line_id, d + x_min, d + x_max)
 
 
+LABEL_PARTS_SIMILAR = 0.5  # Options.label_parts "largest": a part at least this share of the largest is labelled too
+
+
+def _clip_ring(ring: list[tuple[float, float]], w: float, h: float) -> list[tuple[float, float]]:
+    """The ring (in pixels) clipped to the view, 0..w by 0..h (Sutherland-Hodgman)."""
+    edges = [(lambda p: p[0] >= 0, lambda a, b: (0.0, a[1] + (b[1] - a[1]) * (0 - a[0]) / (b[0] - a[0]))),
+             (lambda p: p[0] <= w, lambda a, b: (w, a[1] + (b[1] - a[1]) * (w - a[0]) / (b[0] - a[0]))),
+             (lambda p: p[1] >= 0, lambda a, b: (a[0] + (b[0] - a[0]) * (0 - a[1]) / (b[1] - a[1]), 0.0)),
+             (lambda p: p[1] <= h, lambda a, b: (a[0] + (b[0] - a[0]) * (h - a[1]) / (b[1] - a[1]), h))]
+    out = ring
+    for inside, cut in edges:
+        pts, out = out, []
+        for i, cur in enumerate(pts):
+            prev = pts[i - 1]
+            if inside(cur):
+                if not inside(prev):
+                    out.append(cut(prev, cur))
+                out.append(cur)
+            elif inside(prev):
+                out.append(cut(prev, cur))
+        if not out:
+            return []
+    return out
+
+
+def _polygon_label_places(polys: list, view: View, opts: Options) -> list[tuple[float, float]]:
+    """Where a polygon feature's label goes, in pixels: one place per part, or per large part in view."""
+    if opts.label_parts == "every" or len(polys) < 2:
+        return [view.xy(*_centroid(poly)) for poly in polys]
+    parts = []
+    for poly in polys:
+        ring = _clip_ring([view.xy(*p[:2]) for p in poly[0]], view.width, view.height)
+        if len(ring) < 3:
+            continue
+        ring = ring + ring[:1]
+        area = abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(ring, ring[1:]))) / 2
+        if area > 0:
+            parts.append((area, _centroid([ring])))
+    if not parts:
+        return []
+    largest = max(a for a, _ in parts)
+    return [c for a, c in parts if a >= LABEL_PARTS_SIMILAR * largest]
+
+
 def _label_candidates(label: dict, pts, lines, polys, view: View, mul: float, opts: Options) -> list[tuple]:
     """(svg, box, boxes, anchor) for each place a label would go; repeated along lines."""
     placement = label.get("placement") or {}
@@ -1055,7 +1099,7 @@ def _label_candidates(label: dict, pts, lines, polys, view: View, mul: float, op
     spacing = to_px({unit: min_sp}, view) if isinstance(min_sp, (int, float)) else None
     # (x, y, angle, the label's (line id, start, end) along a line or None)
     anchors: list[tuple] = [(*view.xy(*p[:2]), 0.0, None) for p in pts]
-    anchors += [(*view.xy(*_centroid(poly)), 0.0, None) for poly in polys]
+    anchors += [(x, y, 0.0, None) for x, y in _polygon_label_places(polys, view, opts)]
     elements = [el for el in label.get("elements") or [] if isinstance(el, dict)]
     curved: list[tuple] = []
     if opts.label_lines == "curved" and lines:
