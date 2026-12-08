@@ -114,12 +114,12 @@ def build(css: str, gallery_dir: Path, found: dict | None) -> str:
         f"{html.escape(desc)}</li>" for href, label, desc in RECORDS)
     n_req = len(REQUIREMENTS["requirements"])
 
-    examples = {ex.name: (ex, shown) for ex, shown, _, _ in (found or {}).get("examples", [])}
+    examples = {ex.name: (ex, shown) for ex, _, shown, _, _ in (found or {}).get("examples", [])}
     if HERO in examples:
         ex, shown = examples[HERO]
         hero_fig = (f'<figure><a href="{G}examples.html#{HERO}">'
                     f'{img_tag(shown, ex.title, base=G, lazy=False, sizes="(min-width: 980px) 760px, 100vw")}</a>'
-                    f"<figcaption>Example 11 of the Part 1 document: an overview of Rondane from N50 layers and the "
+                    f"<figcaption>From Annex C of the Part 1 document: an overview of Rondane from N50 layers and the "
                     f"elevation model, drawn by the draft renderer from its CartoSym-CSS.</figcaption></figure>")
     else:
         hero_fig = ""

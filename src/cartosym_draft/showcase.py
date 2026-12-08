@@ -30,9 +30,13 @@ SPEC_REPO = "https://github.com/opengeospatial/cartographic-symbology"
 VIGNETTES = ["hatches-angle", "hill-shading-sun", "casing-center", "dashes-dash-pattern", "font-outlines-size",
              "coverage-color-channels", "stipples-ratio", "labels-placement-priority"]
 # Shown on the home page under the overview.
-HOME_STRIP = ["3-vector-line", "6-coverage-sentinel2", "7-coverage-ndvi", "8-coverage-hillshading", "10-protected-areas",
+HOME_STRIP = ["3-vector-line", "6-coverage-sentinel2", "7-coverage-ndvi", "8-coverage-hillshading", "protected-areas",
               "5-coverage-dem"]
-HERO = "11-rondane-overview"
+HERO = "rondane-overview"
+# The Annex C use cases moved to examples/gallery/<topic> in #233 (#311); until that is on the spec's main, they are
+# read from their old numbered files. Drop this once #233 is merged.
+BEFORE_311 = {"protected-areas": "10-protected-areas", "rondane-overview": "11-rondane-overview",
+              "visualization-passes": "12-visualization-passes", "feature-passes": "13-feature-passes"}
 
 EXTRA_CSS = """
 .example { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin: 26px 0; overflow: hidden;
@@ -119,12 +123,16 @@ def collect(out_dir: Path, spec: Path = SPEC, ref: str = REF) -> dict | None:
     commit = commit.strip()
     examples = []
     for ex in EXAMPLES:
-        jpg = _git(spec, "show", f"{ref}:1-core/figures/examples/{ex.name}.jpg", binary=True)
-        css = _git(spec, "show", f"{ref}:1-core/examples/{ex.name}.cscss")
+        path = f"{ex.subdir}/{ex.name}" if ex.subdir else ex.name
+        jpg = _git(spec, "show", f"{ref}:1-core/figures/examples/{path}.jpg", binary=True)
+        if jpg is None and ex.name in BEFORE_311:
+            path = BEFORE_311[ex.name]
+            jpg = _git(spec, "show", f"{ref}:1-core/figures/examples/{path}.jpg", binary=True)
+        css = _git(spec, "show", f"{ref}:1-core/examples/{path}.cscss")
         if jpg is None or css is None:
             continue
-        has_json = _git(spec, "cat-file", "-e", f"{ref}:1-core/examples/{ex.name}.cs.json") is not None
-        examples.append((ex, web_copies(jpg, ex.name, out_dir), css, has_json))
+        has_json = _git(spec, "cat-file", "-e", f"{ref}:1-core/examples/{path}.cs.json") is not None
+        examples.append((ex, path, web_copies(jpg, ex.name, out_dir), css, has_json))
     vignettes = []
     by_name = {ex.name: ex for ex in REQUIREMENT_EXAMPLES}
     for name in VIGNETTES:
@@ -143,16 +151,16 @@ def build(found: dict) -> str:
     blob = f"{SPEC_REPO}/blob/{found['commit']}/1-core"
     contents: list[tuple[str | None, str, bool]] = [(None, "In the standard", False)]
     sections = []
-    for i, (ex, shown, css, has_json) in enumerate(found["examples"]):
+    for i, (ex, path, shown, css, has_json) in enumerate(found["examples"]):
         n = _number(ex)
         contents.append((ex.name, f"{n}. {ex.title}" if n else ex.title, False))
-        links = [f'<a href="{blob}/examples/{ex.name}.cscss">{ex.name}.cscss</a>']
+        links = [f'<a href="{blob}/examples/{path}.cscss">{path}.cscss</a>']
         if has_json:
-            links.append(f'<a href="{blob}/examples/{ex.name}.cs.json">{ex.name}.cs.json</a>')
-        links.append(f'<a href="{blob}/figures/examples/{ex.name}.jpg">full-size figure</a>')
+            links.append(f'<a href="{blob}/examples/{path}.cs.json">{path}.cs.json</a>')
+        links.append(f'<a href="{blob}/figures/examples/{path}.jpg">full-size figure</a>')
         notes = "".join(f'<p class="meta">{html.escape(note)}</p>' for note in ex.notes)
         sections.append(
-            f'<section class="example" id="{ex.name}"><a class="fig" href="{blob}/figures/examples/{ex.name}.jpg">'
+            f'<section class="example" id="{ex.name}"><a class="fig" href="{blob}/figures/examples/{path}.jpg">'
             f'{img_tag(shown, ex.title, lazy=i > 0, sizes="(min-width: 1100px) 800px, 100vw")}</a><div class="body">'
             f'<h2>{f"<span class=num>Example {n}</span>" if n else ""}{html.escape(ex.title)}{permalink(ex.name)}</h2>'
             f'{notes}<p class="meta">{" · ".join(links)}</p>'

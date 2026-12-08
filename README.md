@@ -36,7 +36,7 @@ The [gallery maps](https://henrik716.github.io/cartosym-draft-check/gallery/maps
 
 | | Where | What it is |
 |---|---|---|
-| **Document figures** | [`doc_examples.py`](src/cartosym_draft/doc_examples.py) | Renders the document's examples on Rondane data and writes, into a spec checkout, each example's render, its CartoSym-JSON (converted from the CartoSym-CSS with pycartosym, with any fix-ups in `PYCARTOSYM_GAPS`; none since 0.7.0) and an AsciiDoc block with the render above the CartoSym-CSS. The requirement figures are vignettes: rows of small panels that each change one value of the style. Every JSON is validated against the spec's schema. |
+| **Document figures** | [`doc_examples.py`](src/cartosym_draft/doc_examples.py) | Renders the document's examples on Rondane data (Annex C's passes use cases on Oslo, the height above the river on Alta) and writes, into a spec checkout, each example's render, its CartoSym-JSON (converted from the CartoSym-CSS with pycartosym, with any fix-ups in `PYCARTOSYM_GAPS`; none since 0.7.0) and an AsciiDoc block with the render above the CartoSym-CSS. The numbered examples of the CartoSym-CSS clause are `1-core/examples/<n>-<name>.*`; the use cases of Annex C are named by topic in `1-core/examples/gallery/<topic>.*` ([#311](https://github.com/opengeospatial/cartographic-symbology/issues/311)). The requirement figures are vignettes: rows of small panels that each change one value of the style. Every JSON is validated against the spec's schema. |
 | **Independent renders** | [`reports/independent/`](reports/independent/) | Six renderers and three expression evaluators, each written by a fresh Claude session from the requirement text alone, and three more renderers on the tightened text. Their notes, code, images and the pixel comparisons. |
 | **Wording decisions** | [`reports/wording-decisions.md`](reports/wording-decisions.md) | For each requirement whose wording #192 tightened: the text before, how each reader rendered it, the evidence, and the reading proposed. |
 
@@ -66,7 +66,8 @@ spec checkout ───────────────> tools/extract_requi
 (../cartographic-symbology)                                    └──> CartoSym-JSON.schema.json
 Kartverket DTM, Sentinel-2 ──> tools/fetch_rondane.py, fetch_sentinel2.py ──> rondane_data.py, sentinel2_data.py (150 m)
 Kartverket N50, DTM, S-2 ────> tools/fetch_n50.py, fetch_hires.py ─────────> data/rondane/ (vector layers, 50 m grids)
-Kartverket DTM, N50 ────────> tools/fetch_alta.py ────────────────────────> data/alta/ (height above the river, 4 m)
+Kartverket N50 ──────────────> tools/fetch_n50.py transport ───────────────> data/oslo/ (roads, railways, land cover)
+Kartverket DTM, N50 ─────────> tools/fetch_alta.py ────────────────────────> data/alta/ (height above the river, 4 m)
 
 [ 2. TEST HARNESS ]  harness/run.py
 cases/*.yaml ──┬──> libCartoSym     (cs-canif eval)          ──┐
@@ -86,7 +87,8 @@ draft renderer        ──┬──> index.html (root)          home page, wit
 
 [ 4. DOCUMENT FIGURES ]  python -m cartosym_draft.doc_examples
 spec's 1-core/examples/*.cscss ──> pycartosym + fix-ups ──> <name>.cs.json  ──┐
-data/rondane/                  ──> draft renderer       ──> figures/*.jpg   ──┼──> into the spec checkout
+  (and examples/gallery/)                                                     │
+data/rondane/, oslo/, alta/    ──> draft renderer       ──> figures/*.jpg   ──┼──> into the spec checkout
                                                                               └──> <name>.adoc
 
 [ 5. GRAMMAR AND SCHEMA ]
@@ -114,9 +116,10 @@ cartosym-draft-check/
 │   ├── assets.py         #   images as files next to the pages (WebP figures, the walkthrough's images)
 │   ├── gallery.py        #   the judgement calls; also review.py (the decision matrix), samples.py, requirements_page.py, passes.py, playground.py, kit.py
 │   ├── doc_examples.py   #   figures, CartoSym-JSON and AsciiDoc for the Part 1 document
-│   ├── n50.py            #   loads the N50 layers in data/rondane/
+│   ├── n50.py            #   loads the N50 layers in data/rondane/ and data/oslo/
 │   ├── data/rondane/     #   N50 vector layers and 50 m grids
-│   ├── data/alta/        #   the height above Altaelva at 4 m, for example 14
+│   ├── data/oslo/        #   roads, railways and land cover for Annex C's passes use cases
+│   ├── data/alta/        #   the height above Altaelva at 4 m (#295)
 │   └── examples/         #   the spec's coverage examples 5 to 9
 ├── harness/              # run.py, and adapters.py for the three implementations
 ├── cases/                # expression cases; grammar/ has the grammar cases
@@ -183,15 +186,16 @@ uv run --no-project --with tifffile --with numpy --with scipy --with pyogrio --w
 
 ## Data
 
-The judgement calls and the figures use small datasets of one area, Rondane in Norway, 45 × 30 km ([`sample_data.py`](src/cartosym_draft/sample_data.py)):
+The judgement calls and most figures use small datasets of one area, Rondane in Norway, 45 × 30 km ([`sample_data.py`](src/cartosym_draft/sample_data.py)):
 
 - **Elevation:** real elevation from Kartverket's national terrain model (NHM DTM, via the Geonorge WCS), from about 290 to 2160 m, averaged to 150 m cells by [`tools/fetch_rondane.py`](tools/fetch_rondane.py) and stored in [`rondane_data.py`](src/cartosym_draft/rondane_data.py). Used by the elevation cards (examples 5, 8 and 9, and gamma), drawn 900 px wide at 1:178 571, inside the examples' `viz.sd < 200000`; they stretch the examples' color map (0–2500 m) to 500–2000 m, keeping its colors, so the whole ramp shows. Elevation data © Kartverket, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Sentinel-2 L2A:** a scene over the same area from 2 August 2024 (`S2B_T32VNP_20240802T104620_L2A`), used by examples 6 and 7 in the cards, with a few clouds that example 6's SCL rules hide. From Element84's Earth Search (`sentinel-2-c1-l2a`), reprojected to EPSG:25833 and averaged to 150 m cells (the scene classification takes each cell's most common class) by [`tools/fetch_sentinel2.py`](tools/fetch_sentinel2.py), and stored in [`sentinel2_data.py`](src/cartosym_draft/sentinel2_data.py). Since 2022, L2A digital numbers carry a +1000 offset; the tool removes it, so the bands are reflectance × 10 000, as the examples assume. Contains modified Copernicus Sentinel data 2024.
 - **For the document figures:** N50 Kartdata vector layers (land cover, rivers, roads, cabins, place names and more) clipped by [`tools/fetch_n50.py`](tools/fetch_n50.py) into [`data/rondane/`](src/cartosym_draft/data/rondane/), with coordinates to 0.1 m and road and river pieces that meet end to end with equal properties joined into one line. [`tools/fetch_hires.py`](tools/fetch_hires.py) adds the elevation and a cloud-free Sentinel-2 scene of 1 September 2024 (`S2B_T32VNP_20240901T104944_L2A`) at 50 m cells, and, for each panel at 1:100 000 or larger, the elevation at about one cell per screen pixel (2 to 28 m, from the 1 m terrain model). The playground keeps the 150 m grids. Map data © Kartverket, CC BY 4.0; contains modified Copernicus Sentinel data 2024.
-- **Height above the river (example 14):** a relative elevation model of Altaelva south of Alta, 4.4 × 6.6 km at 4 m cells, computed by [`tools/fetch_alta.py`](tools/fetch_alta.py) from Kartverket's terrain model (2 m, averaged) and the water surface where N50 Kartdata has the river (its polygons and centre lines, not the streams), spread by inverse distance weighting and smoothed over 120 m; stored in [`data/alta/`](src/cartosym_draft/data/alta/). Rondane's 50 m grid is far too coarse for this. Elevation and map data © Kartverket, CC BY 4.0.
+- **Roads and railways in Oslo (Annex C's passes use cases):** N50 Kartdata roads, railways and land cover from Oslo S to Kværner, 4 × 2.5 km, written to [`data/oslo/`](src/cartosym_draft/data/oslo/) by `tools/fetch_n50.py transport`. Rondane has a single railway and few bridges, too few crossings to show what the passes are about. Map data © Kartverket, CC BY 4.0.
+- **Height above the river ([#295](https://github.com/opengeospatial/cartographic-symbology/pull/295)):** a relative elevation model of Altaelva south of Alta, 4.4 × 6.6 km at 4 m cells, computed by [`tools/fetch_alta.py`](tools/fetch_alta.py) from Kartverket's terrain model (2 m, averaged) and the water surface where N50 Kartdata has the river (its polygons and centre lines, not the streams), spread by inverse distance weighting and smoothed over 120 m; stored in [`data/alta/`](src/cartosym_draft/data/alta/). Rondane's 50 m grid is far too coarse for this. Elevation and map data © Kartverket, CC BY 4.0.
 - **Pyramids** (synthetic, 15 × 10 km with 100 m cells): three square pyramids, used where the direction of the light must be easy to see.
 
-In the render kits, the data is placed in ETRS89 / UTM zone 33N (EPSG:25833): the Rondane and Alta data at their real positions, the pyramids near Oslo. Vector layers are GeoJSON, coverage bands ESRI ASCII grids with `.prj` files. Each file is named after its layer, which the styles' `dataLayer.id` selectors match. `view.json` gives the extent, size and scale denominator, and the attribution where a kit contains Kartverket or Copernicus data.
+In the render kits, the data is placed in ETRS89 / UTM zone 33N (EPSG:25833): the Rondane, Oslo and Alta data at their real positions, the pyramids near Oslo. Vector layers are GeoJSON, coverage bands ESRI ASCII grids with `.prj` files. Each file is named after its layer, which the styles' `dataLayer.id` selectors match. `view.json` gives the extent, size and scale denominator, and the attribution where a kit contains Kartverket or Copernicus data.
 
 The coverage styles of the cards are the spec's examples 5 to 9 ([`examples/`](src/cartosym_draft/examples/)), unchanged except where a card says otherwise.
 
@@ -216,7 +220,7 @@ The repository started on 15 October 2026 as a check of the draft requirements i
 | [#196](https://github.com/opengeospatial/cartographic-symbology/pull/196) `random()` in the CartoSym-CSS grammar (merged 20 November) | Grammar cases for empty function calls in [`cases/grammar/`](cases/grammar/). |
 | [#231](https://github.com/opengeospatial/cartographic-symbology/pull/231) requirement vignettes (merged 20 November) | A vignette under each requirement a map can show: 64 vignettes for 63 of the 125 Part 1 requirements. |
 | [#234](https://github.com/opengeospatial/cartographic-symbology/pull/234) CartoSym-JSON links (merged 21 November) | The examples of the CartoSym-CSS clause link their CartoSym-JSON. |
-| [#233](https://github.com/opengeospatial/cartographic-symbology/pull/233) Annex C rendering passes (open) | Examples 12 and 13 on Rondane data, and rendering passes in the draft renderer. |
+| [#233](https://github.com/opengeospatial/cartographic-symbology/pull/233) Annex C rendering passes (open) | The use cases on visualization passes and feature passes on Oslo data, and rendering passes in the draft renderer; with [#311](https://github.com/opengeospatial/cartographic-symbology/issues/311), the Annex C use cases moved to `examples/gallery/<topic>`. |
 | [#212](https://github.com/opengeospatial/cartographic-symbology/issues/212) figures and test cases for passes (issue) | The rendering-pass cases and their render kits. |
 
 **Findings from the review of #133.** The full list, with a proposed resolution for each, is the decision matrix. The most important:

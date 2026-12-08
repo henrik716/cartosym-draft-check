@@ -207,8 +207,10 @@ def _cell(v) -> str:
 def main(spec: Path) -> int:
     cases = [c for f in sorted((ROOT / "cases").glob("*.yaml")) for c in yaml.safe_load(f.read_text(encoding="utf-8"))
              if c["kind"] == "expression" and not c.get("draft_only")]
-    examples = sorted((spec / "1-core" / "examples").glob("*.cscss"),
-                      key=lambda p: (int(p.name.split("-")[0]), p.name))
+    # The numbered examples of the CartoSym-CSS clause, then the Annex C use cases in gallery/ (by topic, #311).
+    ex_dir = spec / "1-core" / "examples"
+    examples = sorted(ex_dir.glob("*.cscss"), key=lambda p: (int(p.name.split("-")[0]), p.name))
+    examples += sorted((ex_dir / "gallery").glob("*.cscss"))
     examples = [p for p in examples if p.with_suffix(".cs.json").exists()]
     spec_rev = subprocess.run(["git", "-C", str(spec), "log", "-1", "--format=%h"], capture_output=True,
                               text=True).stdout.strip()
@@ -221,8 +223,9 @@ def main(spec: Path) -> int:
         style[impl] = {}
         for p in examples:
             spec_json = json.loads(p.with_suffix(".cs.json").read_text(encoding="utf-8"))
-            style[impl][p.stem] = style_trip(fn, p.read_text(encoding="utf-8"), spec_json)
-            print(f"{impl:12} {p.stem:32} {style[impl][p.stem]}")
+            name = p.relative_to(ex_dir).with_suffix("").as_posix()
+            style[impl][name] = style_trip(fn, p.read_text(encoding="utf-8"), spec_json)
+            print(f"{impl:12} {name:32} {style[impl][name]}")
 
     n_json = sum(1 for c in cases if "json" in c)
     lines = [

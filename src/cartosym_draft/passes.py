@@ -259,8 +259,8 @@ def _readme(case: Case, fixups: list[str], images: list[tuple[str, str]]) -> str
 
 Part of the rendering-pass cases of [opengeospatial/cartographic-symbology#212]({ISSUE}212). {origin}
 
-The same mechanisms on a real map: Annex C examples 12 (visualization passes) and 13 (casings, `zOrder` and a
-feature pass), roads and the railway at Otta, in [#233]({ANNEX_C_PR}).
+The same mechanisms on a real map: the Annex C use cases on visualization passes and on casings, `zOrder` and a
+feature pass, roads and railways from Oslo S to Kværner, in [#233]({ANNEX_C_PR}).
 
 ## Style
 
@@ -527,8 +527,8 @@ figure img.other {{ width: 100%; height: auto; border-radius: 6px; border: 1px s
 Collombin's (<a href="{PYCARTOSYM_PASSES}">pycartosym <code>examples/passes</code></a>), with <code>marker: null;</code>
 added to each top-level rule so that no default Dot is drawn; 09 to 13 are the others listed on <a href="{ISSUE}197">#197</a>.
 Where the text is open, marked <span class="badge open">open in the text</span>, the draft renderer draws each reading. All are drawn on the same roads, railway and zone, kept small so
-that other software can redraw them exactly; Annex C examples 12 and 13 in <a href="{ANNEX_C_PR}">#233</a> show the
-same mechanisms on a real map (roads and the railway at Otta). Each card links
+that other software can redraw them exactly; the Annex C use cases on passes in <a href="{ANNEX_C_PR}">#233</a> show the
+same mechanisms on a real map (roads and railways from Oslo S to Kværner). Each card links
 a render kit: the style in both encodings, one GeoJSON file per data layer, the view, the draft renderer's image and a
 README with what should be drawn (all in <a href="kit.zip">kit.zip</a>). The draft renderer implements the text, so
 its image shows what the text says, not that the text is right. Under "Other software", each case shows its renders in

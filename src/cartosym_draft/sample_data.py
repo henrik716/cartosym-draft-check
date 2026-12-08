@@ -108,7 +108,7 @@ def detail_elevation(box: tuple[float, float, float, float], cell: float) -> Gri
 
 @lru_cache(maxsize=1)
 def alta_4m() -> Grid:
-    """Height above the river of Altaelva south of Alta at 4 m cells (tools/fetch_alta.py), for example 14."""
+    """Height above the river of Altaelva south of Alta at 4 m cells (tools/fetch_alta.py), for the Annex C use case of #295."""
     cols, rows = 1100, 1650
     raw = zlib.decompress((_DATA.parent / "alta" / "height-above-river-4m.i16.zz").read_bytes())
     delta = struct.unpack(f"<{cols * rows}h", raw)

@@ -23,10 +23,12 @@ def load_rows():
     for group, name, expected, expr, note in expr_cases:
         rows.append({"set": "expressions", "name": name, "valid": expected == "valid",
                      "doc": {"stylingRules": [{"selector": expr}]}})
-    examples = sorted(glob.glob(os.path.join(REPO, "1-core", "examples", "*.cs.json")),
+    ex_dir = os.path.join(REPO, "1-core", "examples")
+    examples = sorted(glob.glob(os.path.join(ex_dir, "*.cs.json")),
                       key=lambda p: int(os.path.basename(p).split("-")[0]))
+    examples += sorted(glob.glob(os.path.join(ex_dir, "gallery", "*.cs.json")))  # Annex C, by topic (#311)
     for p in examples:
-        rows.append({"set": "CartoSym-JSON examples", "name": os.path.basename(p), "valid": True,
+        rows.append({"set": "CartoSym-JSON examples", "name": os.path.relpath(p, ex_dir).replace(os.sep, "/"), "valid": True,
                      "doc": json.load(open(p, encoding="utf8"))})
     cql2 = sorted(glob.glob(os.path.join(here, "cql2-examples", "*.json")))
     if not cql2:

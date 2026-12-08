@@ -14,7 +14,10 @@ model and a Sentinel-2 scene) and writes:
 - ``1-core/examples/<name>.adoc``: the render above the CartoSym-CSS, for the document to include; the
   examples of the CartoSym-CSS clause add a link to their CartoSym-JSON (JSON_BASE_URL, #230).
 
-The gallery maps (GALLERY_EXAMPLES) are not in the document: their style, JSON and render are in this
+The use cases of Annex C (subdir "gallery") are in ``1-core/examples/gallery/<topic>.*`` and
+``1-core/figures/examples/gallery/``, named by topic, not numbered (#311).
+
+The gallery maps (GALLERY_EXAMPLES, subdir "maps") are not in the document: their style, JSON and render are in this
 repository's ``gallery/maps``, with an ``index.html`` that shows them on GitHub Pages.
 
 The requirement figures (REQUIREMENT_EXAMPLES) are vignettes: small panels of one place, each changing one
@@ -112,7 +115,9 @@ class DocExample:
     background: str = "#ffffff"  # under the style, where there is no context
     area: str = "rondane"  # the N50 data of n50.AREAS
     notes: list[str] = field(default_factory=list)
-    subdir: str = ""  # "requirements" for the examples placed under requirements, "gallery" for the maps kept aside
+    # "requirements": the figures under the requirements; "gallery": the use cases of Annex C (#311);
+    # "maps": the maps kept aside in this repository's gallery/maps
+    subdir: str = ""
     requirements: list[str] = field(default_factory=list)
     time_interval: tuple[datetime.date, datetime.date] = TIME_INTERVAL
     # A vignette: small panels of the same place, each with one value changed (option D on #192).
@@ -157,7 +162,7 @@ DORAALSETER_4000 = (23200, 24400)
 # Annex C's rendering-pass examples are in Oslo (local metres from the south-west corner of n50.AREAS["oslo"]):
 # Rondane's single railway crosses a road on a bridge only a few times, too few for GeoServer's use case.
 OSLO = (1950, 1250)  # Oslo S to Kværner: Rv 162 over the station's tracks, railway bridges at Kværner, E18 tunnels
-# Example 14 is south of Alta (local metres from the south-west corner of n50.AREAS["alta"]): Rondane's 50 m grid
+# The height above the river (#295) is south of Alta (local metres from the south-west corner of n50.AREAS["alta"]): Rondane's 50 m grid
 # is far too coarse for the height above a river.
 ALTA = (2200, 3300)  # Altaelva's braided reach at Borkhus, south of Alta
 ALTA_NOTES = ["The coverage is the height of the ground above the water surface of Altaelva, computed beforehand "
@@ -209,27 +214,27 @@ EXAMPLES = [
                [Panel(WHOLE_SD, WHOLE, 900, 600)], context=False),
     DocExample("9-coverage-hillshading-opacity", "Hill shading of Rondane with an opacity map", ["Elevation"],
                [Panel(WHOLE_SD, WHOLE, 900, 600)], context=False),
-    DocExample("10-protected-areas", "Protected areas around Rondane by kind of protection (N50 Kartdata)",
-               ["ProtectedAreas"], [Panel(WHOLE_SD, WHOLE, 900, 600)]),
-    DocExample("11-rondane-overview", "Overview map of Rondane from several N50 layers and the elevation model",
+    DocExample("protected-areas", "Protected areas around Rondane by kind of protection (N50 Kartdata)",
+               ["ProtectedAreas"], [Panel(WHOLE_SD, WHOLE, 900, 600)], subdir="gallery"),
+    DocExample("rondane-overview", "Overview map of Rondane from several N50 layers and the elevation model",
                ["Elevation", "Landcover", "Rivers", "Roads", "ProtectedAreas", "Municipalities", "Places"],
-               [Panel(WHOLE_SD, WHOLE, 900, 600)], context=False),
-    DocExample("12-visualization-passes", "Roads and railways from Oslo S to Kværner, Oslo, in visualization passes (N50 Kartdata)",
+               [Panel(WHOLE_SD, WHOLE, 900, 600)], context=False, subdir="gallery"),
+    DocExample("visualization-passes", "Roads and railways from Oslo S to Kværner, Oslo, in visualization passes (N50 Kartdata)",
                ["Transport"], [Panel(12500, OSLO, 900, 600)], context="city",
                background=PASSES_BACKGROUND, area="oslo", notes=[*PASSES_NOTES, PASSES_12],
-               legend=PASSES_LEGEND),
-    DocExample("13-feature-passes", "Roads and railways from Oslo S to Kværner, Oslo, with casings and a feature pass (N50 Kartdata)",
+               legend=PASSES_LEGEND, subdir="gallery"),
+    DocExample("feature-passes", "Roads and railways from Oslo S to Kværner, Oslo, with casings and a feature pass (N50 Kartdata)",
                ["Transport"], [Panel(12500, OSLO, 900, 600)], context="city",
                background=PASSES_BACKGROUND, area="oslo", notes=[*PASSES_NOTES, PASSES_13],
-               legend=PASSES_LEGEND),
-    DocExample("14-coverage-rem", "Height above the river of Altaelva south of Alta with a color map",
+               legend=PASSES_LEGEND, subdir="gallery"),
+    DocExample("height-above-river", "Height above the river of Altaelva south of Alta with a color map",
                ["HeightAboveRiver"], [Panel(25000, ALTA, 600, 900)], context=False, area="alta",
-               notes=ALTA_NOTES),
+               notes=ALTA_NOTES, subdir="gallery"),  # #295
 ]
 
 
 def _gallery(name, title, requirements, layers, panels, **kw) -> DocExample:
-    return DocExample(name, title, layers, panels, subdir="gallery", requirements=requirements, **kw)
+    return DocExample(name, title, layers, panels, subdir="maps", requirements=requirements, **kw)
 
 
 # Maps with context that combine a requirement with the land cover, relief and rivers around it. They were the
@@ -1111,8 +1116,6 @@ def render_example(ex: DocExample, styles: list[dict]) -> str:
             f'viewBox="0 0 {width} {height}"><rect width="100%" height="100%" fill="#ffffff"/>{"".join(parts)}</svg>')
 
 
-# Examples in Annex C, which shows its styles in CartoSym-CSS only (its other use cases too).
-ANNEX_C = {"10-protected-areas", "11-rondane-overview", "12-visualization-passes", "13-feature-passes"}
 # Where the examples of the CartoSym-CSS clause link their CartoSym-JSON (#230): the GitHub repository for now,
 # schemas.opengis.net on publication.
 JSON_BASE_URL = "https://github.com/opengeospatial/cartographic-symbology/blob/main/1-core/examples/"
@@ -1120,8 +1123,9 @@ JSON_BASE_URL = "https://github.com/opengeospatial/cartographic-symbology/blob/m
 
 def adoc_block(ex: DocExample) -> str:
     # Every example shows its CartoSym-CSS only, without a table (Jérôme, Nov 20: #228 for Annex C and the
-    # requirement figures, #230 for the CartoSym-CSS clause). The examples of that clause link their CartoSym-JSON.
-    links_json = not ex.subdir and ex.name not in ANNEX_C
+    # requirement figures, #230 for the CartoSym-CSS clause). The examples of that clause link their CartoSym-JSON;
+    # Annex C shows its styles in CartoSym-CSS only.
+    links_json = not ex.subdir
     scales = list(dict.fromkeys(p.label for p, _ in ex.views()))
     where = (f", at {scales[0]}" if len(scales) == 1 else
              "" if ex.variants else  # the panels are labelled with their scale
@@ -1262,7 +1266,7 @@ def build(spec: Path, names: list[str] | None = None, extra_schema: Path | None 
     for ex in EXAMPLES + REQUIREMENT_EXAMPLES + GALLERY_EXAMPLES:
         if names and ex.name not in names and f"{ex.subdir}/{ex.name}" not in names:
             continue
-        if ex.subdir == "gallery":
+        if ex.subdir == "maps":
             ex_dir = figures = GALLERY_DIR
             gallery_built = True
         else:
@@ -1270,7 +1274,7 @@ def build(spec: Path, names: list[str] | None = None, extra_schema: Path | None 
             figures = core / "figures" / "examples" / ex.subdir if ex.subdir else core / "figures" / "examples"
         figures.mkdir(parents=True, exist_ok=True)
         css_path = ex_dir / f"{ex.name}.cscss"
-        if not css_path.exists():  # e.g. Annex C examples 12 and 13 on a branch made before #233 is merged
+        if not css_path.exists():  # e.g. the Annex C use cases on a branch made before #233 is merged
             print(f"{ex.subdir + '/' if ex.subdir else ''}{ex.name}: skipped, no {css_path.name} in this checkout")
             continue
         css = css_path.read_text(encoding="utf-8")
@@ -1295,7 +1299,7 @@ def build(spec: Path, names: list[str] | None = None, extra_schema: Path | None 
         png = bytes(resvg_py.svg_to_bytes(svg_string=svg, zoom=2))
         Image.open(io.BytesIO(png)).convert("RGB").save(figures / f"{ex.name}.jpg", "JPEG", quality=88,
                                                          subsampling=0, optimize=True)
-        if ex.subdir != "gallery":
+        if ex.subdir != "maps":
             (ex_dir / f"{ex.name}.adoc").write_text(adoc_block(ex), encoding="utf-8")
         if kits:
             kit(ex, css, style, css_path.parent, kits)
