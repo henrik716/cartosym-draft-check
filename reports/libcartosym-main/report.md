@@ -1,6 +1,6 @@
 # CartoSym draft requirements vs implementations
 
-Generated 2026-12-07 with libCartoSym (cs-canif built from ecere/libCartoSym main @ e9342b6 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0.
+Generated 2026-12-08 with libCartoSym (cs-canif built from ecere/libCartoSym main @ 96444f5 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0.
 
 Expected values are what the **draft requirement** says. `FAIL` means the implementation disagrees with the draft, which may mean the draft or the implementation is wrong. pycartosym does not evaluate expressions, so for expression cases it is checked on converting them to CQL2-JSON (see below). The draft renderer is `cartosym_draft` in this repository, which implements the draft requirements; a FAIL there means it does not do what the draft says.
 
@@ -9,12 +9,12 @@ Expected values are what the **draft requirement** says. `FAIL` means the implem
 | Implementation | pass | FAIL | unsupported | CRASH | error |
 |---|---|---|---|---|---|
 | draft renderer | 154 | 0 | 0 | 0 | 0 |
-| libCartoSym | 136 | 14 | 2 | 0 | 0 |
+| libCartoSym | 146 | 4 | 2 | 0 | 0 |
 | pycartosym | 147 | 4 | 0 | 0 | 1 |
 
 ## How the cases are run
 
-- **libCartoSym:** the Input text is written to `expr.cql2` and evaluated with `cs-canif eval expr.cql2` (cs-canif built from ecere/libCartoSym main @ e9342b6 and ecere/eC main @ bb2f036, on Ubuntu). Where the spec gives no CartoSym-CSS syntax for an operation, a case can give libCartoSym's own (_as …_ in its column).
+- **libCartoSym:** the Input text is written to `expr.cql2` and evaluated with `cs-canif eval expr.cql2` (cs-canif built from ecere/libCartoSym main @ 96444f5 and ecere/eC main @ bb2f036, on Ubuntu). Where the spec gives no CartoSym-CSS syntax for an operation, a case can give libCartoSym's own (_as …_ in its column).
 - **pycartosym:** pycartosym does not evaluate expressions. Where a case gives its own CQL2-JSON (108 cases), the Input text is converted with `pycartosym.cql2.to_cql2_json(cql2.parse_text(input))` and passes if the result is that CQL2-JSON; otherwise it passes if `pycartosym.cql2.parse_text(input)` parses it.
 - **draft renderer:** `cartosym_draft.evaluate.evaluate(expression, Context(...))`. Where a case gives its own CQL2-JSON, that is what it evaluates, and the result is marked _(CQL2-JSON)_, so it does not depend on pycartosym's parser; otherwise the Input text is converted with pycartosym as above.
 - **Comparing results:** quotes around text are ignored and numbers are compared as numbers, so `3.0` passes for `3`, except in cases marked `exact`, where the printed result must be the expected text (used to check that a result is an integer).
@@ -71,9 +71,9 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 |---|---|---|---|---|---|
 | arith-neg | `-(2 - 5)` | `3` | pass: 3 | pass: converts to the case's CQL2-JSON | pass: 3 _(CQL2-JSON)_ |
 | | _`neg` is `-` with one argument in CartoSym-JSON (clause 14)._ | | | | |
-| arith-neg-before-pow | `-(2) ^ 2` | `-4` | FAIL: got `4.0`, draft expects `-4` | pass: converts to the case's CQL2-JSON | pass: -4 _(CQL2-JSON)_ |
+| arith-neg-before-pow | `-(2) ^ 2` | `-4` | pass: -4.0 | pass: converts to the case's CQL2-JSON | pass: -4 _(CQL2-JSON)_ |
 | | _Clause 14: `neg` applies after `pow`, so `-a ^ 2` is `-(a ^ 2)`. The parentheses keep `-2` from being read as a signed number literal._ | | | | |
-| arith-neg-before-pow-call | `-abs(2) ^ 2` | `-4` | FAIL: got `4.0`, draft expects `-4` | FAIL: converts to `{"op": "^", "args": [{"op": "-", "args": [{"op": "abs", "args": [2]}]}, 2]}`, case has `{"op": "-", "args": [{"op": "^", "args": [{"op": "abs", "args": [2]}, 2]}]}` | pass: -4 _(CQL2-JSON)_ |
+| arith-neg-before-pow-call | `-abs(2) ^ 2` | `-4` | pass: -4.0 | FAIL: converts to `{"op": "^", "args": [{"op": "-", "args": [{"op": "abs", "args": [2]}]}, 2]}`, case has `{"op": "-", "args": [{"op": "^", "args": [{"op": "abs", "args": [2]}, 2]}]}` | pass: -4 _(CQL2-JSON)_ |
 | | _As arith-neg-before-pow, with a function call as the operand of `-`._ | | | | |
 
 ### `/req/arithmetic/pow`
@@ -81,9 +81,9 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
 | arith-pow | `2 ^ 10` | `1024` | pass: 1024.0 | pass: converts to the case's CQL2-JSON | pass: 1024 _(CQL2-JSON)_ |
-| null-pow-zero-negative | `0 ^ (0 - 1)` | `null` | FAIL: got `inf.0`, draft expects `null` | pass: parses | pass: null |
+| null-pow-zero-negative | `0 ^ (0 - 1)` | `null` | pass: null | pass: parses | pass: null |
 | | _Written 0 - 1, not -1, while unary minus is open (#199)._ | | | | |
-| null-pow-negative-fraction | `(0 - 8) ^ 0.5` | `null` | FAIL: got `nan.0`, draft expects `null` | pass: parses | pass: null |
+| null-pow-negative-fraction | `(0 - 8) ^ 0.5` | `null` | pass: null | pass: parses | pass: null |
 | null-pow-negative-integer | `(0 - 2) ^ 3` | `-8` | pass: -8.0 | pass: parses | pass: -8 |
 | | _A negative base with an integer exponent is defined._ | | | | |
 
@@ -286,14 +286,14 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
 | math-acos | `acos(1)` | `0` | pass: 0.0 | pass: converts to the case's CQL2-JSON | pass: 0.0 _(CQL2-JSON)_ |
-| null-acos-out-of-domain | `acos(2)` | `null` | FAIL: got `nan.0`, draft expects `null` | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
+| null-acos-out-of-domain | `acos(2)` | `null` | pass: null | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
 
 ### `/req/math/asin`
 
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
 | math-asin | `asin(1)` | `1.5707963267948966` | pass: 1.5707963267949 | pass: converts to the case's CQL2-JSON | pass: 1.5707963267948966 _(CQL2-JSON)_ |
-| null-asin-out-of-domain | `asin(-1.5)` | `null` | FAIL: got `nan.0`, draft expects `null` | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
+| null-asin-out-of-domain | `asin(-1.5)` | `null` | pass: null | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
 
 ### `/req/math/atan`
 
@@ -347,14 +347,14 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
 | math-log | `log(1)` | `0` | pass: 0.0 | pass: parses | pass: 0.0 |
-| null-log-zero | `log(0)` | `null` | FAIL: got `-inf.0`, draft expects `null` | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
+| null-log-zero | `log(0)` | `null` | pass: null | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
 
 ### `/req/math/log10`
 
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
 | math-log10 | `log10(1000)` | `3` | pass: 3.0 | pass: converts to the case's CQL2-JSON | pass: 3.0 _(CQL2-JSON)_ |
-| null-log10-negative | `log10(-1)` | `null` | FAIL: got `nan.0`, draft expects `null` | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
+| null-log10-negative | `log10(-1)` | `null` | pass: null | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
 
 ### `/req/math/max`
 
@@ -377,7 +377,7 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
 | math-pow | `pow(2, 3)` | `8` | pass: 8.0 | pass: parses | pass: 8 |
-| null-pow-function | `pow(-8, 0.5)` | `null` | FAIL: got `nan.0`, draft expects `null` | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
+| null-pow-function | `pow(-8, 0.5)` | `null` | pass: null | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
 
 ### `/req/math/random`
 
@@ -421,7 +421,7 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
 | math-sqrt | `sqrt(16)` | `4` | pass: 4.0 | pass: parses | pass: 4.0 |
-| null-sqrt-negative | `sqrt(-1)` | `null` | FAIL: got `nan.0`, draft expects `null` | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
+| null-sqrt-negative | `sqrt(-1)` | `null` | pass: null | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
 
 ### `/req/math/tan`
 

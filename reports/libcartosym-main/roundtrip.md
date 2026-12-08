@@ -1,6 +1,6 @@
 # Round trips through CQL2-JSON and CartoSym-JSON
 
-Generated 2026-12-07 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ e9342b6 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0; the style examples are those of opengeospatial/cartographic-symbology at `4adfc94` (branch `main`).
+Generated 2026-12-08 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ 96444f5 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0; the style examples are those of opengeospatial/cartographic-symbology at `4adfc94` (branch `main`).
 
 This checks conversion only: whether each implementation writes the same JSON as the case or the example, and whether converting back and forth gives the same JSON again. It does not evaluate anything; [`report.md`](report.md) has the evaluation results. A difference from a case or an example may be in the case, the example or the implementation.
 
@@ -9,13 +9,13 @@ This checks conversion only: whether each implementation writes the same JSON as
 | | libCartoSym | pycartosym |
 |---|---|---|
 | Expressions converted to CQL2-JSON (of 138) | 138 | 138 |
-| Same CQL2-JSON as the case (of the 92 cases that give one) | 86 | 91 |
-| Text → JSON → text → JSON gives the same JSON (of 138) | 130 | 135 |
+| Same CQL2-JSON as the case (of the 92 cases that give one) | 88 | 91 |
+| Text → JSON → text → JSON gives the same JSON (of 138) | 134 | 135 |
 | CQL2-JSON with `\u` escapes gives the same CQL2-Text (of the 4 cases with non-ASCII text) | 4 | 4 |
 | Examples converted from CartoSym-CSS to CartoSym-JSON (of 13) | 13 | 13 |
-| Same CartoSym-JSON as the example (of 13) | 6 | 13 |
+| Same CartoSym-JSON as the example (of 13) | 7 | 13 |
 | CSS → JSON → CSS → JSON gives the same JSON (of 13) | 12 | 6 |
-| The example's JSON → CSS → JSON gives it back (of 13) | 6 | 6 |
+| The example's JSON → CSS → JSON gives it back (of 13) | 8 | 6 |
 
 ## How they are run
 
@@ -74,12 +74,12 @@ This checks conversion only: whether each implementation writes the same JSON as
 | arith-div-integers | `7 / 2` | ok | - | `7 / 2` | - | yes |
 | arith-int-div | `7 div 2` | ok | - | `7 DIV 2` | - | yes |
 | arith-int-div-negative | `-7 div 2` | ok | - | `-7 DIV 2` | - | yes |
-| arith-mod | `7 % 3` | ok | - | `7  3` | - | /args: missing |
-| arith-mod-negative | `-7 % 3` | ok | - | `-7  3` | - | /args: missing |
+| arith-mod | `7 % 3` | ok | - | `7 % 3` | - | yes |
+| arith-mod-negative | `-7 % 3` | ok | - | `-7 % 3` | - | yes |
 | arith-pow | `2 ^ 10` | ok | same | `2 ^ 10` | - | yes |
 | arith-neg | `-(2 - 5)` | ok | same | `-2 - 5` | - | /args: 1 items vs 2 |
-| arith-neg-before-pow | `-(2) ^ 2` | ok | /args: 1 items vs 2 | `-2 ^ 2` | - | /args/0: `{"op": "-", "args": [2]}` vs `-2` |
-| arith-neg-before-pow-call | `-abs(2) ^ 2` | ok | /args: 1 items vs 2 | `-ABS(2) ^ 2` | - | yes |
+| arith-neg-before-pow | `-(2) ^ 2` | ok | same | `-2 ^ 2` | - | yes |
+| arith-neg-before-pow-call | `-abs(2) ^ 2` | ok | same | `-ABS(2) ^ 2` | - | yes |
 | core-and | `1 < 2 and 3 < 4` | ok | - | `1 < 2 AND 3 < 4` | - | yes |
 | core-or | `1 > 2 or 3 < 4` | ok | - | `1 > 2 OR 3 < 4` | - | yes |
 | core-not | `not (1 = 2)` | ok | - | `NOT(1 = 2)` | - | yes |
@@ -157,7 +157,7 @@ This checks conversion only: whether each implementation writes the same JSON as
 | null-null-not-in-empty-list | `null not in ()` | ok | same | `null NOT IN ()` | - | yes |
 | null-div-by-zero | `1 / 0` | ok | - | `1 / 0` | - | yes |
 | null-int-div-by-zero | `7 div 0` | ok | - | `7 DIV 0` | - | yes |
-| null-mod-by-zero | `7 % 0` | ok | - | `7  0` | - | /args: missing |
+| null-mod-by-zero | `7 % 0` | ok | - | `7 % 0` | - | yes |
 | null-pow-zero-negative | `0 ^ (0 - 1)` | ok | - | `0 ^ 0 - 1` | - | /args/0: `0` vs `{"op": "^", "args": [0, 0]}` |
 | null-pow-negative-fraction | `(0 - 8) ^ 0.5` | ok | - | `0 - 8 ^ 0.5` | - | /args/0: `{"op": "-", "args": [0, 8]}` vs `0` |
 | null-pow-negative-integer | `(0 - 2) ^ 3` | ok | - | `0 - 2 ^ 3` | - | /args/0: `{"op": "-", "args": [0, 2]}` vs `0` |
@@ -166,7 +166,7 @@ This checks conversion only: whether each implementation writes the same JSON as
 | null-log10-negative | `log10(-1)` | ok | same | `LOG10(-1)` | - | yes |
 | null-acos-out-of-domain | `acos(2)` | ok | same | `ACOS(2)` | - | yes |
 | null-asin-out-of-domain | `asin(-1.5)` | ok | same | `ASIN(-1.5)` | - | yes |
-| null-pow-function | `pow(-8, 0.5)` | ok | /op: `"pow"` vs `"^"` | `-8 ^ 0.5` | - | yes |
+| null-pow-function | `pow(-8, 0.5)` | ok | /op: `"pow"` vs `"^"` | `(-8) ^ 0.5` | - | yes |
 
 ### pycartosym
 
@@ -322,12 +322,12 @@ This checks conversion only: whether each implementation writes the same JSON as
 | 3-vector-line | ok | same | yes | yes |
 | 4-vector-point | ok | /stylingRules/0/nestedRules/0/nestedRules/0/nestedRules/0/symbolizer/marker/elements: `[{"index": 2, "value": {"type": "Text", "positi...` vs `{"index": 2, "value": {"type": "Text", "alignme...` | yes | back to CartoSym-JSON: error: Failed to parse in.cscss as CartoSym-CSS style |
 | 5-coverage-dem | ok | same | yes | yes |
-| 6-coverage-sentinel2 | ok | /stylingRules/0/nestedRules/0/symbolizer/colorChannels: missing | yes | /stylingRules/0/nestedRules/0/symbolizer/colorChannels: missing |
+| 6-coverage-sentinel2 | ok | same | yes | yes |
 | 7-coverage-ndvi | ok | same | yes | yes |
 | 8-coverage-hillshading | ok | same | yes | yes |
 | 9-coverage-hillshading-opacity | ok | same | yes | yes |
-| 10-natural_earth_economies | ok | /metadata/description: `"This style is used to draw the economic status...` vs `"This style is used to draw the economic status...` | yes | to CartoSym-CSS: error: Warning: Value type mismatch (1:309) |
-| 10-protected-areas | ok | /metadata/description: `"This style is used to draw the protected areas...` vs `"This style is used to draw the protected areas...` | /stylingRules/0/nestedRules/0/symbolizer/label/placement: missing | to CartoSym-CSS: error: Warning: Value type mismatch (1:390) |
+| 10-natural_earth_economies | ok | /metadata/description: `"This style is used to draw the economic status...` vs `"This style is used to draw the economic status...` | yes | yes |
+| 10-protected-areas | ok | /metadata/description: `"This style is used to draw the protected areas...` vs `"This style is used to draw the protected areas...` | /stylingRules/0/nestedRules/0/symbolizer/label/placement: missing | /stylingRules/0/nestedRules/0/symbolizer/label/placement: missing |
 | 11-natural_earth_continents | ok | /stylingRules/5/nestedRules/0/symbolizer/label/elements/2/position/args: added (`[10, 4]`) | yes | /stylingRules/5/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": -4.0}` vs `[10.0, -4.0]` |
 | 11-rondane-overview | ok | /stylingRules/2/symbolizer/colorMap/0/1: `"#e4f4f7"` vs `[228, 244, 247]` | yes | /stylingRules/7/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": 4.0}` vs `[10.0, 4.0]` |
 

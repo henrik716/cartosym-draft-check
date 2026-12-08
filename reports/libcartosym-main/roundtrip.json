@@ -696,8 +696,8 @@
    "arith-mod": {
     "to_json": "ok",
     "vs_case": "-",
-    "text": "7  3",
-    "stable": "/args: missing",
+    "text": "7 % 3",
+    "stable": "yes",
     "escaped": "-",
     "json": {
      "op": "%",
@@ -710,8 +710,8 @@
    "arith-mod-negative": {
     "to_json": "ok",
     "vs_case": "-",
-    "text": "-7  3",
-    "stable": "/args: missing",
+    "text": "-7 % 3",
+    "stable": "yes",
     "escaped": "-",
     "json": {
      "op": "%",
@@ -756,44 +756,44 @@
    },
    "arith-neg-before-pow": {
     "to_json": "ok",
-    "vs_case": "/args: 1 items vs 2",
+    "vs_case": "same",
     "text": "-2 ^ 2",
-    "stable": "/args/0: `{\"op\": \"-\", \"args\": [2]}` vs `-2`",
+    "stable": "yes",
     "escaped": "-",
     "json": {
-     "op": "^",
+     "op": "-",
      "args": [
       {
-       "op": "-",
+       "op": "^",
        "args": [
+        2,
         2
        ]
-      },
-      2
+      }
      ]
     }
    },
    "arith-neg-before-pow-call": {
     "to_json": "ok",
-    "vs_case": "/args: 1 items vs 2",
+    "vs_case": "same",
     "text": "-ABS(2) ^ 2",
     "stable": "yes",
     "escaped": "-",
     "json": {
-     "op": "^",
+     "op": "-",
      "args": [
       {
-       "op": "-",
+       "op": "^",
        "args": [
         {
          "op": "abs",
          "args": [
           2
          ]
-        }
+        },
+        2
        ]
-      },
-      2
+      }
      ]
     }
    },
@@ -2126,8 +2126,8 @@
    "null-mod-by-zero": {
     "to_json": "ok",
     "vs_case": "-",
-    "text": "7  0",
-    "stable": "/args: missing",
+    "text": "7 % 0",
+    "stable": "yes",
     "escaped": "-",
     "json": {
      "op": "%",
@@ -2265,7 +2265,7 @@
    "null-pow-function": {
     "to_json": "ok",
     "vs_case": "/op: `\"pow\"` vs `\"^\"`",
-    "text": "-8 ^ 0.5",
+    "text": "(-8) ^ 0.5",
     "stable": "yes",
     "escaped": "-",
     "json": {
@@ -5639,9 +5639,9 @@
    },
    "6-coverage-sentinel2": {
     "css_to_json": "ok",
-    "vs_spec": "/stylingRules/0/nestedRules/0/symbolizer/colorChannels: missing",
+    "vs_spec": "same",
     "stable": "yes",
-    "json_trip": "/stylingRules/0/nestedRules/0/symbolizer/colorChannels: missing",
+    "json_trip": "yes",
     "json": {
      "stylingRules": [
       {
@@ -5686,7 +5686,37 @@
           "zOrder": 1,
           "opacity": 0.8,
           "visibility": true,
-          "alphaChannel": 1.0
+          "alphaChannel": 1.0,
+          "colorChannels": {
+           "alter": true,
+           "b": {
+            "op": "/",
+            "args": [
+             {
+              "property": "B02"
+             },
+             2500
+            ]
+           },
+           "g": {
+            "op": "/",
+            "args": [
+             {
+              "property": "B03"
+             },
+             2500
+            ]
+           },
+           "r": {
+            "op": "/",
+            "args": [
+             {
+              "property": "B04"
+             },
+             2500
+            ]
+           }
+          }
          },
          "nestedRules": [
           {
@@ -6098,7 +6128,7 @@
     "css_to_json": "ok",
     "vs_spec": "/metadata/description: `\"This style is used to draw the economic status...` vs `\"This style is used to draw the economic status...`",
     "stable": "yes",
-    "json_trip": "to CartoSym-CSS: error: Warning: Value type mismatch (1:309)",
+    "json_trip": "yes",
     "json": {
      "stylingRules": [
       {
@@ -6306,7 +6336,12 @@
      ],
      "metadata": {
       "title": "Economy status by country",
-      "description": "This style is used to draw the economic status of the natural earth countries.\nThis style uses the natural earth shapefile available at https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/"
+      "description": "This style is used to draw the economic status of the natural earth countries.\nThis style uses the natural earth shapefile available at https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/",
+      "keywords": [
+       "Economy",
+       "Country",
+       "World"
+      ]
      }
     }
    },
@@ -6314,7 +6349,7 @@
     "css_to_json": "ok",
     "vs_spec": "/metadata/description: `\"This style is used to draw the protected areas...` vs `\"This style is used to draw the protected areas...`",
     "stable": "/stylingRules/0/nestedRules/0/symbolizer/label/placement: missing",
-    "json_trip": "to CartoSym-CSS: error: Warning: Value type mismatch (1:390)",
+    "json_trip": "/stylingRules/0/nestedRules/0/symbolizer/label/placement: missing",
     "json": {
      "stylingRules": [
       {
@@ -6595,7 +6630,12 @@
      ],
      "metadata": {
       "title": "Protected areas by class",
-      "description": "This style is used to draw the protected areas around Rondane, Norway, by the kind of protection.\nThis style uses the protected areas of N50 Kartdata from the Norwegian Mapping Authority (Kartverket), available at https://kartkatalog.geonorge.no/metadata/n50-kartdata/ea192681-d039-42ec-b1bc-f3ce04c189ac"
+      "description": "This style is used to draw the protected areas around Rondane, Norway, by the kind of protection.\nThis style uses the protected areas of N50 Kartdata from the Norwegian Mapping Authority (Kartverket), available at https://kartkatalog.geonorge.no/metadata/n50-kartdata/ea192681-d039-42ec-b1bc-f3ce04c189ac",
+      "keywords": [
+       "Protected area",
+       "National park",
+       "Norway"
+      ]
      }
     }
    },

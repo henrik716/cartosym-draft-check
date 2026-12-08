@@ -201,8 +201,8 @@
   },
   "results": {
    "libCartoSym": {
-    "verdict": "FAIL",
-    "detail": "got `nan.0`, draft expects `null`"
+    "verdict": "pass",
+    "detail": "null"
    },
    "pycartosym": {
     "verdict": "pass",
@@ -251,8 +251,8 @@
   },
   "results": {
    "libCartoSym": {
-    "verdict": "FAIL",
-    "detail": "got `nan.0`, draft expects `null`"
+    "verdict": "pass",
+    "detail": "null"
    },
    "pycartosym": {
     "verdict": "pass",
@@ -584,8 +584,8 @@
   },
   "results": {
    "libCartoSym": {
-    "verdict": "FAIL",
-    "detail": "got `nan.0`, draft expects `null`"
+    "verdict": "pass",
+    "detail": "null"
    },
    "pycartosym": {
     "verdict": "pass",
@@ -1959,8 +1959,8 @@
   "expect": "null",
   "results": {
    "libCartoSym": {
-    "verdict": "FAIL",
-    "detail": "got `inf.0`, draft expects `null`"
+    "verdict": "pass",
+    "detail": "null"
    },
    "pycartosym": {
     "verdict": "pass",
@@ -1978,8 +1978,8 @@
   "expect": "null",
   "results": {
    "libCartoSym": {
-    "verdict": "FAIL",
-    "detail": "got `nan.0`, draft expects `null`"
+    "verdict": "pass",
+    "detail": "null"
    },
    "pycartosym": {
     "verdict": "pass",
@@ -2059,8 +2059,8 @@
   },
   "results": {
    "libCartoSym": {
-    "verdict": "FAIL",
-    "detail": "got `4.0`, draft expects `-4`"
+    "verdict": "pass",
+    "detail": "-4.0"
    },
    "pycartosym": {
     "verdict": "pass",
@@ -2095,8 +2095,8 @@
   },
   "results": {
    "libCartoSym": {
-    "verdict": "FAIL",
-    "detail": "got `4.0`, draft expects `-4`"
+    "verdict": "pass",
+    "detail": "-4.0"
    },
    "pycartosym": {
     "verdict": "FAIL",
@@ -3886,8 +3886,8 @@
   },
   "results": {
    "libCartoSym": {
-    "verdict": "FAIL",
-    "detail": "got `nan.0`, draft expects `null`"
+    "verdict": "pass",
+    "detail": "null"
    },
    "pycartosym": {
     "verdict": "pass",
@@ -4006,8 +4006,8 @@
   },
   "results": {
    "libCartoSym": {
-    "verdict": "FAIL",
-    "detail": "got `-inf.0`, draft expects `null`"
+    "verdict": "pass",
+    "detail": "null"
    },
    "pycartosym": {
     "verdict": "pass",
@@ -4050,8 +4050,8 @@
   },
   "results": {
    "libCartoSym": {
-    "verdict": "FAIL",
-    "detail": "got `nan.0`, draft expects `null`"
+    "verdict": "pass",
+    "detail": "null"
    },
    "pycartosym": {
     "verdict": "pass",
