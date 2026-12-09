@@ -797,10 +797,41 @@ def _take_fill_members(css: str) -> tuple[str, list[dict]]:
     return "".join(out), taken
 
 
+# pycartosym 0.9.0 drops the Marker `placement` proposed for #241 (`placement: { at: [ points, vertices ] }`)
+# without a warning. to_json takes it out of each `marker: { }` and puts it back in the JSON.
+_MARKER_OPEN = re.compile(r"\bmarker\s*(:\s*\{|\.)")
+_MARKER_AT = re.compile(r"[,;]?\s*\bplacement\s*:\s*\{\s*at\s*:\s*\[([^\[\]]*)\]\s*;?\s*\}")
+
+
+def _take_marker_placement(css: str) -> tuple[str, list[list[str] | None]]:
+    """The CSS without `placement: { at: [...] }` in `marker: { }`, and per marker block the `at` taken out."""
+    out, taken, pos = [], [], 0
+    for m in _MARKER_OPEN.finditer(css):
+        if m.start() < pos:
+            continue
+        if m.group(1) == ".":  # an update such as `marker.elements[1]: ...` is a marker object in the JSON too
+            taken.append(None)
+            continue
+        depth, end = 1, m.end()
+        while depth and end < len(css):
+            depth += {"{": 1, "}": -1}.get(css[end], 0)
+            end += 1
+        body = css[m.end():end - 1]
+        hit = _MARKER_AT.search(body)
+        taken.append([v for v in hit.group(1).replace(",", " ").split()] if hit else None)
+        if hit:
+            body = body[:hit.start()] + body[hit.end():]
+        out.append(css[pos:m.end()] + body + "}")
+        pos = end
+    out.append(css[pos:])
+    return "".join(out), taken
+
+
 # Keys whose string values are names or keywords, not text literals.
 _NAME_KEYS = {"op", "type", "property", "sysId", "color", "tint", "blackTint", "uri", "path", "id", "ext", "$comment",
               "title", "abstract", "description", "keywords", "face", "$ref", "variable", "colorMap", "cap"}
-_KEYWORDS = {"left", "right", "center", "middle", "top", "bottom", "vector", "coverage", "map"}
+_KEYWORDS = {"left", "right", "center", "middle", "top", "bottom", "vector", "coverage", "map",
+             "points", "vertices", "interior", "first", "last", "centroids"}  # the last six: Marker placement.at
 
 
 def unquoted_strings(css: str, style: dict) -> list[str]:
@@ -904,6 +935,7 @@ def to_json(css: str) -> tuple[dict, list[str]]:
 
     css, caps = _take_styling_caps(css)
     css, fill_members = _take_fill_members(css)
+    css, marker_at = _take_marker_placement(css)
     handler = _Collect()
     logging.getLogger().addHandler(handler)
     try:
@@ -933,6 +965,16 @@ def to_json(css: str) -> tuple[dict, list[str]]:
                 fill.update(found)
             names = sorted({k for found in fill_members for k in found})
             fixups.append(f"fill.{' and fill.'.join(names)} (dropped by pycartosym 0.9.0, spec #184)")
+    if any(marker_at):
+        markers = _styling_blocks(style, "marker")
+        if len(markers) != len(marker_at):
+            fixups.append(f"pycartosym warning: {len(marker_at)} marker blocks in the CSS but {len(markers)} in the "
+                          f"JSON, so their placement could not be put back")
+        else:
+            for marker, at in zip(markers, marker_at):
+                if at:
+                    marker["placement"] = {"at": at}
+            fixups.append("marker.placement (dropped by pycartosym 0.9.0, spec #241)")
     if VARIABLE_BY_NAME and _variables_by_name(style):
         fixups.append("variables by name (pycartosym 0.9.0 writes $ref, spec #273)")
     return style, fixups
@@ -1316,6 +1358,26 @@ def build(spec: Path, names: list[str] | None = None, extra_schema: Path | None 
     return 1 if failures else 0
 
 
+def _marker_at_points() -> None:
+    """The examples as they read with the Marker `placement` of #241, whose default `at` is `[ points ]`."""
+    by_name = {ex.name: ex for ex in EXAMPLES + REQUIREMENT_EXAMPLES}
+    by_name["1-core"].notes = [
+        "No fill, stroke or marker is set, so the default values apply: each polygon is drawn with the default fill "
+        "and stroke, at 50 % opacity. The default Marker is drawn at points only, so these polygons have none."]
+    # The marker at the default places (points: the cabin only) and at the three places the file lists.
+    at_all = _MARKER2[:-2] + ", placement: { at: [ points, vertices, centroids ] } }"
+    by_name["vector-marker"].title = ("A marker on a cabin (point), a marked path (line vertices) and a lake (ring "
+                                      "vertices and centroid) at Smuksjøseter")
+    by_name["vector-marker"].variants = _values(at_all, [("marker: null", "marker: null"),
+                                                         ("two Dots, at [ points ]", _MARKER2),
+                                                         ("at points, vertices, centroids", at_all)])
+    # Without the default Dot on polygons, `marker: null` no longer changes the panel, so it is left out.
+    by_name["core-symbolizer"].variants = [
+        Variant("a rule for the lakes only"),
+        Variant("and visibility: false first", (_LAKE_RULE, "Landcover { visibility: false; }\n" + _LAKE_RULE
+                                                + "   visibility: true;\n"))]
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--spec", type=Path, default=ROOT.parent / "cartographic-symbology")
@@ -1323,11 +1385,18 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--kits", type=Path, help="write a render kit per example into this directory")
     ap.add_argument("--label-lines", choices=["straight", "curved"],
                     help="how labels on lines are placed (Options.label_lines); curved for a spec with /req/labels/line")
+    ap.add_argument("--marker-at", choices=["all", "points"],
+                    help="where a Marker without placement.at is drawn (Options.marker_at_default); points for a spec "
+                         "with the Marker placement of #241")
     ap.add_argument("names", nargs="*")
     args = ap.parse_args(argv)
+    global DRAFT
     if args.label_lines:
-        global DRAFT
         DRAFT = DRAFT.with_(label_lines=args.label_lines)
+    if args.marker_at:
+        DRAFT = DRAFT.with_(marker_at_default=args.marker_at)
+        if args.marker_at == "points":
+            _marker_at_points()
     return build(args.spec, args.names, args.extra_schema, args.kits)
 
 

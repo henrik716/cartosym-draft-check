@@ -1095,6 +1095,41 @@ def _polygon_label_places(polys: list, view: View, opts: Options) -> list[tuple[
     return [parts[i][1]] + [c for k, (a, c) in enumerate(parts) if k != i and a >= floor]
 
 
+MARKER_AT_ALL = ("points", "line-vertices", "centroids")  # main: the three places of /req/vector/marker
+
+
+def _marker_places(marker: dict, pts, lines, polys, view: View, opts: Options) -> list[tuple[float, float]]:
+    """Where a marker is drawn, in pixels: the `at` of its `placement` (#241), or its default (marker_at_default)."""
+    placement = marker.get("placement")
+    at = placement.get("at") if isinstance(placement, dict) else None
+    if not isinstance(at, list):
+        at = MARKER_AT_ALL if opts.marker_at_default == "all" else ("points",)
+    out: list[tuple] = []
+    if "points" in at:
+        out += [p[:2] for p in pts]
+    for line in lines:
+        if "vertices" in at or "line-vertices" in at:
+            out += [p[:2] for p in line]
+        else:
+            if "first" in at:
+                out.append(line[0][:2])
+            if "interior" in at:
+                out += [p[:2] for p in line[1:-1]]
+            if "last" in at and len(line) > 1:
+                out.append(line[-1][:2])
+    for poly in polys:
+        if "vertices" in at:  # each vertex of each ring once, without the ring's closing repeat
+            out += [p[:2] for ring in poly for p in (ring[:-1] if len(ring) > 1 and ring[0] == ring[-1] else ring)]
+        if "centroids" in at:
+            out.append(_centroid(poly))
+    seen, places = set(), []
+    for x, y in out:  # a place given by more than one value is drawn once
+        if (x, y) not in seen:
+            seen.add((x, y))
+            places.append(view.xy(x, y))
+    return places
+
+
 def _label_candidates(label: dict, pts, lines, polys, view: View, mul: float, opts: Options) -> list[tuple]:
     """(svg, box, boxes, anchor) for each place a label would go; repeated along lines."""
     placement = label.get("placement") or {}
@@ -1296,10 +1331,7 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
                 frags += _stroke_paint(svg, sym.get("stroke") or {}, _line_path(line, view), mul, opts)
             marker = sym.get("marker")
             if marker and marker.get("elements"):
-                at = [view.xy(*p[:2]) for p in pts]
-                at += [view.xy(*p[:2]) for line in lines for p in line]  # vertices of lines
-                at += [view.xy(*_centroid(poly)) for poly in polys]  # centroid of polygons
-                for x, y in at:
+                for x, y in _marker_places(marker, pts, lines, polys, view, opts):
                     marks += _marker_paint(marker, x, y, view, mul, opts)
             if anchors:
                 for p in pts:

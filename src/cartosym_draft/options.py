@@ -118,6 +118,12 @@ class Options:
     # polygon in view of the feature", several "if 2+ disconnected regions of the same feature are of relatively
     # similar and significant area"; he would leave it open to the label placement engine).
     label_parts: str = "every"
+    # /req/vector/marker: where a marker whose `placement` has no `at` is drawn: "all", at each point, each vertex
+    # of a line and the centroid of each polygon (main), or "points" only, the default `[ points ]` of the
+    # Marker `placement` proposed for #241. A marker with `placement: { at: [...] }` is drawn where it says in
+    # both: `points`, `vertices` (of lines and polygon rings), `interior` (the inner vertices of lines),
+    # `first`, `last` (of lines) and `centroids` (of each polygon).
+    marker_at_default: str = "all"
 
     # /req/coverage/color-map, /req/coverage/opacity-map: "interpolate"
     # between entries, or "step" (each entry applies up to the next one).
