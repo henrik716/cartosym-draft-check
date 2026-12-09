@@ -1,0 +1,4066 @@
+{
+ "cscss-tuple-negative": {
+  "requirement": "/req/cscss/expressions",
+  "input": "Huts { marker: { elements: [ Dot { position: 10 -4; size: 6 } ] }; }\n",
+  "expect": "{x: 10, y: -4}",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "[10, -4]"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "{\"x\": 10.0, \"y\": -4.0}"
+   }
+  }
+ },
+ "cscss-tuple": {
+  "requirement": "/req/cscss/expressions",
+  "input": "Huts { marker: { elements: [ Dot { position: 10 4; size: 6 } ] }; }\n",
+  "expect": "{x: 10, y: 4}",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "[10, 4]"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "{\"x\": 10.0, \"y\": 4.0}"
+   }
+  }
+ },
+ "cscss-selector-minus": {
+  "requirement": "/req/cscss/expressions",
+  "input": "Huts[a -4 > 0] { opacity: 0.5; }\n",
+  "expect": "{op: '-', args: [{property: a}, 4]}",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "{\"op\": \"-\", \"args\": [{\"property\": \"a\"}, 4]}"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "{\"op\": \"-\", \"args\": [{\"property\": \"a\"}, 4]}"
+   }
+  }
+ },
+ "cscss-selector-minus-priority": {
+  "requirement": "/req/cscss/expressions",
+  "input": "Huts[a -4 * 2 > 0] { opacity: 0.5; }\n",
+  "expect": "{op: '-', args: [{property: a}, {op: '*', args: [4, 2]}]}",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "{\"op\": \"-\", \"args\": [{\"property\": \"a\"}, {\"op\": \"*\", \"args\": [4, 2]}]}"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "{\"op\": \"-\", \"args\": [{\"property\": \"a\"}, {\"op\": \"*\", \"args\": [4, 2]}]}"
+   }
+  }
+ },
+ "cscss-font-size-pt": {
+  "requirement": "/req/vector/fonts",
+  "input": "Huts { marker: { elements: [ Text { text: 'a', font: { size: 12 pt } } ] }; }\n",
+  "expect": "{pt: 12}",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "{\"pt\": 12}"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "{\"pt\": 12}"
+   }
+  }
+ },
+ "cscss-font-size": {
+  "requirement": "/req/vector/fonts",
+  "input": "Huts { marker: { elements: [ Text { text: 'a', font: { size: 12 } } ] }; }\n",
+  "expect": "12",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "12"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "12"
+   }
+  }
+ },
+ "cscss-font-symbolizer": {
+  "requirement": "/req/vector/font-inheritance",
+  "input": "Huts { font: { face: 'Arial', size: 10 pt }; marker: { elements: [ Text { text: 'a' } ] }; }\n",
+  "expect": "{pt: 10}",
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got (nothing at /stylingRules/0/symbolizer/font/size), draft expects `{\"pt\": 10}`"
+   },
+   "pycartosym": {
+    "verdict": "error",
+    "detail": "ValidationError: 1 validation error for Symbolizer"
+   }
+  }
+ },
+ "cscss-font-multigraphic": {
+  "requirement": "/req/vector/font-inheritance",
+  "input": "Huts { marker: { font: { size: 14 pt }, elements: [ Text { text: 'a' } ] }; }\n",
+  "expect": "{pt: 14}",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "{\"pt\": 14}"
+   },
+   "pycartosym": {
+    "verdict": "FAIL",
+    "detail": "got (nothing at /stylingRules/0/symbolizer/marker/font/size), draft expects `{\"pt\": 14}`"
+   }
+  }
+ },
+ "cscss-image-size": {
+  "requirement": "/req/vector/image",
+  "input": "Huts { marker: { elements: [ Image { image: { uri: 'hut.png' }, size: 6 mm } ] }; }\n",
+  "expect": "{mm: 6}",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "{\"mm\": 6}"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "{\"mm\": 6}"
+   }
+  }
+ },
+ "cscss-image-size-tuple": {
+  "requirement": "/req/vector/image",
+  "input": "Huts { marker: { elements: [ Image { image: { uri: 'hut.png' }, size: 6 mm 4 mm } ] }; }\n",
+  "expect": "{x: {mm: 6}, y: {mm: 4}}",
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got `{}`, draft expects `{\"x\": {\"mm\": 6}, \"y\": {\"mm\": 4}}`"
+   },
+   "pycartosym": {
+    "verdict": "FAIL",
+    "detail": "got `\"6 mm 4 mm\"`, draft expects `{\"x\": {\"mm\": 6}, \"y\": {\"mm\": 4}}`"
+   }
+  }
+ },
+ "cscss-image-size-x": {
+  "requirement": "/req/vector/image",
+  "input": "Huts { marker: { elements: [ Image { image: { uri: 'hut.png' }, size.x: 6 mm } ] }; }\n",
+  "expect": "{x: {mm: 6}}",
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got (nothing at /stylingRules/0/symbolizer/marker/elements/0/size), draft expects `{\"x\": {\"mm\": 6}}`"
+   },
+   "pycartosym": {
+    "verdict": "FAIL",
+    "detail": "got (nothing at /stylingRules/0/symbolizer/marker/elements/0/size), draft expects `{\"x\": {\"mm\": 6}}`"
+   }
+  }
+ },
+ "math-acos": {
+  "requirement": "/req/math/acos",
+  "input": "acos(1)",
+  "expect": 0,
+  "json": {
+   "op": "acos",
+   "args": [
+    1
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "0.0"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "0.0"
+   }
+  }
+ },
+ "null-acos-out-of-domain": {
+  "requirement": "/req/math/acos",
+  "input": "acos(2)",
+  "expect": "null",
+  "json": {
+   "op": "acos",
+   "args": [
+    2
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "math-asin": {
+  "requirement": "/req/math/asin",
+  "input": "asin(1)",
+  "expect": 1.5707963267948966,
+  "json": {
+   "op": "asin",
+   "args": [
+    1
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "1.5707963267949"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "1.5707963267948966"
+   }
+  }
+ },
+ "null-asin-out-of-domain": {
+  "requirement": "/req/math/asin",
+  "input": "asin(-1.5)",
+  "expect": "null",
+  "json": {
+   "op": "asin",
+   "args": [
+    -1.5
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "math-atan": {
+  "requirement": "/req/math/atan",
+  "input": "atan(1)",
+  "expect": 0.7853981633974483,
+  "json": {
+   "op": "atan",
+   "args": [
+    1
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "0.785398163397448"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "0.7853981633974483"
+   }
+  }
+ },
+ "math-atan2": {
+  "requirement": "/req/math/atan2",
+  "input": "atan2(1, -1)",
+  "expect": 2.356194490192345,
+  "json": {
+   "op": "atan2",
+   "args": [
+    1,
+    -1
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "2.35619449019234"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "2.356194490192345"
+   }
+  }
+ },
+ "math-ceil": {
+  "requirement": "/req/math/ceil",
+  "input": "ceil(-2.5)",
+  "expect": -2,
+  "json": {
+   "op": "ceil",
+   "args": [
+    -2.5
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "-2"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "-2"
+   }
+  }
+ },
+ "math-ceil-integer": {
+  "requirement": "/req/math/ceil",
+  "input": "ceil(2.5)",
+  "expect": "3",
+  "json": {
+   "op": "ceil",
+   "args": [
+    2.5
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "3"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "3"
+   }
+  }
+ },
+ "math-floor-integer": {
+  "requirement": "/req/math/floor",
+  "input": "floor(2.5)",
+  "expect": "2",
+  "json": {
+   "op": "floor",
+   "args": [
+    2.5
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "2"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "2"
+   }
+  }
+ },
+ "math-floor": {
+  "requirement": "/req/math/floor",
+  "input": "floor(-1.5)",
+  "expect": -2,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "-2"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "-2"
+   }
+  }
+ },
+ "math-round-integer": {
+  "requirement": "/req/math/round",
+  "input": "round(2.5)",
+  "expect": "3",
+  "json": {
+   "op": "round",
+   "args": [
+    2.5
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "3"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "3"
+   }
+  }
+ },
+ "math-round-half": {
+  "requirement": "/req/math/round",
+  "input": "round(2.5)",
+  "expect": 3,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "3"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "3"
+   }
+  }
+ },
+ "math-round-negative-half": {
+  "requirement": "/req/math/round",
+  "input": "round(-2.5)",
+  "expect": -3,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "-3"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "-3"
+   }
+  }
+ },
+ "math-cos": {
+  "requirement": "/req/math/cos",
+  "input": "cos(0)",
+  "expect": 1,
+  "json": {
+   "op": "cos",
+   "args": [
+    0
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "1.0"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "1.0"
+   }
+  }
+ },
+ "math-cosh": {
+  "requirement": "/req/math/cosh",
+  "input": "cosh(0)",
+  "expect": 1,
+  "json": {
+   "op": "cosh",
+   "args": [
+    0
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "1.0"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "1.0"
+   }
+  }
+ },
+ "math-exp": {
+  "requirement": "/req/math/exp",
+  "input": "exp(1)",
+  "expect": 2.718281828459045,
+  "json": {
+   "op": "exp",
+   "args": [
+    1
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "2.71828182845905"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "2.718281828459045"
+   }
+  }
+ },
+ "math-log10": {
+  "requirement": "/req/math/log10",
+  "input": "log10(1000)",
+  "expect": 3,
+  "json": {
+   "op": "log10",
+   "args": [
+    1000
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "3.0"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "3.0"
+   }
+  }
+ },
+ "null-log10-negative": {
+  "requirement": "/req/math/log10",
+  "input": "log10(-1)",
+  "expect": "null",
+  "json": {
+   "op": "log10",
+   "args": [
+    -1
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "math-sin": {
+  "requirement": "/req/math/sin",
+  "input": "sin(0)",
+  "expect": 0,
+  "json": {
+   "op": "sin",
+   "args": [
+    0
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "0.0"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "0.0"
+   }
+  }
+ },
+ "math-sinh": {
+  "requirement": "/req/math/sinh",
+  "input": "sinh(0)",
+  "expect": 0,
+  "json": {
+   "op": "sinh",
+   "args": [
+    0
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "0.0"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "0.0"
+   }
+  }
+ },
+ "math-tan": {
+  "requirement": "/req/math/tan",
+  "input": "tan(0)",
+  "expect": 0,
+  "json": {
+   "op": "tan",
+   "args": [
+    0
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "0.0"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "0.0"
+   }
+  }
+ },
+ "math-tanh": {
+  "requirement": "/req/math/tanh",
+  "input": "tanh(0)",
+  "expect": 0,
+  "json": {
+   "op": "tanh",
+   "args": [
+    0
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "0.0"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "0.0"
+   }
+  }
+ },
+ "math-random": {
+  "requirement": "/req/math/random",
+  "input": "random() >= 0 AND random() < 1",
+  "expect": true,
+  "json": {
+   "op": "and",
+   "args": [
+    {
+     "op": ">=",
+     "args": [
+      {
+       "op": "random",
+       "args": []
+      },
+      0
+     ]
+    },
+    {
+     "op": "<",
+     "args": [
+      {
+       "op": "random",
+       "args": []
+      },
+      1
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "math-seeded-random-range": {
+  "requirement": "/req/math/seeded-random",
+  "input": "seededRandom(7, 3) >= 0 AND seededRandom(7, 3) < 1",
+  "expect": true,
+  "json": {
+   "op": "and",
+   "args": [
+    {
+     "op": ">=",
+     "args": [
+      {
+       "op": "seededRandom",
+       "args": [
+        7,
+        3
+       ]
+      },
+      0
+     ]
+    },
+    {
+     "op": "<",
+     "args": [
+      {
+       "op": "seededRandom",
+       "args": [
+        7,
+        3
+       ]
+      },
+      1
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "unsupported",
+    "detail": "returned `null` (function or operator not recognised)"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "math-seeded-random-same": {
+  "requirement": "/req/math/seeded-random",
+  "input": "seededRandom(7, 3) = seededRandom(7, 3)",
+  "expect": true,
+  "json": {
+   "op": "=",
+   "args": [
+    {
+     "op": "seededRandom",
+     "args": [
+      7,
+      3
+     ]
+    },
+    {
+     "op": "seededRandom",
+     "args": [
+      7,
+      3
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "unsupported",
+    "detail": "returned `null` (function or operator not recognised)"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "text-contains": {
+  "requirement": "/req/text-relation/contains",
+  "input": "contains('Oslo', 'sl')",
+  "expect": true,
+  "json": {
+   "op": "contains",
+   "args": [
+    "Oslo",
+    "sl"
+   ]
+  },
+  "libcartosym_input": "'Oslo' ~ 'sl'",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "text-not-contains": {
+  "requirement": "/req/text-relation/contains",
+  "input": "not contains('Oslo', 'sl')",
+  "expect": false,
+  "json": {
+   "op": "not",
+   "args": [
+    {
+     "op": "contains",
+     "args": [
+      "Oslo",
+      "sl"
+     ]
+    }
+   ]
+  },
+  "libcartosym_input": "not ('Oslo' ~ 'sl')",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "false"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "text-starts-with": {
+  "requirement": "/req/text-relation/starts-with",
+  "input": "startsWith('Oslo', 'Os')",
+  "expect": true,
+  "json": {
+   "op": "startsWith",
+   "args": [
+    "Oslo",
+    "Os"
+   ]
+  },
+  "libcartosym_input": "'Oslo' ^^ 'Os'",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "text-not-starts-with": {
+  "requirement": "/req/text-relation/starts-with",
+  "input": "not startsWith('Oslo', 'sl')",
+  "expect": true,
+  "json": {
+   "op": "not",
+   "args": [
+    {
+     "op": "startsWith",
+     "args": [
+      "Oslo",
+      "sl"
+     ]
+    }
+   ]
+  },
+  "libcartosym_input": "not ('Oslo' ^^ 'sl')",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "text-ends-with": {
+  "requirement": "/req/text-relation/ends-with",
+  "input": "endsWith('Oslo', 'lo')",
+  "expect": true,
+  "json": {
+   "op": "endsWith",
+   "args": [
+    "Oslo",
+    "lo"
+   ]
+  },
+  "libcartosym_input": "'Oslo' $ 'lo'",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "text-not-ends-with": {
+  "requirement": "/req/text-relation/ends-with",
+  "input": "not endsWith('Oslo', 'lo')",
+  "expect": false,
+  "json": {
+   "op": "not",
+   "args": [
+    {
+     "op": "endsWith",
+     "args": [
+      "Oslo",
+      "lo"
+     ]
+    }
+   ]
+  },
+  "libcartosym_input": "not ('Oslo' $ 'lo')",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "false"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "cond-string-then": {
+  "requirement": "/req/conditional/condition",
+  "input": "2 > 1 ? 'yes' : 'no'",
+  "expect": "yes",
+  "json": {
+   "op": "?:",
+   "args": [
+    {
+     "op": ">",
+     "args": [
+      2,
+      1
+     ]
+    },
+    "yes",
+    "no"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "'yes'"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "yes"
+   }
+  }
+ },
+ "cond-string-else": {
+  "requirement": "/req/conditional/condition",
+  "input": "2 < 1 ? 'yes' : 'no'",
+  "expect": "no",
+  "json": {
+   "op": "?:",
+   "args": [
+    {
+     "op": "<",
+     "args": [
+      2,
+      1
+     ]
+    },
+    "yes",
+    "no"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "'no'"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "no"
+   }
+  }
+ },
+ "rhs-function": {
+  "requirement": "/req/right-hand/operands",
+  "input": "3 < abs(-5)",
+  "expect": true,
+  "json": {
+   "op": "<",
+   "args": [
+    3,
+    {
+     "op": "abs",
+     "args": [
+      -5
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "rhs-identifier": {
+  "requirement": "/req/right-hand/operands",
+  "input": "width < height",
+  "expect": true,
+  "json": {
+   "op": "<",
+   "args": [
+    {
+     "property": "width"
+    },
+    {
+     "property": "height"
+    }
+   ]
+  },
+  "properties": {
+   "width": 2,
+   "height": 5
+  },
+  "draft_only": true,
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "fn-call": {
+  "requirement": "/req/functions/call-expressions",
+  "input": "abs(-2)",
+  "expect": 2,
+  "json": {
+   "op": "abs",
+   "args": [
+    -2
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "2.0"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "2"
+   }
+  }
+ },
+ "fn-wrong-arity": {
+  "requirement": "/req/functions/call-expressions",
+  "input": "pow(2)",
+  "expect": "null",
+  "json": {
+   "op": "pow",
+   "args": [
+    2
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "fn-wrong-type": {
+  "requirement": "/req/functions/call-expressions",
+  "input": "pow('a', 2)",
+  "expect": "null",
+  "json": {
+   "op": "pow",
+   "args": [
+    "a",
+    2
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "fn-int-to-real": {
+  "requirement": "/req/functions/call-expressions",
+  "input": "atan2(1, 1)",
+  "expect": 0.7853981633974483,
+  "json": {
+   "op": "atan2",
+   "args": [
+    1,
+    1
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "0.785398163397448"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "0.7853981633974483"
+   }
+  }
+ },
+ "fn-standard-wrong-arity": {
+  "requirement": "/req/functions/call-expressions",
+  "input": "atan2(1, 1, 1)",
+  "expect": "null",
+  "json": {
+   "op": "atan2",
+   "args": [
+    1,
+    1,
+    1
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "fn-standard": {
+  "requirement": "/req/functions/standard-functions",
+  "input": "max(1, 5)",
+  "expect": 5,
+  "json": {
+   "op": "max",
+   "args": [
+    1,
+    5
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "5"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "5"
+   }
+  }
+ },
+ "var-reference": {
+  "requirement": "/req/variables/expression",
+  "input": "@roadWidth * 2",
+  "expect": 6,
+  "json": {
+   "op": "*",
+   "args": [
+    {
+     "$ref": "#/$variables/roadWidth"
+    },
+    2
+   ]
+  },
+  "definitions": {
+   "roadWidth": 3
+  },
+  "draft_only": true,
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "6"
+   }
+  }
+ },
+ "var-override": {
+  "requirement": "/req/variables/definition",
+  "input": "@roadWidth * 2",
+  "expect": 10,
+  "json": {
+   "op": "*",
+   "args": [
+    {
+     "$ref": "#/$variables/roadWidth"
+    },
+    2
+   ]
+  },
+  "definitions": {
+   "roadWidth": 3
+  },
+  "variables": {
+   "roadWidth": 5
+  },
+  "draft_only": true,
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "10"
+   }
+  }
+ },
+ "var-defined-by-expression": {
+  "requirement": "/req/variables/definition",
+  "input": "@double",
+  "expect": 8,
+  "json": {
+   "$ref": "#/$variables/double"
+  },
+  "definitions": {
+   "base": 4,
+   "double": {
+    "op": "*",
+    "args": [
+     {
+      "$ref": "#/$variables/base"
+     },
+     2
+    ]
+   }
+  },
+  "draft_only": true,
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "8"
+   }
+  }
+ },
+ "core-literal-string": {
+  "requirement": "/req/core/literals",
+  "input": "'abc'",
+  "expect": "abc",
+  "json": "abc",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "'abc'"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "abc"
+   }
+  }
+ },
+ "core-literal-real": {
+  "requirement": "/req/core/literals",
+  "input": "3.25",
+  "expect": 3.25,
+  "json": 3.25,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "3.25"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "3.25"
+   }
+  }
+ },
+ "core-literal-boolean": {
+  "requirement": "/req/core/literals",
+  "input": "true",
+  "expect": true,
+  "json": true,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "null-literal": {
+  "requirement": "/req/core/literals",
+  "input": "null",
+  "expect": "null",
+  "json": null,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "null-literal-is-null": {
+  "requirement": "/req/core/literals",
+  "input": "null is null",
+  "expect": "true",
+  "json": {
+   "op": "isNull",
+   "args": [
+    null
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "core-array": {
+  "requirement": "/req/core/arrays",
+  "input": "a_equals((1, 2, 3), (1, 2, 3))",
+  "expect": true,
+  "json": {
+   "op": "a_equals",
+   "args": [
+    [
+     1,
+     2,
+     3
+    ],
+    [
+     1,
+     2,
+     3
+    ]
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "core-field-identifier": {
+  "requirement": "/req/core/expressions-field-identifiers",
+  "input": "population * 2",
+  "expect": 3000,
+  "json": {
+   "op": "*",
+   "args": [
+    {
+     "property": "population"
+    },
+    2
+   ]
+  },
+  "properties": {
+   "population": 1500
+  },
+  "draft_only": true,
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "3000"
+   }
+  }
+ },
+ "null-property-named-null": {
+  "requirement": "/req/core/expressions-field-identifiers",
+  "input": "\"null\"",
+  "expect": 5,
+  "json": {
+   "property": "null"
+  },
+  "properties": {
+   "null": 5
+  },
+  "draft_only": true,
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "5"
+   }
+  }
+ },
+ "null-property-named-null-is-null": {
+  "requirement": "/req/core/expressions-field-identifiers",
+  "input": "\"null\" is null",
+  "expect": "false",
+  "json": {
+   "op": "isNull",
+   "args": [
+    {
+     "property": "null"
+    }
+   ]
+  },
+  "properties": {
+   "null": 5
+  },
+  "draft_only": true,
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "null-property-named-null-compare": {
+  "requirement": "/req/core/expressions-field-identifiers",
+  "input": "\"null\" > 1",
+  "expect": "true",
+  "json": {
+   "op": ">",
+   "args": [
+    {
+     "property": "null"
+    },
+    1
+   ]
+  },
+  "properties": {
+   "null": 5
+  },
+  "draft_only": true,
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "null-property-named-true": {
+  "requirement": "/req/core/expressions-field-identifiers",
+  "input": "\"true\"",
+  "expect": "false",
+  "json": {
+   "property": "true"
+  },
+  "properties": {
+   "true": false
+  },
+  "draft_only": true,
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "null-property-named-false": {
+  "requirement": "/req/core/expressions-field-identifiers",
+  "input": "\"false\"",
+  "expect": "true",
+  "json": {
+   "property": "false"
+  },
+  "properties": {
+   "false": true
+  },
+  "draft_only": true,
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "core-system-identifier": {
+  "requirement": "/req/core/expressions-system-identifiers",
+  "input": "viz.sd < 50000",
+  "expect": true,
+  "json": {
+   "op": "<",
+   "args": [
+    {
+     "sysId": "viz.sd"
+    },
+    50000
+   ]
+  },
+  "system": {
+   "viz.sd": 25000
+  },
+  "draft_only": true,
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "core-scale": {
+  "requirement": "/req/core/scale",
+  "input": "viz.sd",
+  "expect": 25000,
+  "json": {
+   "sysId": "viz.sd"
+  },
+  "system": {
+   "viz.sd": 25000
+  },
+  "draft_only": true,
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "25000"
+   }
+  }
+ },
+ "param-expression": {
+  "requirement": "/req/parameter-values/expressions",
+  "input": "lanes * 2 + 1",
+  "expect": 7,
+  "json": {
+   "op": "+",
+   "args": [
+    {
+     "op": "*",
+     "args": [
+      {
+       "property": "lanes"
+      },
+      2
+     ]
+    },
+    1
+   ]
+  },
+  "properties": {
+   "lanes": 3
+  },
+  "draft_only": true,
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "7"
+   }
+  }
+ },
+ "arith-add": {
+  "requirement": "/req/arithmetic/add",
+  "input": "1 + 2",
+  "expect": 3,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "3"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "3"
+   }
+  }
+ },
+ "arith-sub": {
+  "requirement": "/req/arithmetic/sub",
+  "input": "5 - 7",
+  "expect": -2,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "-2"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "-2"
+   }
+  }
+ },
+ "arith-mul": {
+  "requirement": "/req/arithmetic/mul",
+  "input": "3 * 4",
+  "expect": 12,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "12"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "12"
+   }
+  }
+ },
+ "arith-div-reals": {
+  "requirement": "/req/arithmetic/div",
+  "input": "7.0 / 2",
+  "expect": 3.5,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "3.5"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "3.5"
+   }
+  }
+ },
+ "arith-div-integers": {
+  "requirement": "/req/arithmetic/div",
+  "input": "7 / 2",
+  "expect": 3.5,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "3.5"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "3.5"
+   }
+  }
+ },
+ "null-div-by-zero": {
+  "requirement": "/req/arithmetic/div",
+  "input": "1 / 0",
+  "expect": "null",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "arith-int-div": {
+  "requirement": "/req/arithmetic/int-div",
+  "input": "7 div 2",
+  "expect": 3,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "3"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "3"
+   }
+  }
+ },
+ "arith-int-div-negative": {
+  "requirement": "/req/arithmetic/int-div",
+  "input": "-7 div 2",
+  "expect": -3,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "-3"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "-3"
+   }
+  }
+ },
+ "null-int-div-by-zero": {
+  "requirement": "/req/arithmetic/int-div",
+  "input": "7 div 0",
+  "expect": "null",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "arith-mod": {
+  "requirement": "/req/arithmetic/mod",
+  "input": "7 % 3",
+  "expect": 1,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "1"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "1"
+   }
+  }
+ },
+ "arith-mod-negative": {
+  "requirement": "/req/arithmetic/mod",
+  "input": "-7 % 3",
+  "expect": -1,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "-1"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "-1"
+   }
+  }
+ },
+ "null-mod-by-zero": {
+  "requirement": "/req/arithmetic/mod",
+  "input": "7 % 0",
+  "expect": "null",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "arith-pow": {
+  "requirement": "/req/arithmetic/pow",
+  "input": "2 ^ 10",
+  "expect": 1024,
+  "json": {
+   "op": "^",
+   "args": [
+    2,
+    10
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "1024.0"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "1024"
+   }
+  }
+ },
+ "null-pow-zero-negative": {
+  "requirement": "/req/arithmetic/pow",
+  "input": "0 ^ (0 - 1)",
+  "expect": "null",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "null-pow-negative-fraction": {
+  "requirement": "/req/arithmetic/pow",
+  "input": "(0 - 8) ^ 0.5",
+  "expect": "null",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "null-pow-negative-integer": {
+  "requirement": "/req/arithmetic/pow",
+  "input": "(0 - 2) ^ 3",
+  "expect": -8,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "-8.0"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "-8"
+   }
+  }
+ },
+ "arith-neg": {
+  "requirement": "/req/arithmetic/neg",
+  "input": "-(2 - 5)",
+  "expect": 3,
+  "json": {
+   "op": "-",
+   "args": [
+    {
+     "op": "-",
+     "args": [
+      2,
+      5
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "3"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "3"
+   }
+  }
+ },
+ "arith-neg-before-pow": {
+  "requirement": "/req/arithmetic/neg",
+  "input": "-(2) ^ 2",
+  "expect": -4,
+  "json": {
+   "op": "-",
+   "args": [
+    {
+     "op": "^",
+     "args": [
+      2,
+      2
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "-4.0"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "-4"
+   }
+  }
+ },
+ "arith-neg-before-pow-call": {
+  "requirement": "/req/arithmetic/neg",
+  "input": "-abs(2) ^ 2",
+  "expect": -4,
+  "json": {
+   "op": "-",
+   "args": [
+    {
+     "op": "^",
+     "args": [
+      {
+       "op": "abs",
+       "args": [
+        2
+       ]
+      },
+      2
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "-4.0"
+   },
+   "pycartosym": {
+    "verdict": "FAIL",
+    "detail": "converts to `{\"op\": \"^\", \"args\": [{\"op\": \"-\", \"args\": [{\"op\": \"abs\", \"args\": [2]}]}, 2]}`, case has `{\"op\": \"-\", \"args\": [{\"op\": \"^\", \"args\": [{\"op\": \"abs\", \"args\": [2]}, 2]}]}`"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "-4"
+   }
+  }
+ },
+ "core-and": {
+  "requirement": "/req/core/logical",
+  "input": "1 < 2 and 3 < 4",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "core-or": {
+  "requirement": "/req/core/logical",
+  "input": "1 > 2 or 3 < 4",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "core-not": {
+  "requirement": "/req/core/logical",
+  "input": "not (1 = 2)",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "core-not-in-and": {
+  "requirement": "/req/core/logical",
+  "input": "(1 < 2) and not (3 = 4)",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "core-equal": {
+  "requirement": "/req/core/relational",
+  "input": "2 = 2",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "core-not-equal": {
+  "requirement": "/req/core/relational",
+  "input": "2 <> 3",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "core-lesser-equal": {
+  "requirement": "/req/core/relational",
+  "input": "2 <= 2",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "core-between": {
+  "requirement": "/req/core/relational",
+  "input": "5 between 1 and 10",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "core-not-between": {
+  "requirement": "/req/core/relational",
+  "input": "5 not between 6 and 10",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "core-in": {
+  "requirement": "/req/core/relational",
+  "input": "2 in (1, 2, 3)",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "core-not-in": {
+  "requirement": "/req/core/relational",
+  "input": "4 not in (1, 2, 3)",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "core-is-null": {
+  "requirement": "/req/core/relational",
+  "input": "null is null",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "neq-equal-operands": {
+  "requirement": "/req/core/relational",
+  "input": "2 <> 2",
+  "expect": "false",
+  "json": {
+   "op": "<>",
+   "args": [
+    2,
+    2
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "false"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "neq-reversed": {
+  "requirement": "/req/core/relational",
+  "input": "3 <> 2",
+  "expect": "true",
+  "json": {
+   "op": "<>",
+   "args": [
+    3,
+    2
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "neq-larger-first": {
+  "requirement": "/req/core/relational",
+  "input": "10 <> 2",
+  "expect": "true",
+  "json": {
+   "op": "<>",
+   "args": [
+    10,
+    2
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "neq-text": {
+  "requirement": "/req/core/relational",
+  "input": "'a' <> 'b'",
+  "expect": "true",
+  "json": {
+   "op": "<>",
+   "args": [
+    "a",
+    "b"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "neq-text-equal": {
+  "requirement": "/req/core/relational",
+  "input": "'a' <> 'a'",
+  "expect": "false",
+  "json": {
+   "op": "<>",
+   "args": [
+    "a",
+    "a"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "false"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "neq-no-spaces": {
+  "requirement": "/req/core/relational",
+  "input": "2<>3",
+  "expect": "true",
+  "json": {
+   "op": "<>",
+   "args": [
+    2,
+    3
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "neq-arithmetic": {
+  "requirement": "/req/core/relational",
+  "input": "1 + 1 <> 3",
+  "expect": "true",
+  "json": {
+   "op": "<>",
+   "args": [
+    {
+     "op": "+",
+     "args": [
+      1,
+      1
+     ]
+    },
+    3
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "neq-and": {
+  "requirement": "/req/core/relational",
+  "input": "1 <> 2 and 3 <> 4",
+  "expect": "true",
+  "json": {
+   "op": "and",
+   "args": [
+    {
+     "op": "<>",
+     "args": [
+      1,
+      2
+     ]
+    },
+    {
+     "op": "<>",
+     "args": [
+      3,
+      4
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "neq-compared-to-true": {
+  "requirement": "/req/core/relational",
+  "input": "(2 <> 3) = true",
+  "expect": "true",
+  "json": {
+   "op": "=",
+   "args": [
+    {
+     "op": "<>",
+     "args": [
+      2,
+      3
+     ]
+    },
+    true
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "neq-not": {
+  "requirement": "/req/core/relational",
+  "input": "not (2 <> 2)",
+  "expect": "true",
+  "json": {
+   "op": "not",
+   "args": [
+    {
+     "op": "<>",
+     "args": [
+      2,
+      2
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "neq-property": {
+  "requirement": "/req/core/relational",
+  "input": "a <> 1",
+  "expect": "true",
+  "json": {
+   "op": "<>",
+   "args": [
+    {
+     "property": "a"
+    },
+    1
+   ]
+  },
+  "properties": {
+   "a": 2
+  },
+  "draft_only": true,
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "neq-selector": {
+  "requirement": "/req/core/relational",
+  "input": "[a <> 1] { opacity: 0.5; }\n",
+  "expect": "valid",
+  "results": {
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "valid"
+   },
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "valid"
+   }
+  }
+ },
+ "neq-selector-no-spaces": {
+  "requirement": "/req/core/relational",
+  "input": "[a<>1] { opacity: 0.5; }\n",
+  "expect": "valid",
+  "results": {
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "valid"
+   },
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "valid"
+   }
+  }
+ },
+ "neq-selector-and": {
+  "requirement": "/req/core/relational",
+  "input": "[a <> 1 and b <> 2] { opacity: 0.5; }\n",
+  "expect": "valid",
+  "results": {
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "valid"
+   },
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "valid"
+   }
+  }
+ },
+ "null-in-null-element": {
+  "requirement": "/req/core/relational",
+  "input": "5 in (1, null)",
+  "expect": "null",
+  "json": {
+   "op": "in",
+   "args": [
+    5,
+    [
+     1,
+     null
+    ]
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "null-in-found-with-null-element": {
+  "requirement": "/req/core/relational",
+  "input": "1 in (1, null)",
+  "expect": "true",
+  "json": {
+   "op": "in",
+   "args": [
+    1,
+    [
+     1,
+     null
+    ]
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "null-in-empty-list": {
+  "requirement": "/req/core/relational",
+  "input": "5 in ()",
+  "expect": "false",
+  "json": {
+   "op": "in",
+   "args": [
+    5,
+    []
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "false"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "null-null-in-empty-list": {
+  "requirement": "/req/core/relational",
+  "input": "null in ()",
+  "expect": "false",
+  "json": {
+   "op": "in",
+   "args": [
+    null,
+    []
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "false"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "null-null-not-in-empty-list": {
+  "requirement": "/req/core/relational",
+  "input": "null not in ()",
+  "expect": "true",
+  "json": {
+   "op": "not",
+   "args": [
+    {
+     "op": "in",
+     "args": [
+      null,
+      []
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "core-priority": {
+  "requirement": "/req/core/operations",
+  "input": "(1 + 2) * 3",
+  "expect": 9,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "9"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "9"
+   }
+  }
+ },
+ "null-arithmetic": {
+  "requirement": "/req/core/operations",
+  "input": "null + 1",
+  "expect": "null",
+  "json": {
+   "op": "+",
+   "args": [
+    null,
+    1
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "null-equal": {
+  "requirement": "/req/core/operations",
+  "input": "null = 1",
+  "expect": "null",
+  "json": {
+   "op": "=",
+   "args": [
+    null,
+    1
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "null-not-equal": {
+  "requirement": "/req/core/operations",
+  "input": "null <> 1",
+  "expect": "null",
+  "json": {
+   "op": "<>",
+   "args": [
+    null,
+    1
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "null-compare": {
+  "requirement": "/req/core/operations",
+  "input": "null > 1",
+  "expect": "null",
+  "json": {
+   "op": ">",
+   "args": [
+    null,
+    1
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "null-like": {
+  "requirement": "/req/core/operations",
+  "input": "null like 'a%'",
+  "expect": "null",
+  "json": {
+   "op": "like",
+   "args": [
+    null,
+    "a%"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "null-not": {
+  "requirement": "/req/core/operations",
+  "input": "not (null > 1)",
+  "expect": "null",
+  "json": {
+   "op": "not",
+   "args": [
+    {
+     "op": ">",
+     "args": [
+      null,
+      1
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "null-and-true": {
+  "requirement": "/req/core/operations",
+  "input": "(null > 1) and true",
+  "expect": "null",
+  "json": {
+   "op": "and",
+   "args": [
+    {
+     "op": ">",
+     "args": [
+      null,
+      1
+     ]
+    },
+    true
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "null-and-false": {
+  "requirement": "/req/core/operations",
+  "input": "(null > 1) and false",
+  "expect": "false",
+  "json": {
+   "op": "and",
+   "args": [
+    {
+     "op": ">",
+     "args": [
+      null,
+      1
+     ]
+    },
+    false
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "false"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "null-or-true": {
+  "requirement": "/req/core/operations",
+  "input": "(null > 1) or true",
+  "expect": "true",
+  "json": {
+   "op": "or",
+   "args": [
+    {
+     "op": ">",
+     "args": [
+      null,
+      1
+     ]
+    },
+    true
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "null-or-false": {
+  "requirement": "/req/core/operations",
+  "input": "(null > 1) or false",
+  "expect": "null",
+  "json": {
+   "op": "or",
+   "args": [
+    {
+     "op": ">",
+     "args": [
+      null,
+      1
+     ]
+    },
+    false
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "null-is-null": {
+  "requirement": "/req/core/operations",
+  "input": "(null + 1) is null",
+  "expect": "true",
+  "json": {
+   "op": "isNull",
+   "args": [
+    {
+     "op": "+",
+     "args": [
+      null,
+      1
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "null-property-missing-is-null": {
+  "requirement": "/req/core/operations",
+  "input": "\"null\" is null",
+  "expect": "true",
+  "json": {
+   "op": "isNull",
+   "args": [
+    {
+     "property": "null"
+    }
+   ]
+  },
+  "properties": {},
+  "draft_only": true,
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "null-property-missing-compare": {
+  "requirement": "/req/core/operations",
+  "input": "\"null\" > 1",
+  "expect": "null",
+  "json": {
+   "op": ">",
+   "args": [
+    {
+     "property": "null"
+    },
+    1
+   ]
+  },
+  "properties": {},
+  "draft_only": true,
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "text-like-percent": {
+  "requirement": "/req/text-relation/like",
+  "input": "'Oslo' like 'O%'",
+  "expect": "true",
+  "json": {
+   "op": "like",
+   "args": [
+    "Oslo",
+    "O%"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "text-like-underscore": {
+  "requirement": "/req/text-relation/like",
+  "input": "'Oslo' like 'O_lo'",
+  "expect": "true",
+  "json": {
+   "op": "like",
+   "args": [
+    "Oslo",
+    "O_lo"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "text-like-no-match": {
+  "requirement": "/req/text-relation/like",
+  "input": "'Oslo' like 'B%'",
+  "expect": "false",
+  "json": {
+   "op": "like",
+   "args": [
+    "Oslo",
+    "B%"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "false"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "text-like-escape": {
+  "requirement": "/req/text-relation/like",
+  "input": "'50%' like '50\\%'",
+  "expect": "true",
+  "json": {
+   "op": "like",
+   "args": [
+    "50%",
+    "50\\%"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "text-not-like": {
+  "requirement": "/req/text-relation/not-like",
+  "input": "'Oslo' not like 'B%'",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "cond-true": {
+  "requirement": "/req/conditional/then-exp",
+  "input": "1 < 2 ? 10 : 20",
+  "expect": 10,
+  "json": {
+   "op": "?:",
+   "args": [
+    {
+     "op": "<",
+     "args": [
+      1,
+      2
+     ]
+    },
+    10,
+    20
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "10"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "10"
+   }
+  }
+ },
+ "cond-false": {
+  "requirement": "/req/conditional/else-exp",
+  "input": "1 > 2 ? 10 : 20",
+  "expect": 20,
+  "json": {
+   "op": "?:",
+   "args": [
+    {
+     "op": ">",
+     "args": [
+      1,
+      2
+     ]
+    },
+    10,
+    20
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "20"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "20"
+   }
+  }
+ },
+ "array-contains": {
+  "requirement": "/req/array-relations/a-contains",
+  "input": "a_contains((1, 2, 3), (1, 2))",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "array-contained-by": {
+  "requirement": "/req/array-relations/a-contained-by",
+  "input": "a_containedBy((1, 2), (1, 2, 3))",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "array-equals": {
+  "requirement": "/req/array-relations/a-equals",
+  "input": "a_equals((1, 2), (1, 2))",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "array-equals-order": {
+  "requirement": "/req/array-relations/a-equals",
+  "input": "a_equals((1, 2), (2, 1))",
+  "expect": "false",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "false"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "array-overlaps": {
+  "requirement": "/req/array-relations/a-overlaps",
+  "input": "a_overlaps((1, 2), (2, 3))",
+  "expect": "true",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "array-overlaps-none": {
+  "requirement": "/req/array-relations/a-overlaps",
+  "input": "a_overlaps((1, 2), (3, 4))",
+  "expect": "false",
+  "json": {
+   "op": "a_overlaps",
+   "args": [
+    [
+     1,
+     2
+    ],
+    [
+     3,
+     4
+    ]
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "false"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "textfn-casei": {
+  "requirement": "/req/text-manipulation/case-insensitize",
+  "input": "casei('ABC') = casei('abc')",
+  "expect": "true",
+  "json": {
+   "op": "=",
+   "args": [
+    {
+     "op": "casei",
+     "args": [
+      "ABC"
+     ]
+    },
+    {
+     "op": "casei",
+     "args": [
+      "abc"
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "textfn-accenti-o-stroke": {
+  "requirement": "/req/text-manipulation/accent-insensitize",
+  "input": "accenti('Øre') = accenti('Ore')",
+  "expect": "true",
+  "json": {
+   "op": "=",
+   "args": [
+    {
+     "op": "accenti",
+     "args": [
+      "Øre"
+     ]
+    },
+    {
+     "op": "accenti",
+     "args": [
+      "Ore"
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "textfn-accenti": {
+  "requirement": "/req/text-manipulation/accent-insensitize",
+  "input": "accenti('café') = accenti('cafe')",
+  "expect": "true",
+  "json": {
+   "op": "=",
+   "args": [
+    {
+     "op": "accenti",
+     "args": [
+      "café"
+     ]
+    },
+    {
+     "op": "accenti",
+     "args": [
+      "cafe"
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "textfn-accenti-tajik": {
+  "requirement": "/req/text-manipulation/accent-insensitize",
+  "input": "accenti('Тоҷикистон') = accenti('Точикистон')",
+  "expect": "true",
+  "json": {
+   "op": "=",
+   "args": [
+    {
+     "op": "accenti",
+     "args": [
+      "Тоҷикистон"
+     ]
+    },
+    {
+     "op": "accenti",
+     "args": [
+      "Точикистон"
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "textfn-accenti-cyrillic-seven": {
+  "requirement": "/req/text-manipulation/accent-insensitize",
+  "input": "accenti('ҳҶҷҸҿӋӌ') = accenti('хЧчЧҽЧч')",
+  "expect": "true",
+  "json": {
+   "op": "=",
+   "args": [
+    {
+     "op": "accenti",
+     "args": [
+      "ҳҶҷҸҿӋӌ"
+     ]
+    },
+    {
+     "op": "accenti",
+     "args": [
+      "хЧчЧҽЧч"
+     ]
+    }
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "true"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "textfn-upper-case": {
+  "requirement": "/req/text-manipulation/upper-case",
+  "input": "upperCase('abc')",
+  "expect": "'ABC'",
+  "json": {
+   "op": "upperCase",
+   "args": [
+    "abc"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "'ABC'"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "ABC"
+   }
+  }
+ },
+ "textfn-lower-case": {
+  "requirement": "/req/text-manipulation/lower-case",
+  "input": "lowerCase('ABC')",
+  "expect": "'abc'",
+  "json": {
+   "op": "lowerCase",
+   "args": [
+    "ABC"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "'abc'"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "abc"
+   }
+  }
+ },
+ "textfn-concatenate": {
+  "requirement": "/req/text-manipulation/concatenate",
+  "input": "concatenate('ab', 'cd')",
+  "expect": "'abcd'",
+  "json": {
+   "op": "concatenate",
+   "args": [
+    "ab",
+    "cd"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "'abcd'"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "abcd"
+   }
+  }
+ },
+ "textfn-substitute": {
+  "requirement": "/req/text-manipulation/substitute",
+  "input": "substitute('a-b-c', '-', '+')",
+  "expect": "'a+b+c'",
+  "json": {
+   "op": "substitute",
+   "args": [
+    "a-b-c",
+    "-",
+    "+"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "'a+b+c'"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "a+b+c"
+   }
+  }
+ },
+ "textfn-format": {
+  "requirement": "/req/text-manipulation/format",
+  "input": "format('%d items', 3)",
+  "expect": "'3 items'",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "'3 items'"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "3 items"
+   }
+  }
+ },
+ "math-abs": {
+  "requirement": "/req/math/abs",
+  "input": "abs(-2)",
+  "expect": 2,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "2.0"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "2"
+   }
+  }
+ },
+ "math-pow": {
+  "requirement": "/req/math/pow",
+  "input": "pow(2, 3)",
+  "expect": 8,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "8.0"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "8"
+   }
+  }
+ },
+ "null-pow-function": {
+  "requirement": "/req/math/pow",
+  "input": "pow(-8, 0.5)",
+  "expect": "null",
+  "json": {
+   "op": "pow",
+   "args": [
+    -8,
+    0.5
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "math-min": {
+  "requirement": "/req/math/min",
+  "input": "min(2, 3)",
+  "expect": 2,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "2"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "2"
+   }
+  }
+ },
+ "math-min-one": {
+  "requirement": "/req/math/min",
+  "input": "min(7)",
+  "expect": 7,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "7"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "7"
+   }
+  }
+ },
+ "math-max": {
+  "requirement": "/req/math/max",
+  "input": "max(2, 3)",
+  "expect": 3,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "3"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "3"
+   }
+  }
+ },
+ "math-max-several": {
+  "requirement": "/req/math/max",
+  "input": "max(1, 5, 3)",
+  "expect": 5,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "5"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "5"
+   }
+  }
+ },
+ "math-log": {
+  "requirement": "/req/math/log",
+  "input": "log(1)",
+  "expect": 0,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "0.0"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "0.0"
+   }
+  }
+ },
+ "null-log-zero": {
+  "requirement": "/req/math/log",
+  "input": "log(0)",
+  "expect": "null",
+  "json": {
+   "op": "log",
+   "args": [
+    0
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
+ "math-sqrt": {
+  "requirement": "/req/math/sqrt",
+  "input": "sqrt(16)",
+  "expect": 4,
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "4.0"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "parses"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "4.0"
+   }
+  }
+ },
+ "null-sqrt-negative": {
+  "requirement": "/req/math/sqrt",
+  "input": "sqrt(-1)",
+  "expect": "null",
+  "json": {
+   "op": "sqrt",
+   "args": [
+    -1
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "null"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ }
+}
