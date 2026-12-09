@@ -68,6 +68,7 @@ Kartverket DTM, Sentinel-2 ──> tools/fetch_rondane.py, fetch_sentinel2.py �
 Kartverket N50, DTM, S-2 ────> tools/fetch_n50.py, fetch_hires.py ─────────> data/rondane/ (vector layers, 50 m grids)
 Kartverket N50 ──────────────> tools/fetch_n50.py transport ───────────────> data/oslo/ (roads, railways, land cover)
 Kartverket DTM, N50 ─────────> tools/fetch_alta.py ────────────────────────> data/alta/ (height above the river, 4 m)
+Natural Earth, Viewfinder ───> tools/natural_earth.py ─────────────────────> spec's gallery/natural-earth (JSON, figures)
 
 [ 2. TEST HARNESS ]  harness/run.py
 cases/*.yaml ──┬──> libCartoSym     (cs-canif eval)          ──┐
