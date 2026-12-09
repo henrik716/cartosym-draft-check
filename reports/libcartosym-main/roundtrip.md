@@ -1,6 +1,6 @@
 # Round trips through CQL2-JSON and CartoSym-JSON
 
-Generated 2026-12-08 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ 96444f5 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0; the style examples are those of opengeospatial/cartographic-symbology at `4adfc94` (branch `main`).
+Generated 2026-12-09 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ f5cccf1 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0; the style examples are those of opengeospatial/cartographic-symbology at `c4610c5` (branch `main`).
 
 This checks conversion only: whether each implementation writes the same JSON as the case or the example, and whether converting back and forth gives the same JSON again. It does not evaluate anything; [`report.md`](report.md) has the evaluation results. A difference from a case or an example may be in the case, the example or the implementation.
 
@@ -10,7 +10,7 @@ This checks conversion only: whether each implementation writes the same JSON as
 |---|---|---|
 | Expressions converted to CQL2-JSON (of 138) | 138 | 138 |
 | Same CQL2-JSON as the case (of the 92 cases that give one) | 88 | 91 |
-| Text → JSON → text → JSON gives the same JSON (of 138) | 134 | 135 |
+| Text → JSON → text → JSON gives the same JSON (of 138) | 137 | 135 |
 | CQL2-JSON with `\u` escapes gives the same CQL2-Text (of the 4 cases with non-ASCII text) | 4 | 4 |
 | Examples converted from CartoSym-CSS to CartoSym-JSON (of 13) | 13 | 13 |
 | Same CartoSym-JSON as the example (of 13) | 7 | 13 |
@@ -158,9 +158,9 @@ This checks conversion only: whether each implementation writes the same JSON as
 | null-div-by-zero | `1 / 0` | ok | - | `1 / 0` | - | yes |
 | null-int-div-by-zero | `7 div 0` | ok | - | `7 DIV 0` | - | yes |
 | null-mod-by-zero | `7 % 0` | ok | - | `7 % 0` | - | yes |
-| null-pow-zero-negative | `0 ^ (0 - 1)` | ok | - | `0 ^ 0 - 1` | - | /args/0: `0` vs `{"op": "^", "args": [0, 0]}` |
-| null-pow-negative-fraction | `(0 - 8) ^ 0.5` | ok | - | `0 - 8 ^ 0.5` | - | /args/0: `{"op": "-", "args": [0, 8]}` vs `0` |
-| null-pow-negative-integer | `(0 - 2) ^ 3` | ok | - | `0 - 2 ^ 3` | - | /args/0: `{"op": "-", "args": [0, 2]}` vs `0` |
+| null-pow-zero-negative | `0 ^ (0 - 1)` | ok | - | `0 ^ (0 - 1)` | - | yes |
+| null-pow-negative-fraction | `(0 - 8) ^ 0.5` | ok | - | `(0 - 8) ^ 0.5` | - | yes |
+| null-pow-negative-integer | `(0 - 2) ^ 3` | ok | - | `(0 - 2) ^ 3` | - | yes |
 | null-sqrt-negative | `sqrt(-1)` | ok | same | `SQRT(-1)` | - | yes |
 | null-log-zero | `log(0)` | ok | same | `LOG(0)` | - | yes |
 | null-log10-negative | `log10(-1)` | ok | same | `LOG10(-1)` | - | yes |
@@ -328,7 +328,7 @@ This checks conversion only: whether each implementation writes the same JSON as
 | 9-coverage-hillshading-opacity | ok | same | yes | yes |
 | 10-natural_earth_economies | ok | /metadata/description: `"This style is used to draw the economic status...` vs `"This style is used to draw the economic status...` | yes | yes |
 | 10-protected-areas | ok | /metadata/description: `"This style is used to draw the protected areas...` vs `"This style is used to draw the protected areas...` | /stylingRules/0/nestedRules/0/symbolizer/label/placement: missing | /stylingRules/0/nestedRules/0/symbolizer/label/placement: missing |
-| 11-natural_earth_continents | ok | /stylingRules/5/nestedRules/0/symbolizer/label/elements/2/position/args: added (`[10, 4]`) | yes | /stylingRules/5/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": -4.0}` vs `[10.0, -4.0]` |
+| 11-natural_earth_continents | ok | /stylingRules/5/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": -4.0}` vs `[10, -4]` | yes | /stylingRules/5/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": -4.0}` vs `[10.0, -4.0]` |
 | 11-rondane-overview | ok | /stylingRules/2/symbolizer/colorMap/0/1: `"#e4f4f7"` vs `[228, 244, 247]` | yes | /stylingRules/7/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": 4.0}` vs `[10.0, 4.0]` |
 
 ### pycartosym
