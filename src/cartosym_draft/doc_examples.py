@@ -187,9 +187,9 @@ PASSES_LEGEND = ["Coral with a dark red edge: European roads.",
 PASSES_12 = ("Each `z_order` level takes four visualization passes, from `4 * z_order` to `4 * z_order + 3`: the "
              "outer lines of the roads (and of the railway bridges), the white of the railway bridges, the railways, "
              "then the inner lines of the roads. Within a pass, `zOrder` draws larger roads over smaller ones.")
-PASSES_13 = ("Each `z_order` level takes three `zOrder` values: the white of the railway bridges, drawn in feature "
-             "pass -1, then the railways, then the roads. The casings of all the roads at one level are drawn "
-             "beneath all their main strokes.")
+PASSES_13 = ("Each `z_order` level takes two `zOrder` values: the railways, then the roads. The railways on bridges "
+             "are drawn feature by feature, each with its white band in feature pass -1 and then the railway on it, "
+             "while the casings of all the roads at one level are drawn beneath all their main strokes.")
 
 
 EXAMPLES = [
@@ -1388,6 +1388,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--marker-at", choices=["all", "points"],
                     help="where a Marker without placement.at is drawn (Options.marker_at_default); points for a spec "
                          "with the Marker placement of #241")
+    ap.add_argument("--feature-pass-order", choices=["per-element", "whole-feature", "whole-feature-per-zorder"],
+                    help="how feature passes are ordered (Options.feature_pass_order); whole-feature-per-zorder for "
+                         "a spec with the drawing order of #304 (agreed on #233, Dec 9)")
     ap.add_argument("names", nargs="*")
     args = ap.parse_args(argv)
     global DRAFT
@@ -1397,6 +1400,8 @@ def main(argv: list[str]) -> int:
         DRAFT = DRAFT.with_(marker_at_default=args.marker_at)
         if args.marker_at == "points":
             _marker_at_points()
+    if args.feature_pass_order:
+        DRAFT = DRAFT.with_(feature_pass_order=args.feature_pass_order)
     return build(args.spec, args.names, args.extra_schema, args.kits)
 
 
