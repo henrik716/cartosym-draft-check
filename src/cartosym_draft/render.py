@@ -1047,7 +1047,10 @@ def _laid_along(screen, length: float, d: float, group: list[tuple], extent: tup
     return "".join(frags), box, boxes, (line_id, d + x_min, d + x_max)
 
 
-LABEL_PARTS_SIMILAR = 0.5  # Options.label_parts "largest": a part at least this share of the largest is labelled too
+# Options.label_parts "largest": another part is labelled too if it is at least this share of the largest part in view
+# ("relatively similar") and at least this many square pixels in view ("significant"), Jérôme on #311.
+LABEL_PARTS_SIMILAR = 0.5
+LABEL_PARTS_MIN_PX2 = 400
 
 
 def _clip_ring(ring: list[tuple[float, float]], w: float, h: float) -> list[tuple[float, float]]:
@@ -1087,8 +1090,9 @@ def _polygon_label_places(polys: list, view: View, opts: Options) -> list[tuple[
             parts.append((area, _centroid([ring])))
     if not parts:
         return []
-    largest = max(a for a, _ in parts)
-    return [c for a, c in parts if a >= LABEL_PARTS_SIMILAR * largest]
+    i = max(range(len(parts)), key=lambda k: parts[k][0])
+    floor = max(LABEL_PARTS_SIMILAR * parts[i][0], LABEL_PARTS_MIN_PX2)
+    return [parts[i][1]] + [c for k, (a, c) in enumerate(parts) if k != i and a >= floor]
 
 
 def _label_candidates(label: dict, pts, lines, polys, view: View, mul: float, opts: Options) -> list[tuple]:
