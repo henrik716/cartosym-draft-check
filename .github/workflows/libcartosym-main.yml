@@ -2,10 +2,22 @@
 # does) and run the test harness against that cs-canif. The report is written
 # to reports/libcartosym-main/ and committed back, next to the report for the
 # `cartosym` pip package in reports/.
+#
+# Run by hand, the style round trips can use another spec repository or branch
+# (a pull request's branch, for instance). That report goes to
+# reports/libcartosym-branch/ instead, replaced by each such run, so the one
+# for the spec's main branch is left as it is.
 name: Test against libCartoSym main
 
 on:
   workflow_dispatch:
+    inputs:
+      spec_repo:
+        description: "Spec repository for the style round trips"
+        default: "opengeospatial/cartographic-symbology"
+      spec_ref:
+        description: "Branch, tag or commit of that repository"
+        default: "main"
   schedule:
     - cron: "0 5 * * 1"  # Mondays 05:00 UTC
   push:
@@ -23,6 +35,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # Scheduled and push runs have no inputs: the spec's main branch.
+      - name: Choose the spec checkout and the report folder
+        env:
+          IN_REPO: ${{ inputs.spec_repo }}
+          IN_REF: ${{ inputs.spec_ref }}
+        run: |
+          REPO="${IN_REPO:-opengeospatial/cartographic-symbology}"
+          REF="${IN_REF:-main}"
+          if [ "$REPO" = "opengeospatial/cartographic-symbology" ] && [ "$REF" = "main" ]; then
+            DIR=reports/libcartosym-main
+          else
+            DIR=reports/libcartosym-branch
+          fi
+          echo "SPEC_REPO=$REPO" >> "$GITHUB_ENV"
+          echo "SPEC_REF=$REF" >> "$GITHUB_ENV"
+          echo "REPORT_DIR=$DIR" >> "$GITHUB_ENV"
+          echo "Spec: $REPO @ $REF; report: $DIR"
 
       - name: Install build dependencies
         run: sudo apt-get update && sudo apt-get install -y zlib1g-dev
@@ -55,37 +85,38 @@ jobs:
           python-version: "3.12"
 
       - name: Run the test harness
-        env:
-          REPORT_DIR: reports/libcartosym-main
         run: |
           uv sync
           uv run python harness/run.py
-          sed -n '/## Summary/,/## Results/p' reports/libcartosym-main/report.md | sed '$d' >> "$GITHUB_STEP_SUMMARY"
+          sed -n '/## Summary/,/## Results/p' "$REPORT_DIR/report.md" | sed '$d' >> "$GITHUB_STEP_SUMMARY"
 
-      # The style round trips use the examples of the spec's main branch.
+      # The style round trips use the examples of the chosen spec checkout (main unless run by hand).
       - uses: actions/checkout@v4
         with:
-          repository: opengeospatial/cartographic-symbology
+          repository: ${{ env.SPEC_REPO }}
+          ref: ${{ env.SPEC_REF }}
           path: spec
 
       - name: Run the round trips
-        env:
-          REPORT_DIR: reports/libcartosym-main
         run: |
           uv run python harness/roundtrip.py spec
-          sed -n '/## Summary/,/## How/p' reports/libcartosym-main/roundtrip.md | sed '$d' >> "$GITHUB_STEP_SUMMARY"
+          sed -n '/## Summary/,/## How/p' "$REPORT_DIR/roundtrip.md" | sed '$d' >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: report-libcartosym-main
-          path: reports/libcartosym-main/
+          name: ${{ env.REPORT_DIR == 'reports/libcartosym-main' && 'report-libcartosym-main' || 'report-libcartosym-branch' }}
+          path: ${{ env.REPORT_DIR }}/
 
       - name: Commit the report
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-          git add reports/libcartosym-main
+          git add "$REPORT_DIR"
           if git diff --cached --quiet; then echo "No change in the report."; exit 0; fi
-          git commit -m "Update the test report against libCartoSym main"
+          if [ "$REPORT_DIR" = "reports/libcartosym-main" ]; then
+            git commit -m "Update the test report against libCartoSym main"
+          else
+            git commit -m "Update the branch test report against libCartoSym main ($SPEC_REPO @ $SPEC_REF)"
+          fi
           git pull --rebase origin main
           git push origin HEAD:main

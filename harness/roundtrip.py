@@ -15,7 +15,8 @@ Styles (each 1-core/examples/<name>.cscss with its <name>.cs.json in the checkou
 JSON is compared as data (member order and the spelling of numbers do not matter; true is not 1), and
 `$comment` members (CSS comments kept in the JSON) are left out; a difference is reported as the path of
 the first one. roundtrip.json also keeps each conversion's output, to see a difference in full. libCartoSym is cs-canif from the pip package, or the
-build given by CS_CANIF (see adapters.py); REPORT_DIR chooses where the report goes, as for run.py.
+build given by CS_CANIF (see adapters.py); REPORT_DIR chooses where the report goes, as for run.py, and
+SPEC_REPO names the checkout's repository in the report (default opengeospatial/cartographic-symbology).
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REPORTS = ROOT / os.environ.get("REPORT_DIR", "reports")
 LIBCARTOSYM = os.environ.get("LIBCARTOSYM_LABEL") or (
     f"cs-canif from `cartosym` {version('cartosym')}, `ecrt` {version('ecrt')}")
+SPEC_REPO = os.environ.get("SPEC_REPO") or "opengeospatial/cartographic-symbology"
 WORK = adapters.WORK / "roundtrip"
 LOCAL_WORK = str(WORK) + os.sep
 
@@ -233,7 +235,7 @@ def main(spec: Path) -> int:
         "",
         f"Generated {datetime.date.today()} by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym "
         f"({LIBCARTOSYM}) and pycartosym {version('pycartosym')}; the style examples are those of "
-        f"opengeospatial/cartographic-symbology at `{spec_rev}`" + (f" (branch `{spec_branch}`)" if spec_branch else "")
+        f"{SPEC_REPO} at `{spec_rev}`" + (f" (branch `{spec_branch}`)" if spec_branch else "")
         + ".",
         "",
         "This checks conversion only: whether each implementation writes the same JSON as the case or the example, "
