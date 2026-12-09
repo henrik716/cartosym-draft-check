@@ -661,6 +661,8 @@ class _Item:
     labels: list[str] = field(default_factory=list)  # with label_pass == "with-feature"
     viz_pass: int = 0  # visualization.pass
     feature_pass: int = 0  # feature.pass
+    feature: int = 0  # id() of the feature, to find its feature pass 0
+    tests_feature_pass: bool = False  # a selected rule that tests feature.pass sets a property
 
 
 # Rendering passes (clause 7, Visualization Rendering Passes; clause 8, Feature Rendering Passes). The passes are
@@ -1232,6 +1234,9 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
     line_labels: dict[tuple, dict] = {}  # with curved labels: the lines of each (layer, content, pass)
     viz_passes = _passes(style, VIZ_PASS)
     feature_passes = _passes(style, FEATURE_PASS)
+    # The data layers with a selected rule that tests feature.pass and sets a property (feature_pass_order
+    # "whole-feature" draws these feature by feature).
+    feature_pass_layers: set[str] = set()
     for layer in layers:
         system = {"viz.sd": view.scale_denominator, "visualization.scaleDenominator": view.scale_denominator,
                   "dataLayer.id": layer.id, "dataLayer.identifier": layer.id, "dataLayer.type": layer.type,
@@ -1261,6 +1266,8 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
                           variables=view.variables, null_reports=null_reports if first else None)
             tested: set[str] = set()
             sym = resolve(style, ctx, VIZ_PASS | FEATURE_PASS, tested)
+            if tested & FEATURE_PASS:
+                feature_pass_layers.add(layer.id)
             if (vp != 0 and not tested & VIZ_PASS) or (fp != 0 and not tested & FEATURE_PASS):
                 continue
             if sym.get("visibility") is False:
@@ -1320,8 +1327,22 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
                     labels.append(_Label(prio, seq, len(items), text, box, (layer.id, content), spacing, vp, boxes,
                                          anchor))
             items.append(_Item(z if opts.z_order == "higher-on-top" else -z, seq, layer.id, op,
-                               fills, svg.casings, frags, svg.centers, marks, viz_pass=vp, feature_pass=fp))
+                               fills, svg.casings, frags, svg.centers, marks, viz_pass=vp, feature_pass=fp,
+                               feature=id(feat), tests_feature_pass=bool(tested & FEATURE_PASS)))
             seq += 1
+
+    whole_feature = opts.feature_pass_order in ("whole-feature", "whole-feature-per-zorder")
+    whole_groups: set[tuple] = set()  # (viz pass, zOrder, data layer) drawn feature by feature
+    if whole_feature:
+        # A feature is drawn whole at the zOrder of its feature pass 0; the zOrder of its other passes is ignored.
+        z_of_pass0 = {(it.feature, it.viz_pass): it.z for it in items if it.feature_pass == 0}
+        for it in items:
+            if it.layer in feature_pass_layers and it.feature_pass != 0:
+                it.z = z_of_pass0.get((it.feature, it.viz_pass), it.z)
+        if opts.feature_pass_order == "whole-feature":  # the whole data layer (#198)
+            whole_groups = {(it.viz_pass, it.z, it.layer) for it in items if it.layer in feature_pass_layers}
+        else:  # only the features of a data layer with the same zOrder as one selected by a rule that tests it
+            whole_groups = {(it.viz_pass, it.z, it.layer) for it in items if it.tests_feature_pass}
 
     for (layer_id, content, vp), group in line_labels.items():
         for text, box, boxes, anchor in _label_candidates(group["label"], [], _join_lines(group["lines"]), [], view,
@@ -1370,7 +1391,7 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
     for vp in sorted({it.viz_pass for it in items}):
         for z in sorted({it.z for it in items if it.viz_pass == vp}):
             slot = sorted((it for it in items if it.z == z and it.viz_pass == vp), key=by_step)
-            if opts.casing_layers == "per-layer":
+            if opts.casing_layers == "per-layer" or whole_feature:
                 parts = [[it for it in slot if it.layer == lyr] for lyr in dict.fromkeys(it.layer for it in slot)]
             else:
                 parts = [slot]
@@ -1388,6 +1409,8 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
                         group = sorted(same, key=lambda it: (it.viz_pass, *by_step(it)))
                         body = "".join(steps([it for it in group if it.viz_pass == v], False)
                                        for v in sorted({it.viz_pass for it in group}))
+                    elif (vp, z, group[0].layer) in whole_groups:
+                        body = "".join(steps([it], not key) for it in group)  # each feature pass of each feature
                     else:
                         body = steps(group, not key)
                     svg.body.append(_opacity_group(svg, view, key, body, group) if key else body)

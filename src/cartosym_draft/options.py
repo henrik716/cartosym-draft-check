@@ -41,6 +41,15 @@ class Options:
     # which is commented out of clause 7); "per-layer" draws each data layer's fills, casings, main strokes
     # and center lines before the next layer's, as separate QGIS or MapLibre layers do.
     casing_layers: str = "all"
+    # Feature passes and the drawing order: "per-element" draws, within a zOrder, the fills of all features,
+    # then their casings, main strokes, center lines and markers, each feature's passes in turn within each
+    # step (the requirement parts on drawing order and the painter's algorithm on main); "whole-feature"
+    # draws each data layer of a zOrder on its own, and a data layer with a rule that tests `feature.pass`
+    # feature by feature, all passes of a feature (fill, casing, stroke, center line, marker in each) before
+    # the next, at the zOrder of its feature pass 0 (agreed on #198, Nov 18; Jérôme's outline on #233, Dec 9).
+    # "whole-feature-per-zorder" does so only for the features of a data layer with the same zOrder as one
+    # that a rule testing `feature.pass` selects, so the other zOrders of that data layer keep merged casings.
+    feature_pass_order: str = "per-element"
 
     # /req/vector/fonts: the unit of a font `size` given without one: "pt" (main: "a `size` specified in
     # points") or "px", like every other length (agreed on #100; the font-size PR writes `pt` in the
