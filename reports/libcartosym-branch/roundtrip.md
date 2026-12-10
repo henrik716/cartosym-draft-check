@@ -1,6 +1,6 @@
 # Round trips through CQL2-JSON and CartoSym-JSON
 
-Generated 2026-12-09 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ f5cccf1 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0; the style examples are those of henrik716/cartographic-symbology at `007d8ae` (branch `marker-at`).
+Generated 2026-12-10 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ 5b7a5f8 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0; the style examples are those of opengeospatial/cartographic-symbology at `f90a6bc`.
 
 This checks conversion only: whether each implementation writes the same JSON as the case or the example, and whether converting back and forth gives the same JSON again. It does not evaluate anything; [`report.md`](report.md) has the evaluation results. A difference from a case or an example may be in the case, the example or the implementation.
 
@@ -8,14 +8,14 @@ This checks conversion only: whether each implementation writes the same JSON as
 
 | | libCartoSym | pycartosym |
 |---|---|---|
-| Expressions converted to CQL2-JSON (of 138) | 138 | 138 |
-| Same CQL2-JSON as the case (of the 92 cases that give one) | 88 | 91 |
-| Text → JSON → text → JSON gives the same JSON (of 138) | 137 | 135 |
+| Expressions converted to CQL2-JSON (of 154) | 144 | 154 |
+| Same CQL2-JSON as the case (of the 108 cases that give one) | 90 | 107 |
+| Text → JSON → text → JSON gives the same JSON (of 154) | 141 | 151 |
 | CQL2-JSON with `\u` escapes gives the same CQL2-Text (of the 4 cases with non-ASCII text) | 4 | 4 |
 | Examples converted from CartoSym-CSS to CartoSym-JSON (of 13) | 13 | 13 |
-| Same CartoSym-JSON as the example (of 13) | 6 | 11 |
-| CSS → JSON → CSS → JSON gives the same JSON (of 13) | 10 | 6 |
-| The example's JSON → CSS → JSON gives it back (of 13) | 7 | 6 |
+| Same CartoSym-JSON as the example (of 13) | 7 | 12 |
+| CSS → JSON → CSS → JSON gives the same JSON (of 13) | 13 | 8 |
+| The example's JSON → CSS → JSON gives it back (of 13) | 9 | 8 |
 
 ## How they are run
 
@@ -87,8 +87,8 @@ This checks conversion only: whether each implementation writes the same JSON as
 | core-equal | `2 = 2` | ok | - | `2 = 2` | - | yes |
 | core-not-equal | `2 <> 3` | ok | - | `2 <> 3` | - | yes |
 | core-lesser-equal | `2 <= 2` | ok | - | `2 <= 2` | - | yes |
-| core-between | `5 between 1 and 10` | ok | - | `5 BETWEEN (1 AND 10)` | - | yes |
-| core-not-between | `5 not between 6 and 10` | ok | - | `5 NOT BETWEEN (6 AND 10)` | - | yes |
+| core-between | `5 between 1 and 10` | ok | - | error: Failed to parse in.cql2json as a CQL2-JSON expression | - | - |
+| core-not-between | `5 not between 6 and 10` | ok | - | error: Failed to parse in.cql2json as a CQL2-JSON expression | - | - |
 | core-in | `2 in (1, 2, 3)` | ok | - | `2 IN (1, 2, 3)` | - | yes |
 | core-not-in | `4 not in (1, 2, 3)` | ok | - | `4 NOT IN (1, 2, 3)` | - | yes |
 | core-is-null | `null is null` | ok | - | `null IS null` | - | yes |
@@ -167,6 +167,22 @@ This checks conversion only: whether each implementation writes the same JSON as
 | null-acos-out-of-domain | `acos(2)` | ok | same | `ACOS(2)` | - | yes |
 | null-asin-out-of-domain | `asin(-1.5)` | ok | same | `ASIN(-1.5)` | - | yes |
 | null-pow-function | `pow(-8, 0.5)` | ok | /op: `"pow"` vs `"^"` | `(-8) ^ 0.5` | - | yes |
+| text255-lower | `lower('ABC')` | ok | /op: `"lower"` vs `"LOWER"` | `LOWER('ABC')` | - | yes |
+| text255-upper | `upper('abc')` | ok | /op: `"upper"` vs `"UPPER"` | `UPPER('abc')` | - | yes |
+| text255-replace | `replace('a-b-c', '-', '+')` | ok | /op: `"replace"` vs `"REPLACE"` | `REPLACE('a-b-c', '-', '+')` | - | yes |
+| text255-concat-three | `concat('a', 'b', 'c')` | error: output is not UTF-8 (invalid continuation byte at byte 22): b'{\n   "op" : "concaten`\xd3Q2\x0bb",\n   "args" : [ "a", "b", "c" ]\n}\n' | - | - | - | - |
+| text267-concat-null | `concat('Road ', null)` | error: output is not UTF-8 (invalid start byte at byte 25): b'{\n   "op" : "concaten\x10#:\x1f\xb0_",\n   "args" : [ "Road ", null ]\n}\n' | - | - | - | - |
+| text267-whole-real | `concat('', 3.0)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\xe2d\xdd\xaa]",\n   "args" : [ "", 3.0 ]\n}\n' | - | - | - | - |
+| text267-negative-whole-real | `concat('', -3.0)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\x02\xe5\x06\xcc\\\\",\n   "args" : [ "", -3.0 ]\n}\n' | - | - | - | - |
+| text267-real | `concat('', 2.25)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\xd2\x89\x86MY",\n   "args" : [ "", 2.25 ]\n}\n' | - | - | - | - |
+| text267-real-shortest | `concat('', 0.1)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0b\xdaM9]",\n   "args" : [ "", 0.1 ]\n}\n' | - | - | - | - |
+| text267-large-real | `concat('', 1e22)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\xa2]\xaahZ",\n   "args" : [ "", 1.000000e+22 ]\n}\n' | - | - | - | - |
+| text267-boolean | `concat('x', true)` | error: output is not UTF-8 (invalid continuation byte at byte 22): b'{\n   "op" : "concaten\x10\xc3\xe6\xa2g]",\n   "args" : [ "x", true ]\n}\n' | - | - | - | - |
+| text267-array | `concat('', (1, (2, 3)))` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\x92oc\xdb[",\n   "args" : [ "", [ 1, [ 2, 3 ] ] ]\n}\n' | - | - | - | - |
+| text267-array-null | `concat('', (1, null, 3))` | error: output is not UTF-8 (invalid continuation byte at byte 23): b'{\n   "op" : "concaten\x103\xdb\'\xb6[",\n   "args" : [ "", [ 1, null, 3 ] ]\n}\n' | - | - | - | - |
+| text267-upper-number | `upper(2.5)` | ok | /op: `"upper"` vs `"UPPER"` | `UPPER(2.5)` | - | yes |
+| text267-format-s-number | `format('%s m', 3.0)` | ok | same | `FORMAT('%s m', 3.0)` | - | yes |
+| text267-format-s-array | `format('%d: %s', 2614, (1, 2))` | ok | same | `FORMAT('%d: %s', 2614, (1, 2))` | - | yes |
 
 ### pycartosym
 
@@ -310,6 +326,22 @@ This checks conversion only: whether each implementation writes the same JSON as
 | null-acos-out-of-domain | `acos(2)` | ok | same | `acos(2)` | - | yes |
 | null-asin-out-of-domain | `asin(-1.5)` | ok | same | `asin(-1.5)` | - | yes |
 | null-pow-function | `pow(-8, 0.5)` | ok | same | `pow(-8, 0.5)` | - | yes |
+| text255-lower | `lower('ABC')` | ok | same | `lower('ABC')` | - | yes |
+| text255-upper | `upper('abc')` | ok | same | `upper('abc')` | - | yes |
+| text255-replace | `replace('a-b-c', '-', '+')` | ok | same | `replace('a-b-c', '-', '+')` | - | yes |
+| text255-concat-three | `concat('a', 'b', 'c')` | ok | same | `concat('a', 'b', 'c')` | - | yes |
+| text267-concat-null | `concat('Road ', null)` | ok | same | `concat('Road ', null)` | - | yes |
+| text267-whole-real | `concat('', 3.0)` | ok | same | `concat('', 3.0)` | - | yes |
+| text267-negative-whole-real | `concat('', -3.0)` | ok | same | `concat('', -3.0)` | - | yes |
+| text267-real | `concat('', 2.25)` | ok | same | `concat('', 2.25)` | - | yes |
+| text267-real-shortest | `concat('', 0.1)` | ok | same | `concat('', 0.1)` | - | yes |
+| text267-large-real | `concat('', 1e22)` | ok | same | `concat('', 1e+22)` | - | yes |
+| text267-boolean | `concat('x', true)` | ok | same | `concat('x', true)` | - | yes |
+| text267-array | `concat('', (1, (2, 3)))` | ok | same | `concat('', [1, [2, 3]])` | - | yes |
+| text267-array-null | `concat('', (1, null, 3))` | ok | same | `concat('', [1, null, 3])` | - | yes |
+| text267-upper-number | `upper(2.5)` | ok | same | `upper(2.5)` | - | yes |
+| text267-format-s-number | `format('%s m', 3.0)` | ok | same | `FORMAT('%s m', 3.0)` | - | yes |
+| text267-format-s-array | `format('%d: %s', 2614, (1, 2))` | ok | same | `FORMAT('%d: %s', 2614, [1, 2])` | - | yes |
 
 ## Styles
 
@@ -318,33 +350,33 @@ This checks conversion only: whether each implementation writes the same JSON as
 | Example | CSS to JSON | Same as the example's JSON | CSS → JSON → CSS → JSON stable | Example's JSON → CSS → JSON |
 |---|---|---|---|---|
 | 1-core | ok | same | yes | yes |
-| 2-vector-polygon | ok | /stylingRules/0/nestedRules/0/nestedRules/3/nestedRules/0/symbolizer/marker/elements: `[{"index": 1, "value": {"type": "Image", "image...` vs `{"index": 1, "value": {"type": "Image", "alphaT...` | /stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/placement: missing | back to CartoSym-JSON: error: Failed to parse in.cscss as CartoSym-CSS style |
-| 3-vector-line | ok | /stylingRules/0/nestedRules/0/nestedRules/4/symbolizer/marker/placement/at/0: `"vertices"` vs `{"property": "vertices"}` | /stylingRules/0/nestedRules/0/nestedRules/4/symbolizer/marker/placement: missing | /stylingRules/0/nestedRules/0/nestedRules/4/symbolizer/marker/placement: missing |
-| 4-vector-point | ok | /stylingRules/0/nestedRules/0/nestedRules/0/nestedRules/0/symbolizer/marker/elements: `[{"index": 2, "value": {"type": "Text", "positi...` vs `{"index": 2, "value": {"type": "Text", "alignme...` | yes | back to CartoSym-JSON: error: Failed to parse in.cscss as CartoSym-CSS style |
+| 2-vector-polygon | ok | /stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/elements/0/position: `{"x": 20.0, "y": 0.0}` vs `[20, 0]` | yes | /stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/elements/0/position: `{"x": 20.0, "y": 0.0}` vs `[20.0, 0.0]` |
+| 3-vector-line | ok | same | yes | yes |
+| 4-vector-point | ok | /stylingRules/0/nestedRules/0/nestedRules/0/nestedRules/0/symbolizer/marker/elements/0/value/position: `{"x": 12.0, "y": 0.0}` vs `[12, 0]` | yes | /stylingRules/0/nestedRules/0/nestedRules/0/nestedRules/0/symbolizer/marker/elements/0/value/position: `{"x": 12.0, "y": 0.0}` vs `[12.0, 0.0]` |
 | 5-coverage-dem | ok | same | yes | yes |
 | 6-coverage-sentinel2 | ok | same | yes | yes |
 | 7-coverage-ndvi | ok | same | yes | yes |
 | 8-coverage-hillshading | ok | same | yes | yes |
 | 9-coverage-hillshading-opacity | ok | same | yes | yes |
-| 10-natural_earth_economies | ok | /metadata/description: `"This style is used to draw the economic status...` vs `"This style is used to draw the economic status...` | yes | yes |
-| 10-protected-areas | ok | /metadata/description: `"This style is used to draw the protected areas...` vs `"This style is used to draw the protected areas...` | /stylingRules/0/nestedRules/0/symbolizer/label/placement: missing | /stylingRules/0/nestedRules/0/symbolizer/label/placement: missing |
-| 11-natural_earth_continents | ok | /stylingRules/5/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": -4.0}` vs `[10, -4]` | yes | /stylingRules/5/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": -4.0}` vs `[10.0, -4.0]` |
+| 10-protected-areas | ok | /metadata/description: `"This style is used to draw the protected areas...` vs `"This style is used to draw the protected areas...` | yes | yes |
 | 11-rondane-overview | ok | /stylingRules/2/symbolizer/colorMap/0/1: `"#e4f4f7"` vs `[228, 244, 247]` | yes | /stylingRules/7/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": 4.0}` vs `[10.0, 4.0]` |
+| 14-coverage-rem | ok | /stylingRules/0/symbolizer/colorMap/0/1: `"#32127a"` vs `[50, 18, 122]` | yes | yes |
+| gallery/natural-earth | ok | /stylingRules/6/nestedRules/0/symbolizer/label/elements/2/position: missing | yes | /stylingRules/6/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": -4.0}` vs `[10.0, -4.0]` |
 
 ### pycartosym
 
 | Example | CSS to JSON | Same as the example's JSON | CSS → JSON → CSS → JSON stable | Example's JSON → CSS → JSON |
 |---|---|---|---|---|
 | 1-core | ok | same | yes | yes |
-| 2-vector-polygon | ok | /stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/placement: missing | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
-| 3-vector-line | ok | /stylingRules/0/nestedRules/0/nestedRules/4/symbolizer/marker/placement: missing | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
+| 2-vector-polygon | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
+| 3-vector-line | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
 | 4-vector-point | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
 | 5-coverage-dem | ok | same | yes | yes |
 | 6-coverage-sentinel2 | ok | same | yes | yes |
 | 7-coverage-ndvi | ok | same | yes | yes |
 | 8-coverage-hillshading | ok | same | yes | yes |
 | 9-coverage-hillshading-opacity | ok | same | yes | yes |
-| 10-natural_earth_economies | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8} is not valid under any of the given schemas |
-| 10-protected-areas | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8.5} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8.5} is not valid under any of the given schemas |
-| 11-natural_earth_continents | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 12} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 12} is not valid under any of the given schemas |
+| 10-protected-areas | ok | /stylingRules/0/nestedRules/1/symbolizer/fill/stipple: missing | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8.5} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8.5} is not valid under any of the given schemas |
 | 11-rondane-overview | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas |
+| 14-coverage-rem | ok | same | yes | yes |
+| gallery/natural-earth | ok | same | yes | yes |

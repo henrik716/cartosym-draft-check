@@ -1,6 +1,6 @@
 # CartoSym draft requirements vs implementations
 
-Generated 2026-12-09 with libCartoSym (cs-canif built from ecere/libCartoSym main @ f5cccf1 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0.
+Generated 2026-12-10 with libCartoSym (cs-canif built from ecere/libCartoSym main @ 5b7a5f8 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0.
 
 Expected values are what the **draft requirement** says. `FAIL` means the implementation disagrees with the draft, which may mean the draft or the implementation is wrong. pycartosym does not evaluate expressions, so for expression cases it is checked on converting them to CQL2-JSON (see below). The draft renderer is `cartosym_draft` in this repository, which implements the draft requirements; a FAIL there means it does not do what the draft says.
 
@@ -8,19 +8,21 @@ Expected values are what the **draft requirement** says. `FAIL` means the implem
 
 | Implementation | pass | FAIL | unsupported | CRASH | error |
 |---|---|---|---|---|---|
-| draft renderer | 154 | 0 | 0 | 0 | 0 |
-| libCartoSym | 147 | 3 | 2 | 0 | 0 |
-| pycartosym | 147 | 4 | 0 | 0 | 1 |
+| draft renderer | 185 | 0 | 0 | 0 | 0 |
+| libCartoSym | 151 | 15 | 6 | 0 | 0 |
+| pycartosym | 166 | 5 | 0 | 0 | 1 |
 
 ## How the cases are run
 
-- **libCartoSym:** the Input text is written to `expr.cql2` and evaluated with `cs-canif eval expr.cql2` (cs-canif built from ecere/libCartoSym main @ f5cccf1 and ecere/eC main @ bb2f036, on Ubuntu). Where the spec gives no CartoSym-CSS syntax for an operation, a case can give libCartoSym's own (_as …_ in its column).
-- **pycartosym:** pycartosym does not evaluate expressions. Where a case gives its own CQL2-JSON (108 cases), the Input text is converted with `pycartosym.cql2.to_cql2_json(cql2.parse_text(input))` and passes if the result is that CQL2-JSON; otherwise it passes if `pycartosym.cql2.parse_text(input)` parses it.
+- **libCartoSym:** the Input text is written to `expr.cql2` and evaluated with `cs-canif eval expr.cql2` (cs-canif built from ecere/libCartoSym main @ 5b7a5f8 and ecere/eC main @ bb2f036, on Ubuntu). Where the spec gives no CartoSym-CSS syntax for an operation, a case can give libCartoSym's own (_as …_ in its column).
+- **pycartosym:** pycartosym does not evaluate expressions. Where a case gives its own CQL2-JSON (128 cases), the Input text is converted with `pycartosym.cql2.to_cql2_json(cql2.parse_text(input))` and passes if the result is that CQL2-JSON; otherwise it passes if `pycartosym.cql2.parse_text(input)` parses it.
 - **draft renderer:** `cartosym_draft.evaluate.evaluate(expression, Context(...))`. Where a case gives its own CQL2-JSON, that is what it evaluates, and the result is marked _(CQL2-JSON)_, so it does not depend on pycartosym's parser; otherwise the Input text is converted with pycartosym as above.
 - **Comparing results:** quotes around text are ignored and numbers are compared as numbers, so `3.0` passes for `3`, except in cases marked `exact`, where the printed result must be the expected text (used to check that a result is an integer).
 - **Values:** feature properties, system identifiers, style variables (`@name`) and variables set by the application that a case is evaluated with are listed under its input (_with …_).
-- **Draft renderer only** (16 cases): cases that need such values. The harness does not pass them to `cs-canif` or pycartosym, so those columns show `-`.
-- **Styles** (14 cases): libCartoSym converts them with `cs-canif convert style.cscss style-out.cscss` (valid if it converts); pycartosym checks them with `cartosym validate`. Style cases that name a value in the CartoSym-JSON (a point, for example) are converted to CartoSym-JSON instead, with `cs-canif convert style.cscss style-out.csjson` and pycartosym's `Converter().cscss_to_csjson`, and pass if that value is what the draft expects.
+- **Draft renderer only** (20 cases): cases that need such values. The harness does not pass them to `cs-canif` or pycartosym, so those columns show `-`.
+- **Proposed behavior** (27 cases): cases for an open spec PR give the draft renderer's `Options` that switch it on (e.g. `text_values: as-text` for #267); the other columns run as usual.
+- **Selectors** (11 cases, draft renderer only): whether the expression, as a StylingRule `selector`, selects the feature (`cartosym_draft.evaluate.matches_selector`).
+- **Styles** (18 cases): libCartoSym converts them with `cs-canif convert style.cscss style-out.cscss` (valid if it converts); pycartosym checks them with `cartosym validate`. Style cases that name a value in the CartoSym-JSON (a point, for example) are converted to CartoSym-JSON instead, with `cs-canif convert style.cscss style-out.csjson` and pycartosym's `Converter().cscss_to_csjson`, and pass if that value is what the draft expects.
 
 The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../harness/adapters.py), and every result with the implementation's full output in [`results.json`](results.json).
 
@@ -243,6 +245,46 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 | core-scale | `viz.sd`<br>with `viz.sd = 25000` | `25000` | - | - | pass: 25000 _(CQL2-JSON)_ |
 | | _Was `visualization.scaleDenominator`, a name clause 7 no longer defines (only Annex B still wrote it); found by the third reading round._ | | | | |
 
+### `/req/core/selector`
+
+| Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
+|---|---|---|---|---|---|
+| sel267-text | `name`<br>with `name = "Rondane"` | `true` | - | - | pass: true _(CQL2-JSON)_ |
+| sel267-empty-text | `name`<br>with `name = ""` | `false` | - | - | pass: false _(CQL2-JSON)_ |
+| sel267-null | `name` | `false` | - | - | pass: false _(CQL2-JSON)_ |
+| sel267-number | `ele`<br>with `ele = 2178` | `true` | - | - | pass: true _(CQL2-JSON)_ |
+| sel267-zero | `ele`<br>with `ele = 0` | `false` | - | - | pass: false _(CQL2-JSON)_ |
+| | _Why the NOTE recommends `[ele is not null]` for numbers._ | | | | |
+| sel267-zero-real | `ele`<br>with `ele = 0.0` | `false` | - | - | pass: false _(CQL2-JSON)_ |
+| sel267-is-not-null-zero | `ele is not null`<br>with `ele = 0` | `true` | - | - | pass: true _(CQL2-JSON)_ |
+| sel267-false | `flag`<br>with `flag = false` | `false` | - | - | pass: false _(CQL2-JSON)_ |
+| sel267-true | `flag`<br>with `flag = true` | `true` | - | - | pass: true _(CQL2-JSON)_ |
+| sel267-empty-array | `a`<br>with `a = []` | `false` | - | - | pass: false _(CQL2-JSON)_ |
+| sel267-array | `a`<br>with `a = [0]` | `true` | - | - | pass: true _(CQL2-JSON)_ |
+| | _An array that is not empty selects, even if its only element is 0._ | | | | |
+
+### `/req/core/text-conversion`
+
+| Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
+|---|---|---|---|---|---|
+| text267-concat-integer | `concat('Road ', number)`<br>with `number = 2614` | `Road 2614` | - | - | pass: Road 2614 _(CQL2-JSON)_ |
+| | _#265's labels: `concat('Road ', number)`._ | | | | |
+| text267-whole-real | `concat('', 3.0)` | `3` | FAIL: got `'3.000000'`, draft expects exactly `3` | pass: converts to the case's CQL2-JSON | pass: 3 _(CQL2-JSON)_ |
+| text267-negative-whole-real | `concat('', -3.0)` | `-3` | FAIL: got `'-3.000000'`, draft expects exactly `-3` | pass: converts to the case's CQL2-JSON | pass: -3 _(CQL2-JSON)_ |
+| text267-real | `concat('', 2.25)` | `2.25` | FAIL: got `'2.250000'`, draft expects exactly `2.25` | pass: converts to the case's CQL2-JSON | pass: 2.25 _(CQL2-JSON)_ |
+| text267-real-shortest | `concat('', 0.1)` | `0.1` | FAIL: got `'0.100000'`, draft expects exactly `0.1` | pass: converts to the case's CQL2-JSON | pass: 0.1 _(CQL2-JSON)_ |
+| | _The shortest form that reads back as the same number, not 0.1000000000000000055511151231257827._ | | | | |
+| text267-large-real | `concat('', 1e22)` | `1e+22` | FAIL: got `'10000000000000000000000.000000'`, draft expects exactly `1e+22` | pass: converts to the case's CQL2-JSON | pass: 1e+22 _(CQL2-JSON)_ |
+| | _Outside the range of an integer, so not written out in digits. The exponent form is Python's; the draft table doesn't fix it._ | | | | |
+| text267-boolean | `concat('x', true)` | `xtrue` | FAIL: got `'x1'`, draft expects exactly `xtrue` | pass: converts to the case's CQL2-JSON | pass: xtrue _(CQL2-JSON)_ |
+| text267-array | `concat('', (1, (2, 3)))` | `1, [ 2, 3 ]` | FAIL: got `ERROR: null destination type! ERROR: null destination type! ERROR: null destination type! ERROR: null destination type! ''`, draft expects exactly `1, [ 2, 3 ]` | pass: converts to the case's CQL2-JSON | pass: 1, [ 2, 3 ] _(CQL2-JSON)_ |
+| | _Brackets only around the nested array._ | | | | |
+| text267-array-null | `concat('', (1, null, 3))` | `1, <null>, 3` | FAIL: got `''`, draft expects exactly `1, <null>, 3` | pass: converts to the case's CQL2-JSON | pass: 1, <null>, 3 _(CQL2-JSON)_ |
+| text267-instance | `concat('', inst)`<br>with `inst = {"b": "x", "a": 1}` | `a: 1, b: x` | - | - | pass: a: 1, b: x _(CQL2-JSON)_ |
+| | _Members sorted by name, text not quoted._ | | | | |
+| text267-instance-nested | `concat('', inst)`<br>with `inst = {"p": [1, 2], "c": {"r": 0}}` | `c: { r: 0 }, p: [ 1, 2 ]` | - | - | pass: c: { r: 0 }, p: [ 1, 2 ] _(CQL2-JSON)_ |
+| text267-geometry | `concat('', geom)`<br>with `geom = {"type": "Point", "coordinates": [10, 60]}` | `<geometry>` | - | - | pass: <geometry> _(CQL2-JSON)_ |
+
 ### `/req/cscss/expressions`
 
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
@@ -254,6 +296,14 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 | | _Where no tuple is expected, a `-` after whitespace and before a number is a subtraction (#300)._ | | | | |
 | cscss-selector-minus-priority | `Huts[a -4 * 2 > 0] { opacity: 0.5; }` | `{op: '-', args: [{property: a}, {op: '*', args: [4, 2]}]}` | pass: {"op": "-", "args": [{"property": "a"}, {"op": "*", "args": [4, 2]}]} | pass: {"op": "-", "args": [{"property": "a"}, {"op": "*", "args": [4, 2]}]} | - |
 | | _Read as `a - 4 * 2`, with the usual priorities, not `(a - 4) * 2` (check round after round 3)._ | | | | |
+| cscss-argument-minus | `Huts { opacity: max(a -2, 4); }` | `{op: '-', args: [{property: a}, 2]}` | pass: {"op": "-", "args": [{"property": "a"}, 2]} | pass: {"op": "-", "args": [{"property": "a"}, 2]} | - |
+| | _A function argument takes no tuple, also in a value (#300)._ | | | | |
+| cscss-condition-minus | `Huts { opacity: x -4 > 0 ? 1 : 0; }` | `{op: '-', args: [{property: x}, 4]}` | FAIL: got `{}`, draft expects `{"op": "-", "args": [{"property": "x"}, 4]}` | pass: {"op": "-", "args": [{"property": "x"}, 4]} | - |
+| | _The condition of `?:` is a boolean and takes no tuple (Jérôme, #300, Dec 10)._ | | | | |
+| cscss-conditional-result-tuple | `Huts { marker: { elements: [ Dot { position: a > 0 ? 10 -...` | `{x: 10, y: -4}` | FAIL: got `{}`, draft expects `{"x": 10, "y": -4}` | FAIL: got (nothing at /stylingRules/0/symbolizer/marker/elements/0/position/args/1), draft expects `{"x": 10, "y": -4}` | - |
+| | _The results of `?:` are values, so they take tuples (#300)._ | | | | |
+| cscss-wkt-selector | `Huts[s_intersects(geom, POINT(10 -4))] { opacity: 0.5; }` | `{type: Point, coordinates: [10, -4]}` | pass: {"type": "Point", "coordinates": [10, -4]} | pass: {"type": "Point", "coordinates": [10.0, -4.0]} | - |
+| | _The coordinates of a WKT geometry are a tuple, also in a selector (#300)._ | | | | |
 
 ### `/req/functions/call-expressions`
 
@@ -268,6 +318,8 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 | | _An integer argument is accepted where the parameter is a number (#163, #164)._ | | | | |
 | fn-standard-wrong-arity | `atan2(1, 1, 1)` | `null` | pass: null | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
 | | _/req/math/atan2 takes two arguments, so three do not match the parameters and the call is NULL. Until 2026-11-17 this case was max(1, 5, 3); max and min now take one or more arguments (see math-max-several)._ | | | | |
+| text267-upper-number | `upper(2.5)` | `2.5` | unsupported: returned `null` (function or operator not recognised) | pass: converts to the case's CQL2-JSON | pass: 2.5 _(CQL2-JSON)_ |
+| | _Any value for a string parameter, converted to text. On main a number here is a type mismatch, so NULL._ | | | | |
 
 ### `/req/functions/standard-functions`
 
@@ -475,30 +527,40 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
 | textfn-concatenate | `concatenate('ab', 'cd')` | `'abcd'` | pass: 'abcd' | pass: converts to the case's CQL2-JSON | pass: abcd _(CQL2-JSON)_ |
+| text255-concat-three | `concat('a', 'b', 'c')` | `abc` | pass: 'abc' | pass: converts to the case's CQL2-JSON | pass: abc _(CQL2-JSON)_ |
+| | _Two or more arguments, as the schema already allowed (minItems 2)._ | | | | |
+| text267-concat-null | `concat('Road ', null)` | `null` | FAIL: got `'Road '`, draft expects `null` | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
+| | _As standard SQL's ||, not as PostgreSQL's CONCAT, which skips NULL._ | | | | |
 
 ### `/req/text-manipulation/format`
 
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
 | textfn-format | `format('%d items', 3)` | `'3 items'` | pass: '3 items' | pass: parses | pass: 3 items |
+| text267-format-s-number | `format('%s m', 3.0)` | `3 m` | pass: '3 m' | pass: converts to the case's CQL2-JSON | pass: 3 m _(CQL2-JSON)_ |
+| text267-format-s-array | `format('%d: %s', 2614, (1, 2))` | `2614: 1, 2` | FAIL: got `'2614: 136830335414424'`, draft expects exactly `2614: 1, 2` | pass: converts to the case's CQL2-JSON | pass: 2614: 1, 2 _(CQL2-JSON)_ |
+| | _Only the %s argument is converted; %d formats the number as printf does._ | | | | |
 
 ### `/req/text-manipulation/lower-case`
 
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
 | textfn-lower-case | `lowerCase('ABC')` | `'abc'` | pass: 'abc' | pass: converts to the case's CQL2-JSON | pass: abc _(CQL2-JSON)_ |
+| text255-lower | `lower('ABC')` | `abc` | unsupported: returned `null` (function or operator not recognised) | pass: converts to the case's CQL2-JSON | pass: abc _(CQL2-JSON)_ |
 
 ### `/req/text-manipulation/substitute`
 
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
 | textfn-substitute | `substitute('a-b-c', '-', '+')` | `'a+b+c'` | pass: 'a+b+c' | pass: converts to the case's CQL2-JSON | pass: a+b+c _(CQL2-JSON)_ |
+| text255-replace | `replace('a-b-c', '-', '+')` | `a+b+c` | unsupported: returned `null` (function or operator not recognised) | pass: converts to the case's CQL2-JSON | pass: a+b+c _(CQL2-JSON)_ |
 
 ### `/req/text-manipulation/upper-case`
 
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
 | textfn-upper-case | `upperCase('abc')` | `'ABC'` | pass: 'ABC' | pass: converts to the case's CQL2-JSON | pass: ABC _(CQL2-JSON)_ |
+| text255-upper | `upper('abc')` | `ABC` | unsupported: returned `null` (function or operator not recognised) | pass: converts to the case's CQL2-JSON | pass: ABC _(CQL2-JSON)_ |
 
 ### `/req/text-relation/contains`
 
