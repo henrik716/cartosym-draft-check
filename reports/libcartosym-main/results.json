@@ -4046,7 +4046,7 @@
   "results": {
    "libCartoSym": {
     "verdict": "FAIL",
-    "detail": "got `'2614: 139016329253016'`, draft expects exactly `2614: 1, 2`"
+    "detail": "got `'2614: 132887830352024'`, draft expects exactly `2614: 1, 2`"
    },
    "pycartosym": {
     "verdict": "pass",

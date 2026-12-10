@@ -170,16 +170,16 @@ This checks conversion only: whether each implementation writes the same JSON as
 | text255-lower | `lower('ABC')` | ok | /op: `"lower"` vs `"LOWER"` | `LOWER('ABC')` | - | yes |
 | text255-upper | `upper('abc')` | ok | /op: `"upper"` vs `"UPPER"` | `UPPER('abc')` | - | yes |
 | text255-replace | `replace('a-b-c', '-', '+')` | ok | /op: `"replace"` vs `"REPLACE"` | `REPLACE('a-b-c', '-', '+')` | - | yes |
-| text255-concat-three | `concat('a', 'b', 'c')` | error: output is not UTF-8 (invalid continuation byte at byte 22): b'{\n   "op" : "concaten`\xe3\xb4,\xde_",\n   "args" : [ "a", "b", "c" ]\n}\n' | - | - | - | - |
-| text267-concat-null | `concat('Road ', null)` | error: output is not UTF-8 (invalid start byte at byte 23): b'{\n   "op" : "concaten\x10S\x86\x94\xc5Y",\n   "args" : [ "Road ", null ]\n}\n' | - | - | - | - |
-| text267-whole-real | `concat('', 3.0)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc02/\x85}b",\n   "args" : [ "", 3.0 ]\n}\n' | - | - | - | - |
-| text267-negative-whole-real | `concat('', -3.0)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\x028\x8f\xceb",\n   "args" : [ "", -3.0 ]\n}\n' | - | - | - | - |
-| text267-real | `concat('', 2.25)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0r\x90\\n\xc4Z",\n   "args" : [ "", 2.25 ]\n}\n' | - | - | - | - |
-| text267-real-shortest | `concat('', 0.1)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\x02\xe50AX",\n   "args" : [ "", 0.1 ]\n}\n' | - | - | - | - |
-| text267-large-real | `concat('', 1e22)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0b\xb6\xb4`\\\\",\n   "args" : [ "", 1.000000e+22 ]\n}\n' | - | - | - | - |
-| text267-boolean | `concat('x', true)` | error: output is not UTF-8 (invalid start byte at byte 23): b'{\n   "op" : "concaten\x10#\x91\xac\xdaW",\n   "args" : [ "x", true ]\n}\n' | - | - | - | - |
-| text267-array | `concat('', (1, (2, 3)))` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\x92\xe4L\xec\\\\",\n   "args" : [ "", [ 1, [ 2, 3 ] ] ]\n}\n' | - | - | - | - |
-| text267-array-null | `concat('', (1, null, 3))` | error: output is not UTF-8 (invalid continuation byte at byte 25): b'{\n   "op" : "concaten\x10s\x0e0\xcbZ",\n   "args" : [ "", [ 1, null, 3 ] ]\n}\n' | - | - | - | - |
+| text255-concat-three | `concat('a', 'b', 'c')` | error: output is not UTF-8 (invalid continuation byte at byte 23): b'{\n   "op" : "concaten`\x03\xd8\xf2Ua",\n   "args" : [ "a", "b", "c" ]\n}\n' | - | - | - | - |
+| text267-concat-null | `concat('Road ', null)` | error: output is not UTF-8 (invalid continuation byte at byte 22): b'{\n   "op" : "concaten\x10\xe3\x819\xe8\\\\",\n   "args" : [ "Road ", null ]\n}\n' | - | - | - | - |
+| text267-whole-real | `concat('', 3.0)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\xd2\x13h![",\n   "args" : [ "", 3.0 ]\n}\n' | - | - | - | - |
+| text267-negative-whole-real | `concat('', -3.0)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0b\xc6\xc8\xf9V",\n   "args" : [ "", -3.0 ]\n}\n' | - | - | - | - |
+| text267-real | `concat('', 2.25)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0B#\x1f/]",\n   "args" : [ "", 2.25 ]\n}\n' | - | - | - | - |
+| text267-real-shortest | `concat('', 0.1)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0b\xdb\x1d\xfbW",\n   "args" : [ "", 0.1 ]\n}\n' | - | - | - | - |
+| text267-large-real | `concat('', 1e22)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\xa2xq\xe8c",\n   "args" : [ "", 1.000000e+22 ]\n}\n' | - | - | - | - |
+| text267-boolean | `concat('x', true)` | error: output is not UTF-8 (invalid start byte at byte 24): b'{\n   "op" : "concaten\x103K\xa8\xaa[",\n   "args" : [ "x", true ]\n}\n' | - | - | - | - |
+| text267-array | `concat('', (1, (2, 3)))` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0b",\n   "args" : [ "", [ 1, [ 2, 3 ] ] ]\n}\n' | - | - | - | - |
+| text267-array-null | `concat('', (1, null, 3))` | error: output is not UTF-8 (invalid start byte at byte 22): b'{\n   "op" : "concaten\x10\xa3\x87N\xdc_",\n   "args" : [ "", [ 1, null, 3 ] ]\n}\n' | - | - | - | - |
 | text267-upper-number | `upper(2.5)` | ok | /op: `"upper"` vs `"UPPER"` | `UPPER(2.5)` | - | yes |
 | text267-format-s-number | `format('%s m', 3.0)` | ok | same | `FORMAT('%s m', 3.0)` | - | yes |
 | text267-format-s-array | `format('%d: %s', 2614, (1, 2))` | ok | same | `FORMAT('%d: %s', 2614, (1, 2))` | - | yes |

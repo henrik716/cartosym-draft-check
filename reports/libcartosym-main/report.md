@@ -530,7 +530,7 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 |---|---|---|---|---|---|
 | textfn-format | `format('%d items', 3)` | `'3 items'` | pass: '3 items' | pass: parses | pass: 3 items |
 | text267-format-s-number | `format('%s m', 3.0)` | `3 m` | pass: '3 m' | pass: converts to the case's CQL2-JSON | pass: 3 m _(CQL2-JSON)_ |
-| text267-format-s-array | `format('%d: %s', 2614, (1, 2))` | `2614: 1, 2` | FAIL: got `'2614: 139016329253016'`, draft expects exactly `2614: 1, 2` | pass: converts to the case's CQL2-JSON | pass: 2614: 1, 2 _(CQL2-JSON)_ |
+| text267-format-s-array | `format('%d: %s', 2614, (1, 2))` | `2614: 1, 2` | FAIL: got `'2614: 132887830352024'`, draft expects exactly `2614: 1, 2` | pass: converts to the case's CQL2-JSON | pass: 2614: 1, 2 _(CQL2-JSON)_ |
 | | _Only the %s argument is converted; %d formats the number as printf does._ | | | | |
 
 ### `/req/text-manipulation/lower-case`
