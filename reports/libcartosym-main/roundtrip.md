@@ -1,6 +1,6 @@
 # Round trips through CQL2-JSON and CartoSym-JSON
 
-Generated 2026-12-09 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ f5cccf1 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0; the style examples are those of opengeospatial/cartographic-symbology at `c4610c5` (branch `main`).
+Generated 2026-12-10 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ 5b7a5f8 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0; the style examples are those of opengeospatial/cartographic-symbology at `52992cd` (branch `main`).
 
 This checks conversion only: whether each implementation writes the same JSON as the case or the example, and whether converting back and forth gives the same JSON again. It does not evaluate anything; [`report.md`](report.md) has the evaluation results. A difference from a case or an example may be in the case, the example or the implementation.
 
@@ -10,12 +10,12 @@ This checks conversion only: whether each implementation writes the same JSON as
 |---|---|---|
 | Expressions converted to CQL2-JSON (of 138) | 138 | 138 |
 | Same CQL2-JSON as the case (of the 92 cases that give one) | 88 | 91 |
-| Text → JSON → text → JSON gives the same JSON (of 138) | 137 | 135 |
+| Text → JSON → text → JSON gives the same JSON (of 138) | 135 | 135 |
 | CQL2-JSON with `\u` escapes gives the same CQL2-Text (of the 4 cases with non-ASCII text) | 4 | 4 |
-| Examples converted from CartoSym-CSS to CartoSym-JSON (of 13) | 13 | 13 |
-| Same CartoSym-JSON as the example (of 13) | 7 | 13 |
-| CSS → JSON → CSS → JSON gives the same JSON (of 13) | 12 | 6 |
-| The example's JSON → CSS → JSON gives it back (of 13) | 8 | 6 |
+| Examples converted from CartoSym-CSS to CartoSym-JSON (of 15) | 15 | 15 |
+| Same CartoSym-JSON as the example (of 15) | 8 | 11 |
+| CSS → JSON → CSS → JSON gives the same JSON (of 15) | 13 | 10 |
+| The example's JSON → CSS → JSON gives it back (of 15) | 9 | 9 |
 
 ## How they are run
 
@@ -87,8 +87,8 @@ This checks conversion only: whether each implementation writes the same JSON as
 | core-equal | `2 = 2` | ok | - | `2 = 2` | - | yes |
 | core-not-equal | `2 <> 3` | ok | - | `2 <> 3` | - | yes |
 | core-lesser-equal | `2 <= 2` | ok | - | `2 <= 2` | - | yes |
-| core-between | `5 between 1 and 10` | ok | - | `5 BETWEEN (1 AND 10)` | - | yes |
-| core-not-between | `5 not between 6 and 10` | ok | - | `5 NOT BETWEEN (6 AND 10)` | - | yes |
+| core-between | `5 between 1 and 10` | ok | - | error: Failed to parse in.cql2json as a CQL2-JSON expression | - | - |
+| core-not-between | `5 not between 6 and 10` | ok | - | error: Failed to parse in.cql2json as a CQL2-JSON expression | - | - |
 | core-in | `2 in (1, 2, 3)` | ok | - | `2 IN (1, 2, 3)` | - | yes |
 | core-not-in | `4 not in (1, 2, 3)` | ok | - | `4 NOT IN (1, 2, 3)` | - | yes |
 | core-is-null | `null is null` | ok | - | `null IS null` | - | yes |
@@ -318,33 +318,37 @@ This checks conversion only: whether each implementation writes the same JSON as
 | Example | CSS to JSON | Same as the example's JSON | CSS → JSON → CSS → JSON stable | Example's JSON → CSS → JSON |
 |---|---|---|---|---|
 | 1-core | ok | same | yes | yes |
-| 2-vector-polygon | ok | /stylingRules/0/nestedRules/0/nestedRules/3/nestedRules/0/symbolizer/marker/elements: `[{"index": 1, "value": {"type": "Image", "image...` vs `{"index": 1, "value": {"type": "Image", "alphaT...` | yes | back to CartoSym-JSON: error: Failed to parse in.cscss as CartoSym-CSS style |
-| 3-vector-line | ok | same | yes | yes |
-| 4-vector-point | ok | /stylingRules/0/nestedRules/0/nestedRules/0/nestedRules/0/symbolizer/marker/elements: `[{"index": 2, "value": {"type": "Text", "positi...` vs `{"index": 2, "value": {"type": "Text", "alignme...` | yes | back to CartoSym-JSON: error: Failed to parse in.cscss as CartoSym-CSS style |
+| 2-vector-polygon | ok | /stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/elements/0/position: `{"x": 20.0, "y": 0.0}` vs `[20, 0]` | /stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/placement: missing | /stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/elements/0/position: `{"x": 20.0, "y": 0.0}` vs `[20.0, 0.0]` |
+| 3-vector-line | ok | /stylingRules/0/nestedRules/0/nestedRules/4/symbolizer/marker/placement/at/0: `"vertices"` vs `{"property": "vertices"}` | /stylingRules/0/nestedRules/0/nestedRules/4/symbolizer/marker/placement: missing | /stylingRules/0/nestedRules/0/nestedRules/4/symbolizer/marker/placement: missing |
+| 4-vector-point | ok | /stylingRules/0/nestedRules/0/nestedRules/0/nestedRules/0/symbolizer/marker/elements/0/value/position: `{"x": 12.0, "y": 0.0}` vs `[12, 0]` | yes | /stylingRules/0/nestedRules/0/nestedRules/0/nestedRules/0/symbolizer/marker/elements/0/value/position: `{"x": 12.0, "y": 0.0}` vs `[12.0, 0.0]` |
 | 5-coverage-dem | ok | same | yes | yes |
 | 6-coverage-sentinel2 | ok | same | yes | yes |
 | 7-coverage-ndvi | ok | same | yes | yes |
 | 8-coverage-hillshading | ok | same | yes | yes |
 | 9-coverage-hillshading-opacity | ok | same | yes | yes |
-| 10-natural_earth_economies | ok | /metadata/description: `"This style is used to draw the economic status...` vs `"This style is used to draw the economic status...` | yes | yes |
-| 10-protected-areas | ok | /metadata/description: `"This style is used to draw the protected areas...` vs `"This style is used to draw the protected areas...` | /stylingRules/0/nestedRules/0/symbolizer/label/placement: missing | /stylingRules/0/nestedRules/0/symbolizer/label/placement: missing |
-| 11-natural_earth_continents | ok | /stylingRules/5/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": -4.0}` vs `[10, -4]` | yes | /stylingRules/5/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": -4.0}` vs `[10.0, -4.0]` |
-| 11-rondane-overview | ok | /stylingRules/2/symbolizer/colorMap/0/1: `"#e4f4f7"` vs `[228, 244, 247]` | yes | /stylingRules/7/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": 4.0}` vs `[10.0, 4.0]` |
+| 14-coverage-rem | ok | /stylingRules/0/symbolizer/colorMap/0/1: `"#32127a"` vs `[50, 18, 122]` | yes | yes |
+| gallery/feature-passes | ok | /stylingRules/0/nestedRules/0/symbolizer/stroke/casing/cap: `"butt"` vs `{"property": "butt"}` | yes | /stylingRules/0/nestedRules/5/selector/args/0/args/0/args/0/property: added (`"feature.pass"`) |
+| gallery/natural-earth | ok | /stylingRules/6/nestedRules/0/symbolizer/label/elements/2/position: missing | yes | /stylingRules/6/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": -4.0}` vs `[10.0, -4.0]` |
+| gallery/protected-areas | ok | same | yes | yes |
+| gallery/rondane-overview | ok | /stylingRules/2/symbolizer/colorMap/0/1: `"#e4f4f7"` vs `[228, 244, 247]` | yes | /stylingRules/7/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": 4.0}` vs `[10.0, 4.0]` |
+| gallery/visualization-passes | ok | same | yes | yes |
 
 ### pycartosym
 
 | Example | CSS to JSON | Same as the example's JSON | CSS → JSON → CSS → JSON stable | Example's JSON → CSS → JSON |
 |---|---|---|---|---|
 | 1-core | ok | same | yes | yes |
-| 2-vector-polygon | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
-| 3-vector-line | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
+| 2-vector-polygon | ok | /stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/placement: missing | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
+| 3-vector-line | ok | /stylingRules/0/nestedRules/0/nestedRules/4/symbolizer/marker/placement: missing | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
 | 4-vector-point | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'sysId': 'dataLayer.featuresGeometryDimension'} is not valid under any of the given schemas |
 | 5-coverage-dem | ok | same | yes | yes |
 | 6-coverage-sentinel2 | ok | same | yes | yes |
 | 7-coverage-ndvi | ok | same | yes | yes |
 | 8-coverage-hillshading | ok | same | yes | yes |
 | 9-coverage-hillshading-opacity | ok | same | yes | yes |
-| 10-natural_earth_economies | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8} is not valid under any of the given schemas |
-| 10-protected-areas | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8.5} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8.5} is not valid under any of the given schemas |
-| 11-natural_earth_continents | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 12} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 12} is not valid under any of the given schemas |
-| 11-rondane-overview | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas |
+| 14-coverage-rem | ok | same | yes | yes |
+| gallery/feature-passes | ok | /stylingRules/0/nestedRules/0/symbolizer/stroke/casing/cap: missing | yes | to CartoSym-CSS: error: error: in.cs.json: conversion failed: 20 validation errors for Style |
+| gallery/natural-earth | ok | same | yes | yes |
+| gallery/protected-areas | ok | /metadata/description: `"This style is used to draw the protected areas...` vs `"This style is used to draw the protected areas...` | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8.5} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8.5} is not valid under any of the given schemas |
+| gallery/rondane-overview | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas |
+| gallery/visualization-passes | ok | same | yes | yes |
