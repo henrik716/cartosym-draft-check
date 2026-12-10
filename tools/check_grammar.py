@@ -142,8 +142,8 @@ def check(parse, case: dict) -> str | None:
     if errors:
         return f"rejected: {errors[0]}"
     # Since spec d0211d6 a name is the rule `identifier` (IDENTIFIER or UNIT): `(expCall (identifier max) ...`.
-    # The cases name rules as before, `expCall max`, so unwrap it.
-    rules = re.sub(r"\(identifier ([^()\s]+)\)", r"\1", rules)
+    # The cases name rules as before, `expCall max`, so unwrap it; also `functionName` (spec #300 follow-up).
+    rules = re.sub(r"\((?:identifier|functionName) ([^()\s]+)\)", r"\1", rules)
     if "rule" in case and f"({case['rule']}" not in rules:
         return f"no ({case['rule']} in the parse tree"
     if "no_rule" in case and f"({case['no_rule']}" in rules:

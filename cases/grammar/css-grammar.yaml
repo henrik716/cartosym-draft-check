@@ -65,10 +65,11 @@
 - {style: "{ marker: { elements: [ Dot { size: 5 } ] }; }\n", expect: accepted, rule: "expInstance Dot"}
 
 # --- A '-' directly before a number (issue #173, point 2) ---------------------
-# After whitespace, `-4` is a negative number, so `10 -4` is the tuple (10, -4); with a space after the '-',
-# or none before it, it is a subtraction. The token includes the whitespace before the '-', hence the two
-# spaces in the expected parse. On main all of these are subtractions.
-- {selector: "a = 10 -4", expect: "(a = (10  -4))", rule: "tuple"}
+# After whitespace, `-4` is a negative number, so in a value `10 -4` is the tuple (10, -4); with a space after
+# the '-', or none before it, it is a subtraction. The token includes the whitespace before the '-', hence the two
+# spaces in the expected parse. On main all of these are subtractions. In a selector `10 -4` is a subtraction
+# (Jérôme on #300, Dec 9; before the #300 follow-up it was a tuple there too).
+- {selector: "a = 10 -4", expect: "(a = (10  -4))", rule: "subtrahend", no_rule: "tuple"}
 - {style: "{ marker: { elements: [ Dot { position: 10 -4 } ] }; }\n", expect: accepted, rule: "tuple"}
 - {style: "{ marker: { elements: [ Dot { position: 10 px -4 px } ] }; }\n", expect: accepted, rule: "tuple"}
 - {selector: "a = 10 - 4", expect: "(a = (10 - 4))"}
@@ -85,7 +86,7 @@
 - {selector: "a = +4", expect: "(a = (+ 4))", rule: "expConstant + 4"}
 - {selector: "a =-4 px", expect: "(a = (- 4 px))", rule: "expConstant - 4 px"}
 - {selector: "a = -x", expect: "(a = (- x))", rule: "expression (unaryArithmeticOperator -)", note: "Only a number takes the sign; -x stays an operation."}
-- {selector: "a = 10-4", expect: "(a = (10 - 4))", rule: "expression (expression (idOrConstant (expConstant 10))) (arithmeticOperatorAdd -)", note: "Still a subtraction."}
+- {selector: "a = 10-4", expect: "(a = (10 - 4))", rule: "expression (expression (operand (idOrConstant (expConstant 10)))) (arithmeticOperatorAdd -)", note: "Still a subtraction."}
 - {selector: "a = x-1", expect: "(a = (x - 1))", note: "Still a subtraction."}
 # --- Negation below ^ (issue #199, in PR #259) ---------------------------------
 # Before Dec 4 the unary minus came before ^, so `-a ^ 2` was `(-a) ^ 2`.
@@ -101,10 +102,12 @@
 - {selector: "a=-2^2", expect: "(a = ((- 2) ^ 2))", rule: "expConstant - 2"}
 # The sign of a tuple's first element: on main and before Dec 3, `-4 2` with no whitespace before the '-' was
 # the unary minus applied to the whole tuple, -(4 2).
-- {selector: "a =-4 2", expect: "(a = ((- 4) 2))", rule: "tuple (tupleElement (idOrConstant (expConstant - 4)"}
+- {selector: "a =-4 2", expect: rejected, note: "No tuple in a selector (#300 follow-up); in a value, see below."}
+- {style: "{ opacity:-4 2; }\n", expect: accepted, rule: "tuple (tupleElement (idOrConstant (expConstant - 4)"}
 - {style: "{ marker: { elements: [ Dot { position:-4 2 } ] }; }\n", expect: accepted, rule: "tuple (tupleElement (idOrConstant (expConstant - 4)"}
 - {style: "{ marker: { elements: [ Dot { position: -4 2 } ] }; }\n", expect: accepted, rule: "tuple (tupleElement (idOrConstant (expConstant  -4)"}
-- {selector: "a = -x 2", expect: "(a = (- (x 2)))", note: "A sign before an identifier applies to the whole tuple, as before."}
+- {selector: "a = -x 2", expect: rejected, note: "No tuple in a selector (#300 follow-up)."}
+- {style: "{ opacity: -x 2; }\n", expect: accepted, rule: "value (unaryArithmeticOperator -) (value (tuple", note: "A sign before an identifier applies to the whole tuple, as before."}
 
 # --- `+` only as the sign of a number (spec #259, Jérôme, Dec 3) -------------------------------------
 # As in CQL2 (`sign = "+" | "-"`), `+1` is a number; there is no unary `+` operation. On main `+x` and `+(1)` are accepted.
@@ -117,8 +120,9 @@
 - {selector: "a = -(1)", expect: accepted}
 
 # --- Variables as tuple elements (spec #259, Jérôme, Dec 3) ------------------------------------------
-# `variable` comes before `tuple` in `expression`, so that `@x - 4` is a subtraction, as `x - 4` is.
-# On main `@dx -4` and `@x 2` are rejected.
+# `variable` comes before `tuple` in `value`, so that `@x - 4` is a subtraction, as `x - 4` is.
+# On main `@dx -4` and `@x 2` are rejected. In a selector, `x -4` and `@x -4` are subtractions and `@x 2`
+# is an error (#300 follow-up).
 - {style: "{ marker: { elements: [ Dot { position: @dx @dy } ] }; }
 ", expect: accepted, rule: "tuple (tupleElement (variable @ dx)) (tupleElement (variable @ dy))"}
 - {style: "{ marker: { elements: [ Dot { position: @dx -4 } ] }; }
@@ -126,9 +130,10 @@
 - {selector: "a = @x", expect: accepted}
 - {selector: "a = @x - 4", expect: "(a = ((@ x) - 4))"}
 - {selector: "a = @x-4", expect: "(a = ((@ x) - 4))"}
-- {selector: "a = x -4", expect: accepted, rule: "tuple"}
-- {selector: "a = @x -4", expect: accepted, rule: "tuple"}
-- {selector: "a = @x 2", expect: accepted, rule: "tuple (tupleElement (variable @ x))"}
+- {selector: "a = x -4", expect: "(a = (x  -4))", rule: "subtrahend"}
+- {selector: "a = @x -4", expect: "(a = ((@ x)  -4))", rule: "subtrahend"}
+- {selector: "a = @x 2", expect: rejected}
+- {style: "{ opacity: @x 2; }\n", expect: accepted, rule: "tuple (tupleElement (variable @ x))"}
 
 # --- Parentheses: grouping or array (spec #277) ---------------------------------------------------
 # `LPAR expression RPAR` comes before `expArray` in `expression` and `betweenBound`, so that an expression
@@ -158,6 +163,40 @@
 # `(-2) ^ 2` in the parse tree; clause 16 makes it -4.
 - {selector: "a = - 1", expect: "(a = (- 1))", rule: "expConstant - 1"}
 - {selector: "a = - 2 ^ 2", expect: "(a = ((- 2) ^ 2))", rule: "expConstant - 2"}
+
+# --- Tuples in a value only (Jérôme on #300, Dec 9, 18:55 UTC) -------------------------------------
+# A property value and the coordinates of a WKT geometry accept tuples, also in the arrays, parentheses and
+# instances in them; a selector, a function argument and an index don't. There, a `-` after whitespace and
+# directly before a number, after an operand, is a subtraction with the usual priorities, as in CQL2-Text.
+- {selector: "a -4 > 0", expect: "((a  -4) > 0)", rule: "subtrahend"}
+- {selector: "a = x -4 * 2", expect: accepted, rule: "subtrahend (subtrahend  -4) (arithmeticOperatorMul *)", note: "a - (4 * 2)"}
+- {selector: "a = x -4 / 2 / 2 + 1", expect: accepted, rule: "subtrahend (subtrahend (subtrahend  -4) (arithmeticOperatorMul /)", note: "a - ((4 / 2) / 2), then + 1"}
+- {selector: "a = x -4 ^ 2 ^ 3", expect: accepted, rule: "factor (operand (idOrConstant (expConstant 2))) (arithmeticOperatorExp ^)", note: "^ groups to the right"}
+- {selector: "a = 1 * x -4", expect: "(a = ((1 * x)  -4))", rule: "subtrahend"}
+- {selector: "a between 1 -2 and 3", expect: accepted, rule: "subtrahend"}
+- {selector: "a = max(b -2, 4)", expect: accepted, rule: "subtrahend", no_rule: "tuple"}
+- {selector: "a = f(1 2)", expect: rejected}
+- {selector: "a = f(1 -4)", expect: accepted, rule: "subtrahend", no_rule: "tuple", note: "A member without a name in parentheses is an argument."}
+- {selector: "a = UnitPoint(x: 10 -4)", expect: accepted, rule: "tuple", note: "A named member is a value."}
+- {style: "{ marker: { elements: [ Dot { position: UnitPoint(x: 50 pc; y: -50 pc;) } ] }; }\n", expect: accepted, rule: "expInstance UnitPoint"}
+- {selector: "a = x[b -1]", expect: accepted, rule: "subtrahend"}
+- {selector: "a = 1 2", expect: rejected}
+- {selector: "a = POINT(10 -4)", expect: accepted, rule: "tuple"}
+- {selector: "a = POINT(10 -4)", expect: accepted, rule: "expInstance POINT"}
+- {selector: "a = point(10 -4)", expect: accepted, rule: "tuple"}
+- {selector: "s_intersects(geom, POLYGON((0 -40, 10 -40, 10 -50, 0 -40)))", expect: accepted, rule: "tuple"}
+- {selector: "s_intersects(geom, BBOX(-10, -10, 10, 10))", expect: accepted, rule: "expInstance BBOX"}
+- {selector: "point = 1", expect: "(point = 1)", note: "A WKT type is still an identifier without parentheses."}
+- {style: "{ marker: { elements: [ Point { position: 1 2 } ] }; }\n", expect: accepted, rule: "expInstance Point"}
+- {selector: "a = Foo { b: 10 -4 }", expect: accepted, rule: "tuple", note: "The members of an instance are values."}
+- {style: "{ marker: { elements: [ Dot { size: max(a -2, 4) } ] }; }\n", expect: accepted, rule: "subtrahend", no_rule: "tuple"}
+- {style: "{ marker: { elements: [ Dot { position: a[b -1] } ] }; }\n", expect: accepted, rule: "subtrahend"}
+- {style: "{ marker: { elements: [ Dot { position: (10 -4) } ] }; }\n", expect: accepted, rule: "tuple", no_rule: "subtrahend"}
+- {style: "{ marker: { elements: [ Dot { size: 4 -3 } ] }; }\n", expect: accepted, rule: "tuple", note: "A tuple, which the model then rejects (Jérôme)."}
+- {style: "{ colorMap: [ -10 0 0 255, 10 255 0 0 ]; }\n", expect: accepted, rule: "tuple", no_rule: "subtrahend"}
+- {style: "{ opacity: x -4 > 0 ? 1 : 0; }\n", expect: accepted, rule: "tuple", no_rule: "subtrahend"}
+- {style: "{ opacity: 10 - 4; }\n", expect: accepted, no_rule: "tuple"}
+- {style: "@p = 10 -4;\n{ opacity: 1; }\n", expect: accepted, rule: "tuple"}
 
 # --- Variables after styling rules, variable controls (spec #273, #276) --------------------------------
 # One value per variable, the one set last in the expanded sheet (Jérôme, #273, Nov 29), so a theme's
