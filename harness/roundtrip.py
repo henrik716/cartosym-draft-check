@@ -55,7 +55,14 @@ def _canif_convert(src: str, src_ext: str, dst_ext: str) -> adapters.Outcome:
         return result
     if not out.exists():
         return adapters.Outcome("error", detail=result.value or "no output file")
-    return adapters.Outcome("ok", value=out.read_text(encoding="utf-8"), detail=result.value or "")
+    raw = out.read_bytes()
+    try:
+        value = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        # A finding about the output, not a reason to stop the run (CI, 2026-12-10: byte 0xd3 in a .cql2json).
+        return adapters.Outcome("error", detail=f"output is not UTF-8 ({exc.reason} at byte {exc.start}): "
+                                                f"{raw[:80]!r}")
+    return adapters.Outcome("ok", value=value, detail=result.value or "")
 
 
 def _py_expr(src: str, src_ext: str, dst_ext: str) -> adapters.Outcome:

@@ -59,7 +59,7 @@ def _canif(*args: str) -> Outcome:
     exe = Path(CS_CANIF) if CS_CANIF else SITE / "cartosym" / "bin" / "cs-canif.exe"
     try:
         proc = subprocess.run(
-            [str(exe), *args], capture_output=True, text=True,
+            [str(exe), *args], capture_output=True, text=True, encoding="utf-8", errors="backslashreplace",
             env=_canif_env(), timeout=30,
         )
     except subprocess.TimeoutExpired:
