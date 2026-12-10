@@ -1,0 +1,60 @@
+# Values where a string is expected, and selectors that are not booleans: spec #267, as settled with Jérôme
+# on Dec 1 (Henrik's 11:34 UTC comment), and the #255 names (`lower`, `upper`, `concat`, `replace`). Spec
+# branch `text-functions`, not merged: the cases give the draft renderer the Options that switch the proposed
+# behavior on (`text_values: as-text`, `selector_values: falsy`); its default is still `main`'s.
+# `exact`: the printed result must be the expected text, so `3.0` does not pass for `3` and `xTrue` does not
+# pass for `xtrue`.
+
+# --- #255 names (clause 15) ----------------------------------------------------------------------------
+- {id: text255-lower, requirement: /req/text-manipulation/lower-case, kind: expression, input: "lower('ABC')", json: {op: lower, args: [ABC]}, expect: abc, exact: true}
+- {id: text255-upper, requirement: /req/text-manipulation/upper-case, kind: expression, input: "upper('abc')", json: {op: upper, args: [abc]}, expect: ABC, exact: true}
+- {id: text255-replace, requirement: /req/text-manipulation/substitute, kind: expression, input: "replace('a-b-c', '-', '+')", json: {op: replace, args: [a-b-c, "-", "+"]}, expect: a+b+c, exact: true}
+- {id: text255-concat-three, requirement: /req/text-manipulation/concatenate, kind: expression, input: "concat('a', 'b', 'c')", json: {op: concat, args: [a, b, c]}, expect: abc, exact: true,
+   note: "Two or more arguments, as the schema already allowed (minItems 2)."}
+
+# --- NULL in concat (/req/text-manipulation/concatenate) -----------------------------------------------
+- {id: text267-concat-null, requirement: /req/text-manipulation/concatenate, kind: expression, input: "concat('Road ', null)", json: {op: concat, args: ["Road ", null]}, expect: "null",
+   options: {text_values: as-text}, note: "As standard SQL's ||, not as PostgreSQL's CONCAT, which skips NULL."}
+
+# --- Values as text (/req/core/text-conversion, table-values-as-text) -------------------------------
+- {id: text267-concat-integer, requirement: /req/core/text-conversion, kind: expression, input: "concat('Road ', number)", json: {op: concat, args: ["Road ", {property: number}]}, properties: {number: 2614}, draft_only: true, expect: "Road 2614", exact: true,
+   options: {text_values: as-text}, note: "#265's labels: `concat('Road ', number)`."}
+- {id: text267-whole-real, requirement: /req/core/text-conversion, kind: expression, input: "concat('', 3.0)", json: {op: concat, args: ["", 3.0]}, expect: "3", exact: true, options: {text_values: as-text}}
+- {id: text267-negative-whole-real, requirement: /req/core/text-conversion, kind: expression, input: "concat('', -3.0)", json: {op: concat, args: ["", -3.0]}, expect: "-3", exact: true, options: {text_values: as-text}}
+- {id: text267-real, requirement: /req/core/text-conversion, kind: expression, input: "concat('', 2.25)", json: {op: concat, args: ["", 2.25]}, expect: "2.25", exact: true, options: {text_values: as-text}}
+- {id: text267-real-shortest, requirement: /req/core/text-conversion, kind: expression, input: "concat('', 0.1)", json: {op: concat, args: ["", 0.1]}, expect: "0.1", exact: true, options: {text_values: as-text},
+   note: "The shortest form that reads back as the same number, not 0.1000000000000000055511151231257827."}
+- {id: text267-large-real, requirement: /req/core/text-conversion, kind: expression, input: "concat('', 1e22)", json: {op: concat, args: ["", 1.0e+22]}, expect: "1e+22", exact: true, options: {text_values: as-text},
+   note: "Outside the range of an integer, so not written out in digits. The exponent form is Python's; the draft table doesn't fix it."}
+- {id: text267-boolean, requirement: /req/core/text-conversion, kind: expression, input: "concat('x', true)", json: {op: concat, args: [x, true]}, expect: xtrue, exact: true, options: {text_values: as-text}}
+- {id: text267-array, requirement: /req/core/text-conversion, kind: expression, input: "concat('', (1, (2, 3)))", json: {op: concat, args: ["", [1, [2, 3]]]}, expect: "1, [ 2, 3 ]", exact: true, options: {text_values: as-text},
+   note: "Brackets only around the nested array."}
+- {id: text267-array-null, requirement: /req/core/text-conversion, kind: expression, input: "concat('', (1, null, 3))", json: {op: concat, args: ["", [1, null, 3]]}, expect: "1, <null>, 3", exact: true, options: {text_values: as-text}}
+- {id: text267-instance, requirement: /req/core/text-conversion, kind: expression, input: "concat('', inst)", json: {op: concat, args: ["", {property: inst}]}, properties: {inst: {b: x, a: 1}}, draft_only: true, expect: "a: 1, b: x", exact: true,
+   options: {text_values: as-text}, note: "Members sorted by name, text not quoted."}
+- {id: text267-instance-nested, requirement: /req/core/text-conversion, kind: expression, input: "concat('', inst)", json: {op: concat, args: ["", {property: inst}]}, properties: {inst: {p: [1, 2], c: {r: 0}}}, draft_only: true, expect: "c: { r: 0 }, p: [ 1, 2 ]", exact: true,
+   options: {text_values: as-text}}
+- {id: text267-geometry, requirement: /req/core/text-conversion, kind: expression, input: "concat('', geom)", json: {op: concat, args: ["", {property: geom}]}, properties: {geom: {type: Point, coordinates: [10, 60]}}, draft_only: true, expect: "<geometry>", exact: true,
+   options: {text_values: as-text}}
+- {id: text267-upper-number, requirement: /req/functions/call-expressions, kind: expression, input: "upper(2.5)", json: {op: upper, args: [2.5]}, expect: "2.5", exact: true, options: {text_values: as-text},
+   note: "Any value for a string parameter, converted to text. On main a number here is a type mismatch, so NULL."}
+- {id: text267-format-s-number, requirement: /req/text-manipulation/format, kind: expression, input: "format('%s m', 3.0)", json: {op: format, args: ["%s m", 3.0]}, expect: "3 m", exact: true, options: {text_values: as-text}}
+- {id: text267-format-s-array, requirement: /req/text-manipulation/format, kind: expression, input: "format('%d: %s', 2614, (1, 2))", json: {op: format, args: ["%d: %s", 2614, [1, 2]]}, expect: "2614: 1, 2", exact: true,
+   options: {text_values: as-text}, note: "Only the %s argument is converted; %d formats the number as printf does."}
+
+# --- Selectors that are not booleans (/req/core/selector) ---------------------------------------------
+# NULL, false, 0, the empty string and an empty array do not select; any other value does.
+- {id: sel267-text, requirement: /req/core/selector, kind: selector, input: "name", json: {property: name}, properties: {name: Rondane}, expect: "true", options: {selector_values: falsy}}
+- {id: sel267-empty-text, requirement: /req/core/selector, kind: selector, input: "name", json: {property: name}, properties: {name: ""}, expect: "false", options: {selector_values: falsy}}
+- {id: sel267-null, requirement: /req/core/selector, kind: selector, input: "name", json: {property: name}, properties: {}, expect: "false", options: {selector_values: falsy}}
+- {id: sel267-number, requirement: /req/core/selector, kind: selector, input: "ele", json: {property: ele}, properties: {ele: 2178}, expect: "true", options: {selector_values: falsy}}
+- {id: sel267-zero, requirement: /req/core/selector, kind: selector, input: "ele", json: {property: ele}, properties: {ele: 0}, expect: "false", options: {selector_values: falsy},
+   note: "Why the NOTE recommends `[ele is not null]` for numbers."}
+- {id: sel267-zero-real, requirement: /req/core/selector, kind: selector, input: "ele", json: {property: ele}, properties: {ele: 0.0}, expect: "false", options: {selector_values: falsy}}
+- {id: sel267-is-not-null-zero, requirement: /req/core/selector, kind: selector, input: "ele is not null", json: {op: not, args: [{op: isNull, args: [{property: ele}]}]}, properties: {ele: 0}, expect: "true",
+   options: {selector_values: falsy}}
+- {id: sel267-false, requirement: /req/core/selector, kind: selector, input: "flag", json: {property: flag}, properties: {flag: false}, expect: "false", options: {selector_values: falsy}}
+- {id: sel267-true, requirement: /req/core/selector, kind: selector, input: "flag", json: {property: flag}, properties: {flag: true}, expect: "true", options: {selector_values: falsy}}
+- {id: sel267-empty-array, requirement: /req/core/selector, kind: selector, input: "a", json: {property: a}, properties: {a: []}, expect: "false", options: {selector_values: falsy}}
+- {id: sel267-array, requirement: /req/core/selector, kind: selector, input: "a", json: {property: a}, properties: {a: [0]}, expect: "true", options: {selector_values: falsy},
+   note: "An array that is not empty selects, even if its only element is 0."}

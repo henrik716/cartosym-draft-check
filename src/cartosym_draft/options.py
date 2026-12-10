@@ -88,6 +88,18 @@ class Options:
     # "integer-if-both-integers" follows libCartoSym.
     division: str = "real"
 
+    # Values where a string is expected, as proposed for #267 (spec branch `text-functions`). "main": Python's
+    # own str() for a Text's `text` and in `concatenate` (`2614.0`, `True`), the other text functions give NULL
+    # for an argument that is not a string, and a NULL `text` draws nothing. "as-text": the proposed
+    # table-values-as-text (/req/core/text-conversion): whole numbers without a decimal point, the shortest
+    # form for other numbers, `true`/`false`, arrays and instances unquoted, instance members sorted by name,
+    # `[ ]`/`{ }` only around nested ones, `<geometry>`, `<null>` inside them; the same for the `string`
+    # parameters of the text functions and for `%s` in `format`; and a NULL `text` shows `<null>`.
+    text_values: str = "main"
+    # /req/core/selector: "true-only" selects a feature only for `true` (main); "falsy", as proposed for #267,
+    # for any value other than NULL, `false`, 0, the empty string and an empty array, so `[name]` works.
+    selector_values: str = "true-only"
+
     # /req/stipples/ratio, /req/dot-patterns/*: how the dots look (#84).
     # "fill-1px": 1 px squares in the fill color; "dot-defaults": the Dot
     # class defaults (white, 10 px).

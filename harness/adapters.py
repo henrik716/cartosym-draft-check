@@ -176,13 +176,18 @@ def _format(value) -> str:
 
 
 def draft_eval(expression: str, json_expr=None, properties: dict | None = None, variables: dict | None = None,
-               definitions: dict | None = None, system: dict | None = None) -> Outcome:
+               definitions: dict | None = None, system: dict | None = None, options: dict | None = None,
+               selector: bool = False) -> Outcome:
     """Evaluate with the draft renderer (cartosym_draft, in this repository).
 
     Uses the case's CQL2-JSON when given, so the result does not depend on
     pycartosym's parser; otherwise converts the CQL2-Text with pycartosym.
+    `options`: Options fields for this case, e.g. a behavior proposed in an open
+    PR. `selector`: whether the expression, as a StylingRule `selector`, selects
+    the feature (true or false), instead of its value.
     """
-    from cartosym_draft.evaluate import Context, EvaluationError, evaluate
+    from cartosym_draft.evaluate import Context, EvaluationError, evaluate, matches_selector
+    from cartosym_draft.options import Options
     if json_expr is not None:
         expr = json_expr
     else:
@@ -193,7 +198,9 @@ def draft_eval(expression: str, json_expr=None, properties: dict | None = None, 
             return Outcome("unsupported", detail=f"does not parse: {type(exc).__name__}: {exc}")
     try:
         ctx = Context(properties=properties or {}, system=system or {}, variables=variables or {},
-                      definitions=definitions or {})
+                      definitions=definitions or {}, options=Options(**(options or {})))
+        if selector:
+            return Outcome("ok", value=_format(matches_selector(expr, ctx)))
         return Outcome("ok", value=_format(evaluate(expr, ctx)))
     except EvaluationError as exc:
         return Outcome("ok", value="<invalid>", detail=str(exc))

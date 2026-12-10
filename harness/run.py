@@ -39,7 +39,10 @@ def _same(actual: str, expected) -> bool:
 
 
 def _verdict(outcome: adapters.Outcome, expected, exact: bool = False) -> tuple[str, str]:
-    """`exact`: the printed value must be the expected text, so `3.0` does not pass for an expected integer `3`."""
+    """`exact`: the printed value must be the expected text, so `3.0` does not pass for an expected integer `3`.
+
+    Quotes around text are still ignored, as libCartoSym prints strings as 'abc'.
+    """
     if outcome.status == "crash":
         return CRASH, outcome.detail
     if outcome.status == "unsupported":
@@ -49,7 +52,7 @@ def _verdict(outcome: adapters.Outcome, expected, exact: bool = False) -> tuple[
     if outcome.value.strip() == "null" and str(expected).strip().lower() != "null":
         return UNSUPPORTED, "returned `null` (function or operator not recognised)"
     if exact:
-        if outcome.value.strip() == str(expected).strip():
+        if outcome.value.strip().strip("'") == str(expected).strip():
             return PASS, outcome.value
         return FAIL, f"got `{outcome.value}`, draft expects exactly `{expected}`"
     if _same(outcome.value, expected):
@@ -118,14 +121,16 @@ def run_case(case: dict) -> dict[str, tuple[str, str]]:
     kind, expected = case["kind"], case["expect"]
     exact = bool(case.get("exact"))
     results = {}
-    if kind == "expression":
-        if not case.get("draft_only"):
+    if kind in ("expression", "selector"):
+        # A `selector` case: whether the expression, as a StylingRule selector, selects the feature. Only the
+        # draft renderer runs those.
+        if not case.get("draft_only") and kind == "expression":
             results["libCartoSym"] = _verdict(adapters.libcartosym_eval(case.get("libcartosym_input", case["input"])),
                                               expected, exact)
             results["pycartosym"] = _pycartosym_verdict(case)
         results["draft renderer"] = _verdict(adapters.draft_eval(
             case["input"], case.get("json"), case.get("properties"), case.get("variables"), case.get("definitions"),
-            case.get("system")),
+            case.get("system"), case.get("options"), selector=kind == "selector"),
             expected, exact)
     elif kind == "style" and case.get("csjson"):
         # Converted to CartoSym-JSON, the value at `csjson.at` must be `csjson.expect` (e.g. a point for #173).
@@ -200,6 +205,15 @@ def main(paths: list[str]) -> int:
         f"- **Draft renderer only** ({n_draft_only} cases): cases that need such values. The harness does not pass "
         "them to `cs-canif` or pycartosym, so those columns show `-`.",
     ]
+    n_options = sum(1 for c in cases if c.get("options"))
+    n_selector = sum(1 for c in cases if c.get("kind") == "selector")
+    if n_options:
+        lines.append(f"- **Proposed behavior** ({n_options} cases): cases for an open spec PR give the draft renderer's "
+                     "`Options` that switch it on (e.g. `text_values: as-text` for #267); the other columns run as "
+                     "usual.")
+    if n_selector:
+        lines.append(f"- **Selectors** ({n_selector} cases, draft renderer only): whether the expression, as a "
+                     "StylingRule `selector`, selects the feature (`cartosym_draft.evaluate.matches_selector`).")
     if n_style:
         lines.append(f"- **Styles** ({n_style} cases): libCartoSym converts them with `cs-canif convert style.cscss "
                      "style-out.cscss` (valid if it converts); pycartosym checks them with `cartosym validate`. "
@@ -241,7 +255,7 @@ def main(paths: list[str]) -> int:
 
     results_json = {case["id"]: {"requirement": req, "input": case["input"], "expect": case["expect"],
                                  **{k: case[k] for k in ("json", "libcartosym_input", "properties", "system", "definitions",
-                                                         "variables", "draft_only") if k in case},
+                                                         "variables", "draft_only", "options") if k in case},
                                  "results": {impl: {"verdict": v, "detail": d.replace(LOCAL_WORK, "work/")}
                                              for impl, (v, d) in results.items()}}
                     for req, rows in by_req.items() for case, results in rows}

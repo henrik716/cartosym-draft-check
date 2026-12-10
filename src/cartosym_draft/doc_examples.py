@@ -1391,6 +1391,10 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--feature-pass-order", choices=["per-element", "whole-feature", "whole-feature-per-zorder"],
                     help="how feature passes are ordered (Options.feature_pass_order); whole-feature-per-zorder for "
                          "a spec with the drawing order of #304 (agreed on #233, Dec 9)")
+    ap.add_argument("--text-values", choices=["main", "as-text"],
+                    help="values where a string is expected (Options.text_values); as-text for a spec with #267")
+    ap.add_argument("--selector-values", choices=["true-only", "falsy"],
+                    help="which selector values select (Options.selector_values); falsy for a spec with #267")
     ap.add_argument("names", nargs="*")
     args = ap.parse_args(argv)
     global DRAFT
@@ -1402,6 +1406,10 @@ def main(argv: list[str]) -> int:
             _marker_at_points()
     if args.feature_pass_order:
         DRAFT = DRAFT.with_(feature_pass_order=args.feature_pass_order)
+    if args.text_values:
+        DRAFT = DRAFT.with_(text_values=args.text_values)
+    if args.selector_values:
+        DRAFT = DRAFT.with_(selector_values=args.selector_values)
     return build(args.spec, args.names, args.extra_schema, args.kits)
 
 

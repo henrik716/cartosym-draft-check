@@ -18,7 +18,7 @@ import warnings
 from pathlib import Path
 from typing import Any
 
-from .evaluate import Context, EvaluationError, evaluate, matches_selector
+from .evaluate import Context, EvaluationError, evaluate, matches_selector, to_text
 
 DEFAULTS: dict[str, Any] = {
     "visibility": True,
@@ -129,11 +129,15 @@ def _evaluate_values(v: Any, ctx: Context, key: str | None = None) -> Any:
         if result is None and ctx.null_reports is not None:
             ctx.null_reports.append((key, ctx.properties))  # /rec/parameter-values/report-null
         if result is None:
+            if key == "text" and ctx.options.text_values == "as-text":
+                return "<null>"  # #267: the `text` row of table-parameter-values-null
             return _null_value(key)
         # An object or array literal from the style: a copy, so the Symbolizer shares nothing with the style.
         return copy.deepcopy(result) if isinstance(result, (dict, list)) else result
     if isinstance(v, dict):
         items = {k: _evaluate_values(x, ctx, k) for k, x in v.items()}
+        if ctx.options.text_values == "as-text" and items.get("text") is not None:
+            items["text"] = to_text(items["text"])  # #267: /req/core/text-conversion
         return {k: x for k, x in items.items() if x is not _DROP}
     if isinstance(v, list):
         return [_evaluate_values(x, ctx, key) for x in v]

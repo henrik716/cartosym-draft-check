@@ -141,7 +141,7 @@ _ARITY = {
     "notlike": 2,
     "a_contains": 2, "a_containedby": 2, "a_equals": 2, "a_overlaps": 2,
     "casei": 1, "caseinsensitize": 1, "accenti": 1, "accentinsensitize": 1,
-    "lowercase": 1, "lower": 1, "uppercase": 1, "upper": 1, "substitute": 3,
+    "lowercase": 1, "lower": 1, "uppercase": 1, "upper": 1, "substitute": 3, "replace": 3,
     "abs": 1, "acos": 1, "asin": 1, "atan": 1, "ceil": 1, "cos": 1, "cosh": 1, "exp": 1, "floor": 1,
     "log": 1, "log10": 1, "sin": 1, "sinh": 1, "sqrt": 1, "tan": 1, "tanh": 1, "round": 1,
     "atan2": 2, "pow": 2, "^": 2, "random": 0, "seededrandom": 2, "*": 2, "/": 2, "div": 2, "//": 2, "%": 2, "mod": 2,
@@ -160,7 +160,14 @@ _FUNCTIONS = {
     "abs", "acos", "asin", "atan", "atan2", "ceil", "cos", "cosh", "exp", "floor", "log", "log10", "max", "min",
     "pow", "random", "round", "seededrandom", "sin", "sinh", "sqrt", "tan", "tanh",
     "casei", "caseinsensitize", "accenti", "accentinsensitize", "lowercase", "lower", "uppercase", "upper",
-    "concatenate", "substitute", "format", "contains", "startswith", "endswith",
+    "concatenate", "concat", "substitute", "replace", "format", "contains", "startswith", "endswith",
+}
+
+# The functions whose parameters are all `string` (clause 15); with text_values "as-text" (#267) their
+# arguments are converted by to_text. `lower`, `upper`, `concat` and `replace` are the #255 names.
+_TEXT_PARAMETERS = {
+    "casei", "caseinsensitize", "accenti", "accentinsensitize", "lowercase", "lower", "uppercase", "upper",
+    "concatenate", "concat", "substitute", "replace", "contains", "startswith", "endswith",
 }
 
 
@@ -168,6 +175,58 @@ def _text(v: Any) -> str:
     if not isinstance(v, str):
         raise EvaluationError(f"expected text, got {v!r}")
     return v
+
+
+def _is_geometry(v: Any) -> bool:
+    return hasattr(v, "__geo_interface__") or (
+        isinstance(v, dict) and isinstance(v.get("type"), str) and ("coordinates" in v or "geometries" in v))
+
+
+def to_text(v: Any, nested: bool = False) -> str:
+    """A value as text, as proposed for #267 (table-values-as-text, /req/core/text-conversion).
+
+    Not for a NULL value as a whole: the caller decides that (`<null>` for a Text's `text`, NULL for a
+    function). Inside an array or an instance, NULL is `<null>`.
+    """
+    if v is None:
+        return "<null>"
+    if isinstance(v, str):
+        return v
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, float):
+        if math.isfinite(v) and v.is_integer() and -2 ** 63 <= v < 2 ** 63:  # in the range of an `integer`
+            return str(int(v))
+        return repr(v)  # the shortest form that reads back as the same double
+    if _is_geometry(v):
+        return "<geometry>"
+    if isinstance(v, (list, tuple)):
+        inner = ", ".join(to_text(x, True) for x in v)
+        return f"[ {inner} ]" if nested else inner
+    if isinstance(v, dict):
+        inner = ", ".join(f"{k}: {to_text(v[k], True)}" for k in sorted(v))
+        return f"{{ {inner} }}" if nested else inner
+    return str(v)
+
+
+# A printf conversion specifier: flags, width, precision, length, conversion.
+_PRINTF = re.compile(r"%[-+ #0]*(?:\*|\d+)?(?:\.(?:\*|\d+))?(?:hh|h|ll|l|L|q|j|z|t)?([diouxXeEfFgGaAcspn%])")
+
+
+def _format(fmt: str, args: list, as_text: bool) -> str:
+    """`format`; with as_text (#267), a `%s` argument that is not a string is converted by to_text."""
+    if as_text:
+        args = list(args)
+        i = 0
+        for m in _PRINTF.finditer(fmt):
+            if m.group(1) == "%":
+                continue
+            if m.group(1) == "s" and i < len(args) and not isinstance(args[i], str):
+                args[i] = to_text(args[i])
+            i += 1
+    return fmt % tuple(args)
 
 
 def _operation(op: str, args: list, ctx: Context) -> Any:
@@ -221,7 +280,12 @@ def _operation(op: str, args: list, ctx: Context) -> Any:
         return None
 
     if op_l in _FUNCTIONS:
+        as_text = ctx.options.text_values == "as-text"
+        if as_text and op_l in _TEXT_PARAMETERS:
+            v = [to_text(x) for x in v]  # #267: string parameters take any value, as text
         try:
+            if op_l == "format":
+                return _format(_text(v[0]), v[1:], as_text)
             return _call_function(op_l, v)
         except (EvaluationError, TypeError):  # arguments of the wrong type
             return None
@@ -307,12 +371,10 @@ def _call_function(op_l: str, v: list) -> Any:
         return _text(v[0]).lower()
     if op_l in ("uppercase", "upper"):
         return _text(v[0]).upper()
-    if op_l == "concatenate":
-        return "".join(str(x) for x in v)
-    if op_l == "substitute":
+    if op_l in ("concatenate", "concat"):
+        return "".join(str(x) for x in v)  # with text_values "as-text", already converted by to_text
+    if op_l in ("substitute", "replace"):
         return _text(v[0]).replace(_text(v[1]), _text(v[2]))
-    if op_l == "format":
-        return _text(v[0]) % tuple(v[1:])
 
     # Math (/req/math/*)
     unary = {
@@ -342,13 +404,25 @@ def _call_function(op_l: str, v: list) -> Any:
 
 
 def matches_selector(selector: Any, ctx: Context) -> bool:
-    """A rule applies if it has no selector or its selector evaluates to true."""
+    """A rule applies if it has no selector or its selector evaluates to true.
+
+    With selector_values "falsy" (#267): to any value other than NULL, false, 0, '' and an empty array.
+    """
     if selector is None:
         return True
     try:
-        return evaluate(selector, ctx) is True
+        value = evaluate(selector, ctx)
     except EvaluationError:
         return False
+    if ctx.options.selector_values != "falsy":
+        return value is True
+    if value is None or isinstance(value, bool):
+        return value is True
+    if isinstance(value, (int, float)):
+        return value != 0
+    if isinstance(value, (str, list, tuple)):
+        return len(value) > 0
+    return True
 
 
-__all__ = ["Context", "EvaluationError", "evaluate", "matches_selector"]
+__all__ = ["Context", "EvaluationError", "evaluate", "matches_selector", "to_text"]
