@@ -8,9 +8,9 @@ This checks conversion only: whether each implementation writes the same JSON as
 
 | | libCartoSym | pycartosym |
 |---|---|---|
-| Expressions converted to CQL2-JSON (of 138) | 138 | 138 |
-| Same CQL2-JSON as the case (of the 92 cases that give one) | 88 | 91 |
-| Text → JSON → text → JSON gives the same JSON (of 138) | 135 | 135 |
+| Expressions converted to CQL2-JSON (of 154) | 144 | 154 |
+| Same CQL2-JSON as the case (of the 108 cases that give one) | 90 | 107 |
+| Text → JSON → text → JSON gives the same JSON (of 154) | 141 | 151 |
 | CQL2-JSON with `\u` escapes gives the same CQL2-Text (of the 4 cases with non-ASCII text) | 4 | 4 |
 | Examples converted from CartoSym-CSS to CartoSym-JSON (of 15) | 15 | 15 |
 | Same CartoSym-JSON as the example (of 15) | 8 | 11 |
@@ -167,6 +167,22 @@ This checks conversion only: whether each implementation writes the same JSON as
 | null-acos-out-of-domain | `acos(2)` | ok | same | `ACOS(2)` | - | yes |
 | null-asin-out-of-domain | `asin(-1.5)` | ok | same | `ASIN(-1.5)` | - | yes |
 | null-pow-function | `pow(-8, 0.5)` | ok | /op: `"pow"` vs `"^"` | `(-8) ^ 0.5` | - | yes |
+| text255-lower | `lower('ABC')` | ok | /op: `"lower"` vs `"LOWER"` | `LOWER('ABC')` | - | yes |
+| text255-upper | `upper('abc')` | ok | /op: `"upper"` vs `"UPPER"` | `UPPER('abc')` | - | yes |
+| text255-replace | `replace('a-b-c', '-', '+')` | ok | /op: `"replace"` vs `"REPLACE"` | `REPLACE('a-b-c', '-', '+')` | - | yes |
+| text255-concat-three | `concat('a', 'b', 'c')` | error: output is not UTF-8 (invalid continuation byte at byte 22): b'{\n   "op" : "concaten`\xe3\xb4,\xde_",\n   "args" : [ "a", "b", "c" ]\n}\n' | - | - | - | - |
+| text267-concat-null | `concat('Road ', null)` | error: output is not UTF-8 (invalid start byte at byte 23): b'{\n   "op" : "concaten\x10S\x86\x94\xc5Y",\n   "args" : [ "Road ", null ]\n}\n' | - | - | - | - |
+| text267-whole-real | `concat('', 3.0)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc02/\x85}b",\n   "args" : [ "", 3.0 ]\n}\n' | - | - | - | - |
+| text267-negative-whole-real | `concat('', -3.0)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\x028\x8f\xceb",\n   "args" : [ "", -3.0 ]\n}\n' | - | - | - | - |
+| text267-real | `concat('', 2.25)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0r\x90\\n\xc4Z",\n   "args" : [ "", 2.25 ]\n}\n' | - | - | - | - |
+| text267-real-shortest | `concat('', 0.1)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\x02\xe50AX",\n   "args" : [ "", 0.1 ]\n}\n' | - | - | - | - |
+| text267-large-real | `concat('', 1e22)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0b\xb6\xb4`\\\\",\n   "args" : [ "", 1.000000e+22 ]\n}\n' | - | - | - | - |
+| text267-boolean | `concat('x', true)` | error: output is not UTF-8 (invalid start byte at byte 23): b'{\n   "op" : "concaten\x10#\x91\xac\xdaW",\n   "args" : [ "x", true ]\n}\n' | - | - | - | - |
+| text267-array | `concat('', (1, (2, 3)))` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\x92\xe4L\xec\\\\",\n   "args" : [ "", [ 1, [ 2, 3 ] ] ]\n}\n' | - | - | - | - |
+| text267-array-null | `concat('', (1, null, 3))` | error: output is not UTF-8 (invalid continuation byte at byte 25): b'{\n   "op" : "concaten\x10s\x0e0\xcbZ",\n   "args" : [ "", [ 1, null, 3 ] ]\n}\n' | - | - | - | - |
+| text267-upper-number | `upper(2.5)` | ok | /op: `"upper"` vs `"UPPER"` | `UPPER(2.5)` | - | yes |
+| text267-format-s-number | `format('%s m', 3.0)` | ok | same | `FORMAT('%s m', 3.0)` | - | yes |
+| text267-format-s-array | `format('%d: %s', 2614, (1, 2))` | ok | same | `FORMAT('%d: %s', 2614, (1, 2))` | - | yes |
 
 ### pycartosym
 
@@ -310,6 +326,22 @@ This checks conversion only: whether each implementation writes the same JSON as
 | null-acos-out-of-domain | `acos(2)` | ok | same | `acos(2)` | - | yes |
 | null-asin-out-of-domain | `asin(-1.5)` | ok | same | `asin(-1.5)` | - | yes |
 | null-pow-function | `pow(-8, 0.5)` | ok | same | `pow(-8, 0.5)` | - | yes |
+| text255-lower | `lower('ABC')` | ok | same | `lower('ABC')` | - | yes |
+| text255-upper | `upper('abc')` | ok | same | `upper('abc')` | - | yes |
+| text255-replace | `replace('a-b-c', '-', '+')` | ok | same | `replace('a-b-c', '-', '+')` | - | yes |
+| text255-concat-three | `concat('a', 'b', 'c')` | ok | same | `concat('a', 'b', 'c')` | - | yes |
+| text267-concat-null | `concat('Road ', null)` | ok | same | `concat('Road ', null)` | - | yes |
+| text267-whole-real | `concat('', 3.0)` | ok | same | `concat('', 3.0)` | - | yes |
+| text267-negative-whole-real | `concat('', -3.0)` | ok | same | `concat('', -3.0)` | - | yes |
+| text267-real | `concat('', 2.25)` | ok | same | `concat('', 2.25)` | - | yes |
+| text267-real-shortest | `concat('', 0.1)` | ok | same | `concat('', 0.1)` | - | yes |
+| text267-large-real | `concat('', 1e22)` | ok | same | `concat('', 1e+22)` | - | yes |
+| text267-boolean | `concat('x', true)` | ok | same | `concat('x', true)` | - | yes |
+| text267-array | `concat('', (1, (2, 3)))` | ok | same | `concat('', [1, [2, 3]])` | - | yes |
+| text267-array-null | `concat('', (1, null, 3))` | ok | same | `concat('', [1, null, 3])` | - | yes |
+| text267-upper-number | `upper(2.5)` | ok | same | `upper(2.5)` | - | yes |
+| text267-format-s-number | `format('%s m', 3.0)` | ok | same | `FORMAT('%s m', 3.0)` | - | yes |
+| text267-format-s-array | `format('%d: %s', 2614, (1, 2))` | ok | same | `FORMAT('%d: %s', 2614, [1, 2])` | - | yes |
 
 ## Styles
 

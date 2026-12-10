@@ -1259,6 +1259,34 @@
    }
   }
  },
+ "text267-upper-number": {
+  "requirement": "/req/functions/call-expressions",
+  "input": "upper(2.5)",
+  "expect": "2.5",
+  "json": {
+   "op": "upper",
+   "args": [
+    2.5
+   ]
+  },
+  "options": {
+   "text_values": "as-text"
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "unsupported",
+    "detail": "returned `null` (function or operator not recognised)"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "2.5"
+   }
+  }
+ },
  "fn-standard": {
   "requirement": "/req/functions/standard-functions",
   "input": "max(1, 5)",
@@ -3738,6 +3766,31 @@
    }
   }
  },
+ "text255-upper": {
+  "requirement": "/req/text-manipulation/upper-case",
+  "input": "upper('abc')",
+  "expect": "ABC",
+  "json": {
+   "op": "upper",
+   "args": [
+    "abc"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "unsupported",
+    "detail": "returned `null` (function or operator not recognised)"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "ABC"
+   }
+  }
+ },
  "textfn-lower-case": {
   "requirement": "/req/text-manipulation/lower-case",
   "input": "lowerCase('ABC')",
@@ -3752,6 +3805,31 @@
    "libCartoSym": {
     "verdict": "pass",
     "detail": "'abc'"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "abc"
+   }
+  }
+ },
+ "text255-lower": {
+  "requirement": "/req/text-manipulation/lower-case",
+  "input": "lower('ABC')",
+  "expect": "abc",
+  "json": {
+   "op": "lower",
+   "args": [
+    "ABC"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "unsupported",
+    "detail": "returned `null` (function or operator not recognised)"
    },
    "pycartosym": {
     "verdict": "pass",
@@ -3789,6 +3867,62 @@
    }
   }
  },
+ "text255-concat-three": {
+  "requirement": "/req/text-manipulation/concatenate",
+  "input": "concat('a', 'b', 'c')",
+  "expect": "abc",
+  "json": {
+   "op": "concat",
+   "args": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "'abc'"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "abc"
+   }
+  }
+ },
+ "text267-concat-null": {
+  "requirement": "/req/text-manipulation/concatenate",
+  "input": "concat('Road ', null)",
+  "expect": "null",
+  "json": {
+   "op": "concat",
+   "args": [
+    "Road ",
+    null
+   ]
+  },
+  "options": {
+   "text_values": "as-text"
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got `'Road '`, draft expects `null`"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "null"
+   }
+  }
+ },
  "textfn-substitute": {
   "requirement": "/req/text-manipulation/substitute",
   "input": "substitute('a-b-c', '-', '+')",
@@ -3816,6 +3950,33 @@
    }
   }
  },
+ "text255-replace": {
+  "requirement": "/req/text-manipulation/substitute",
+  "input": "replace('a-b-c', '-', '+')",
+  "expect": "a+b+c",
+  "json": {
+   "op": "replace",
+   "args": [
+    "a-b-c",
+    "-",
+    "+"
+   ]
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "unsupported",
+    "detail": "returned `null` (function or operator not recognised)"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "a+b+c"
+   }
+  }
+ },
  "textfn-format": {
   "requirement": "/req/text-manipulation/format",
   "input": "format('%d items', 3)",
@@ -3832,6 +3993,68 @@
    "draft renderer": {
     "verdict": "pass",
     "detail": "3 items"
+   }
+  }
+ },
+ "text267-format-s-number": {
+  "requirement": "/req/text-manipulation/format",
+  "input": "format('%s m', 3.0)",
+  "expect": "3 m",
+  "json": {
+   "op": "format",
+   "args": [
+    "%s m",
+    3.0
+   ]
+  },
+  "options": {
+   "text_values": "as-text"
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "'3 m'"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "3 m"
+   }
+  }
+ },
+ "text267-format-s-array": {
+  "requirement": "/req/text-manipulation/format",
+  "input": "format('%d: %s', 2614, (1, 2))",
+  "expect": "2614: 1, 2",
+  "json": {
+   "op": "format",
+   "args": [
+    "%d: %s",
+    2614,
+    [
+     1,
+     2
+    ]
+   ]
+  },
+  "options": {
+   "text_values": "as-text"
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got `'2614: 139016329253016'`, draft expects exactly `2614: 1, 2`"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "2614: 1, 2"
    }
   }
  },
@@ -4060,6 +4283,603 @@
    "draft renderer": {
     "verdict": "pass",
     "detail": "null"
+   }
+  }
+ },
+ "text267-concat-integer": {
+  "requirement": "/req/core/text-conversion",
+  "input": "concat('Road ', number)",
+  "expect": "Road 2614",
+  "json": {
+   "op": "concat",
+   "args": [
+    "Road ",
+    {
+     "property": "number"
+    }
+   ]
+  },
+  "properties": {
+   "number": 2614
+  },
+  "draft_only": true,
+  "options": {
+   "text_values": "as-text"
+  },
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "Road 2614"
+   }
+  }
+ },
+ "text267-whole-real": {
+  "requirement": "/req/core/text-conversion",
+  "input": "concat('', 3.0)",
+  "expect": "3",
+  "json": {
+   "op": "concat",
+   "args": [
+    "",
+    3.0
+   ]
+  },
+  "options": {
+   "text_values": "as-text"
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got `'3.000000'`, draft expects exactly `3`"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "3"
+   }
+  }
+ },
+ "text267-negative-whole-real": {
+  "requirement": "/req/core/text-conversion",
+  "input": "concat('', -3.0)",
+  "expect": "-3",
+  "json": {
+   "op": "concat",
+   "args": [
+    "",
+    -3.0
+   ]
+  },
+  "options": {
+   "text_values": "as-text"
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got `'-3.000000'`, draft expects exactly `-3`"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "-3"
+   }
+  }
+ },
+ "text267-real": {
+  "requirement": "/req/core/text-conversion",
+  "input": "concat('', 2.25)",
+  "expect": "2.25",
+  "json": {
+   "op": "concat",
+   "args": [
+    "",
+    2.25
+   ]
+  },
+  "options": {
+   "text_values": "as-text"
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got `'2.250000'`, draft expects exactly `2.25`"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "2.25"
+   }
+  }
+ },
+ "text267-real-shortest": {
+  "requirement": "/req/core/text-conversion",
+  "input": "concat('', 0.1)",
+  "expect": "0.1",
+  "json": {
+   "op": "concat",
+   "args": [
+    "",
+    0.1
+   ]
+  },
+  "options": {
+   "text_values": "as-text"
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got `'0.100000'`, draft expects exactly `0.1`"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "0.1"
+   }
+  }
+ },
+ "text267-large-real": {
+  "requirement": "/req/core/text-conversion",
+  "input": "concat('', 1e22)",
+  "expect": "1e+22",
+  "json": {
+   "op": "concat",
+   "args": [
+    "",
+    1e+22
+   ]
+  },
+  "options": {
+   "text_values": "as-text"
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got `'10000000000000000000000.000000'`, draft expects exactly `1e+22`"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "1e+22"
+   }
+  }
+ },
+ "text267-boolean": {
+  "requirement": "/req/core/text-conversion",
+  "input": "concat('x', true)",
+  "expect": "xtrue",
+  "json": {
+   "op": "concat",
+   "args": [
+    "x",
+    true
+   ]
+  },
+  "options": {
+   "text_values": "as-text"
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got `'x1'`, draft expects exactly `xtrue`"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "xtrue"
+   }
+  }
+ },
+ "text267-array": {
+  "requirement": "/req/core/text-conversion",
+  "input": "concat('', (1, (2, 3)))",
+  "expect": "1, [ 2, 3 ]",
+  "json": {
+   "op": "concat",
+   "args": [
+    "",
+    [
+     1,
+     [
+      2,
+      3
+     ]
+    ]
+   ]
+  },
+  "options": {
+   "text_values": "as-text"
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got `ERROR: null destination type!\nERROR: null destination type!\nERROR: null destination type!\nERROR: null destination type!\n''`, draft expects exactly `1, [ 2, 3 ]`"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "1, [ 2, 3 ]"
+   }
+  }
+ },
+ "text267-array-null": {
+  "requirement": "/req/core/text-conversion",
+  "input": "concat('', (1, null, 3))",
+  "expect": "1, <null>, 3",
+  "json": {
+   "op": "concat",
+   "args": [
+    "",
+    [
+     1,
+     null,
+     3
+    ]
+   ]
+  },
+  "options": {
+   "text_values": "as-text"
+  },
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got `''`, draft expects exactly `1, <null>, 3`"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "converts to the case's CQL2-JSON"
+   },
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "1, <null>, 3"
+   }
+  }
+ },
+ "text267-instance": {
+  "requirement": "/req/core/text-conversion",
+  "input": "concat('', inst)",
+  "expect": "a: 1, b: x",
+  "json": {
+   "op": "concat",
+   "args": [
+    "",
+    {
+     "property": "inst"
+    }
+   ]
+  },
+  "properties": {
+   "inst": {
+    "b": "x",
+    "a": 1
+   }
+  },
+  "draft_only": true,
+  "options": {
+   "text_values": "as-text"
+  },
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "a: 1, b: x"
+   }
+  }
+ },
+ "text267-instance-nested": {
+  "requirement": "/req/core/text-conversion",
+  "input": "concat('', inst)",
+  "expect": "c: { r: 0 }, p: [ 1, 2 ]",
+  "json": {
+   "op": "concat",
+   "args": [
+    "",
+    {
+     "property": "inst"
+    }
+   ]
+  },
+  "properties": {
+   "inst": {
+    "p": [
+     1,
+     2
+    ],
+    "c": {
+     "r": 0
+    }
+   }
+  },
+  "draft_only": true,
+  "options": {
+   "text_values": "as-text"
+  },
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "c: { r: 0 }, p: [ 1, 2 ]"
+   }
+  }
+ },
+ "text267-geometry": {
+  "requirement": "/req/core/text-conversion",
+  "input": "concat('', geom)",
+  "expect": "<geometry>",
+  "json": {
+   "op": "concat",
+   "args": [
+    "",
+    {
+     "property": "geom"
+    }
+   ]
+  },
+  "properties": {
+   "geom": {
+    "type": "Point",
+    "coordinates": [
+     10,
+     60
+    ]
+   }
+  },
+  "draft_only": true,
+  "options": {
+   "text_values": "as-text"
+  },
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "<geometry>"
+   }
+  }
+ },
+ "sel267-text": {
+  "requirement": "/req/core/selector",
+  "input": "name",
+  "expect": "true",
+  "json": {
+   "property": "name"
+  },
+  "properties": {
+   "name": "Rondane"
+  },
+  "options": {
+   "selector_values": "falsy"
+  },
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "sel267-empty-text": {
+  "requirement": "/req/core/selector",
+  "input": "name",
+  "expect": "false",
+  "json": {
+   "property": "name"
+  },
+  "properties": {
+   "name": ""
+  },
+  "options": {
+   "selector_values": "falsy"
+  },
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "sel267-null": {
+  "requirement": "/req/core/selector",
+  "input": "name",
+  "expect": "false",
+  "json": {
+   "property": "name"
+  },
+  "properties": {},
+  "options": {
+   "selector_values": "falsy"
+  },
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "sel267-number": {
+  "requirement": "/req/core/selector",
+  "input": "ele",
+  "expect": "true",
+  "json": {
+   "property": "ele"
+  },
+  "properties": {
+   "ele": 2178
+  },
+  "options": {
+   "selector_values": "falsy"
+  },
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "sel267-zero": {
+  "requirement": "/req/core/selector",
+  "input": "ele",
+  "expect": "false",
+  "json": {
+   "property": "ele"
+  },
+  "properties": {
+   "ele": 0
+  },
+  "options": {
+   "selector_values": "falsy"
+  },
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "sel267-zero-real": {
+  "requirement": "/req/core/selector",
+  "input": "ele",
+  "expect": "false",
+  "json": {
+   "property": "ele"
+  },
+  "properties": {
+   "ele": 0.0
+  },
+  "options": {
+   "selector_values": "falsy"
+  },
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "sel267-is-not-null-zero": {
+  "requirement": "/req/core/selector",
+  "input": "ele is not null",
+  "expect": "true",
+  "json": {
+   "op": "not",
+   "args": [
+    {
+     "op": "isNull",
+     "args": [
+      {
+       "property": "ele"
+      }
+     ]
+    }
+   ]
+  },
+  "properties": {
+   "ele": 0
+  },
+  "options": {
+   "selector_values": "falsy"
+  },
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "sel267-false": {
+  "requirement": "/req/core/selector",
+  "input": "flag",
+  "expect": "false",
+  "json": {
+   "property": "flag"
+  },
+  "properties": {
+   "flag": false
+  },
+  "options": {
+   "selector_values": "falsy"
+  },
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "sel267-true": {
+  "requirement": "/req/core/selector",
+  "input": "flag",
+  "expect": "true",
+  "json": {
+   "property": "flag"
+  },
+  "properties": {
+   "flag": true
+  },
+  "options": {
+   "selector_values": "falsy"
+  },
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
+   }
+  }
+ },
+ "sel267-empty-array": {
+  "requirement": "/req/core/selector",
+  "input": "a",
+  "expect": "false",
+  "json": {
+   "property": "a"
+  },
+  "properties": {
+   "a": []
+  },
+  "options": {
+   "selector_values": "falsy"
+  },
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "false"
+   }
+  }
+ },
+ "sel267-array": {
+  "requirement": "/req/core/selector",
+  "input": "a",
+  "expect": "true",
+  "json": {
+   "property": "a"
+  },
+  "properties": {
+   "a": [
+    0
+   ]
+  },
+  "options": {
+   "selector_values": "falsy"
+  },
+  "results": {
+   "draft renderer": {
+    "verdict": "pass",
+    "detail": "true"
    }
   }
  }

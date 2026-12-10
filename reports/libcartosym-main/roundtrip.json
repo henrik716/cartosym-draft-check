@@ -2265,6 +2265,162 @@
       0.5
      ]
     }
+   },
+   "text255-lower": {
+    "to_json": "ok",
+    "vs_case": "/op: `\"lower\"` vs `\"LOWER\"`",
+    "text": "LOWER('ABC')",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "LOWER",
+     "args": [
+      "ABC"
+     ]
+    }
+   },
+   "text255-upper": {
+    "to_json": "ok",
+    "vs_case": "/op: `\"upper\"` vs `\"UPPER\"`",
+    "text": "UPPER('abc')",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "UPPER",
+     "args": [
+      "abc"
+     ]
+    }
+   },
+   "text255-replace": {
+    "to_json": "ok",
+    "vs_case": "/op: `\"replace\"` vs `\"REPLACE\"`",
+    "text": "REPLACE('a-b-c', '-', '+')",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "REPLACE",
+     "args": [
+      "a-b-c",
+      "-",
+      "+"
+     ]
+    }
+   },
+   "text255-concat-three": {
+    "to_json": "error: output is not UTF-8 (invalid continuation byte at byte 22): b'{\\n   \"op\" : \"concaten`\\xe3\\xb4,\\xde_\",\\n   \"args\" : [ \"a\", \"b\", \"c\" ]\\n}\\n'",
+    "vs_case": "-",
+    "text": null,
+    "stable": null,
+    "escaped": "-"
+   },
+   "text267-concat-null": {
+    "to_json": "error: output is not UTF-8 (invalid start byte at byte 23): b'{\\n   \"op\" : \"concaten\\x10S\\x86\\x94\\xc5Y\",\\n   \"args\" : [ \"Road \", null ]\\n}\\n'",
+    "vs_case": "-",
+    "text": null,
+    "stable": null,
+    "escaped": "-"
+   },
+   "text267-whole-real": {
+    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc02/\\x85}b\",\\n   \"args\" : [ \"\", 3.0 ]\\n}\\n'",
+    "vs_case": "-",
+    "text": null,
+    "stable": null,
+    "escaped": "-"
+   },
+   "text267-negative-whole-real": {
+    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\x028\\x8f\\xceb\",\\n   \"args\" : [ \"\", -3.0 ]\\n}\\n'",
+    "vs_case": "-",
+    "text": null,
+    "stable": null,
+    "escaped": "-"
+   },
+   "text267-real": {
+    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0r\\x90\\\\n\\xc4Z\",\\n   \"args\" : [ \"\", 2.25 ]\\n}\\n'",
+    "vs_case": "-",
+    "text": null,
+    "stable": null,
+    "escaped": "-"
+   },
+   "text267-real-shortest": {
+    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\x02\\xe50AX\",\\n   \"args\" : [ \"\", 0.1 ]\\n}\\n'",
+    "vs_case": "-",
+    "text": null,
+    "stable": null,
+    "escaped": "-"
+   },
+   "text267-large-real": {
+    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0b\\xb6\\xb4`\\\\\\\\\",\\n   \"args\" : [ \"\", 1.000000e+22 ]\\n}\\n'",
+    "vs_case": "-",
+    "text": null,
+    "stable": null,
+    "escaped": "-"
+   },
+   "text267-boolean": {
+    "to_json": "error: output is not UTF-8 (invalid start byte at byte 23): b'{\\n   \"op\" : \"concaten\\x10#\\x91\\xac\\xdaW\",\\n   \"args\" : [ \"x\", true ]\\n}\\n'",
+    "vs_case": "-",
+    "text": null,
+    "stable": null,
+    "escaped": "-"
+   },
+   "text267-array": {
+    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\x92\\xe4L\\xec\\\\\\\\\",\\n   \"args\" : [ \"\", [ 1, [ 2, 3 ] ] ]\\n}\\n'",
+    "vs_case": "-",
+    "text": null,
+    "stable": null,
+    "escaped": "-"
+   },
+   "text267-array-null": {
+    "to_json": "error: output is not UTF-8 (invalid continuation byte at byte 25): b'{\\n   \"op\" : \"concaten\\x10s\\x0e0\\xcbZ\",\\n   \"args\" : [ \"\", [ 1, null, 3 ] ]\\n}\\n'",
+    "vs_case": "-",
+    "text": null,
+    "stable": null,
+    "escaped": "-"
+   },
+   "text267-upper-number": {
+    "to_json": "ok",
+    "vs_case": "/op: `\"upper\"` vs `\"UPPER\"`",
+    "text": "UPPER(2.5)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "UPPER",
+     "args": [
+      2.5
+     ]
+    }
+   },
+   "text267-format-s-number": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "FORMAT('%s m', 3.0)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "format",
+     "args": [
+      "%s m",
+      3.0
+     ]
+    }
+   },
+   "text267-format-s-array": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "FORMAT('%d: %s', 2614, (1, 2))",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "format",
+     "args": [
+      "%d: %s",
+      2614,
+      [
+       1,
+       2
+      ]
+     ]
+    }
    }
   },
   "pycartosym": {
@@ -4530,6 +4686,243 @@
      "args": [
       -8,
       0.5
+     ]
+    }
+   },
+   "text255-lower": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "lower('ABC')",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "lower",
+     "args": [
+      "ABC"
+     ]
+    }
+   },
+   "text255-upper": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "upper('abc')",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "upper",
+     "args": [
+      "abc"
+     ]
+    }
+   },
+   "text255-replace": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "replace('a-b-c', '-', '+')",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "replace",
+     "args": [
+      "a-b-c",
+      "-",
+      "+"
+     ]
+    }
+   },
+   "text255-concat-three": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "concat('a', 'b', 'c')",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "a",
+      "b",
+      "c"
+     ]
+    }
+   },
+   "text267-concat-null": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "concat('Road ', null)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "Road ",
+      null
+     ]
+    }
+   },
+   "text267-whole-real": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "concat('', 3.0)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "",
+      3.0
+     ]
+    }
+   },
+   "text267-negative-whole-real": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "concat('', -3.0)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "",
+      -3.0
+     ]
+    }
+   },
+   "text267-real": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "concat('', 2.25)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "",
+      2.25
+     ]
+    }
+   },
+   "text267-real-shortest": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "concat('', 0.1)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "",
+      0.1
+     ]
+    }
+   },
+   "text267-large-real": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "concat('', 1e+22)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "",
+      1e+22
+     ]
+    }
+   },
+   "text267-boolean": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "concat('x', true)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "x",
+      true
+     ]
+    }
+   },
+   "text267-array": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "concat('', [1, [2, 3]])",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "",
+      [
+       1,
+       [
+        2,
+        3
+       ]
+      ]
+     ]
+    }
+   },
+   "text267-array-null": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "concat('', [1, null, 3])",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "",
+      [
+       1,
+       null,
+       3
+      ]
+     ]
+    }
+   },
+   "text267-upper-number": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "upper(2.5)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "upper",
+     "args": [
+      2.5
+     ]
+    }
+   },
+   "text267-format-s-number": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "FORMAT('%s m', 3.0)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "format",
+     "args": [
+      "%s m",
+      3.0
+     ]
+    }
+   },
+   "text267-format-s-array": {
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "FORMAT('%d: %s', 2614, [1, 2])",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "format",
+     "args": [
+      "%d: %s",
+      2614,
+      [
+       1,
+       2
+      ]
      ]
     }
    }
