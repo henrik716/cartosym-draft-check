@@ -107,7 +107,7 @@
 - {style: "{ marker: { elements: [ Dot { position:-4 2 } ] }; }\n", expect: accepted, rule: "tuple (tupleElement (idOrConstant (expConstant - 4)"}
 - {style: "{ marker: { elements: [ Dot { position: -4 2 } ] }; }\n", expect: accepted, rule: "tuple (tupleElement (idOrConstant (expConstant  -4)"}
 - {selector: "a = -x 2", expect: rejected, note: "No tuple in a selector (#300 follow-up)."}
-- {style: "{ opacity: -x 2; }\n", expect: accepted, rule: "value (unaryArithmeticOperator -) (value (tuple", note: "A sign before an identifier applies to the whole tuple, as before."}
+- {style: "{ opacity: -x 2; }\n", expect: accepted, rule: "valueOperation (unaryArithmeticOperator -) (valueOperation (tuple", note: "A sign before an identifier applies to the whole tuple, as before."}
 
 # --- `+` only as the sign of a number (spec #259, Jérôme, Dec 3) -------------------------------------
 # As in CQL2 (`sign = "+" | "-"`), `+1` is a number; there is no unary `+` operation. On main `+x` and `+(1)` are accepted.
@@ -194,7 +194,14 @@
 - {style: "{ marker: { elements: [ Dot { position: (10 -4) } ] }; }\n", expect: accepted, rule: "tuple", no_rule: "subtrahend"}
 - {style: "{ marker: { elements: [ Dot { size: 4 -3 } ] }; }\n", expect: accepted, rule: "tuple", note: "A tuple, which the model then rejects (Jérôme)."}
 - {style: "{ colorMap: [ -10 0 0 255, 10 255 0 0 ]; }\n", expect: accepted, rule: "tuple", no_rule: "subtrahend"}
-- {style: "{ opacity: x -4 > 0 ? 1 : 0; }\n", expect: accepted, rule: "tuple", no_rule: "subtrahend"}
+# The condition of `?:` is an expression, as a selector is (Jérôme, #300, Dec 10); the results are values.
+- {style: "{ opacity: x -4 > 0 ? 1 : 0; }\n", expect: accepted, rule: "subtrahend", no_rule: "tuple"}
+- {style: "{ opacity: (x -4) = (5 -4) ? 1 : 0; }\n", expect: accepted, rule: "subtrahend", no_rule: "tuple", note: "Parentheses in a condition stay an expression."}
+- {style: "{ marker: { elements: [ Dot { position: a > 0 ? 10 -4 : 0 0 } ] }; }\n", expect: accepted, rule: "tuple", no_rule: "subtrahend"}
+- {style: "{ opacity: a ? 1 : b ? 0.5 : 0; }\n", expect: accepted}
+- {style: "{ opacity: (a ? 1 : 2) + 1; }\n", expect: accepted}
+- {style: "@o = x -4 > 0 ? 1 : 0;\n{ opacity: @o; }\n", expect: accepted, rule: "subtrahend", no_rule: "tuple"}
+- {style: "{ visibility: (x -4) = (5 -4); }\n", expect: accepted, rule: "tuple", no_rule: "subtrahend", note: "Outside a condition, a value can compare tuples."}
 - {style: "{ opacity: 10 - 4; }\n", expect: accepted, no_rule: "tuple"}
 - {style: "@p = 10 -4;\n{ opacity: 1; }\n", expect: accepted, rule: "tuple"}
 
