@@ -9,8 +9,8 @@ Expected values are what the **draft requirement** says. `FAIL` means the implem
 | Implementation | pass | FAIL | unsupported | CRASH | error |
 |---|---|---|---|---|---|
 | draft renderer | 185 | 0 | 0 | 0 | 0 |
-| libCartoSym | 149 | 13 | 6 | 0 | 0 |
-| pycartosym | 163 | 4 | 0 | 0 | 1 |
+| libCartoSym | 151 | 15 | 6 | 0 | 0 |
+| pycartosym | 166 | 5 | 0 | 0 | 1 |
 
 ## How the cases are run
 
@@ -22,7 +22,7 @@ Expected values are what the **draft requirement** says. `FAIL` means the implem
 - **Draft renderer only** (20 cases): cases that need such values. The harness does not pass them to `cs-canif` or pycartosym, so those columns show `-`.
 - **Proposed behavior** (27 cases): cases for an open spec PR give the draft renderer's `Options` that switch it on (e.g. `text_values: as-text` for #267); the other columns run as usual.
 - **Selectors** (11 cases, draft renderer only): whether the expression, as a StylingRule `selector`, selects the feature (`cartosym_draft.evaluate.matches_selector`).
-- **Styles** (14 cases): libCartoSym converts them with `cs-canif convert style.cscss style-out.cscss` (valid if it converts); pycartosym checks them with `cartosym validate`. Style cases that name a value in the CartoSym-JSON (a point, for example) are converted to CartoSym-JSON instead, with `cs-canif convert style.cscss style-out.csjson` and pycartosym's `Converter().cscss_to_csjson`, and pass if that value is what the draft expects.
+- **Styles** (18 cases): libCartoSym converts them with `cs-canif convert style.cscss style-out.cscss` (valid if it converts); pycartosym checks them with `cartosym validate`. Style cases that name a value in the CartoSym-JSON (a point, for example) are converted to CartoSym-JSON instead, with `cs-canif convert style.cscss style-out.csjson` and pycartosym's `Converter().cscss_to_csjson`, and pass if that value is what the draft expects.
 
 The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../harness/adapters.py), and every result with the implementation's full output in [`results.json`](results.json).
 
@@ -296,6 +296,14 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 | | _Where no tuple is expected, a `-` after whitespace and before a number is a subtraction (#300)._ | | | | |
 | cscss-selector-minus-priority | `Huts[a -4 * 2 > 0] { opacity: 0.5; }` | `{op: '-', args: [{property: a}, {op: '*', args: [4, 2]}]}` | pass: {"op": "-", "args": [{"property": "a"}, {"op": "*", "args": [4, 2]}]} | pass: {"op": "-", "args": [{"property": "a"}, {"op": "*", "args": [4, 2]}]} | - |
 | | _Read as `a - 4 * 2`, with the usual priorities, not `(a - 4) * 2` (check round after round 3)._ | | | | |
+| cscss-argument-minus | `Huts { opacity: max(a -2, 4); }` | `{op: '-', args: [{property: a}, 2]}` | pass: {"op": "-", "args": [{"property": "a"}, 2]} | pass: {"op": "-", "args": [{"property": "a"}, 2]} | - |
+| | _A function argument takes no tuple, also in a value (#300)._ | | | | |
+| cscss-condition-minus | `Huts { opacity: x -4 > 0 ? 1 : 0; }` | `{op: '-', args: [{property: x}, 4]}` | FAIL: got `{}`, draft expects `{"op": "-", "args": [{"property": "x"}, 4]}` | pass: {"op": "-", "args": [{"property": "x"}, 4]} | - |
+| | _The condition of `?:` is a boolean and takes no tuple (Jérôme, #300, Dec 10)._ | | | | |
+| cscss-conditional-result-tuple | `Huts { marker: { elements: [ Dot { position: a > 0 ? 10 -...` | `{x: 10, y: -4}` | FAIL: got `{}`, draft expects `{"x": 10, "y": -4}` | FAIL: got (nothing at /stylingRules/0/symbolizer/marker/elements/0/position/args/1), draft expects `{"x": 10, "y": -4}` | - |
+| | _The results of `?:` are values, so they take tuples (#300)._ | | | | |
+| cscss-wkt-selector | `Huts[s_intersects(geom, POINT(10 -4))] { opacity: 0.5; }` | `{type: Point, coordinates: [10, -4]}` | pass: {"type": "Point", "coordinates": [10, -4]} | pass: {"type": "Point", "coordinates": [10.0, -4.0]} | - |
+| | _The coordinates of a WKT geometry are a tuple, also in a selector (#300)._ | | | | |
 
 ### `/req/functions/call-expressions`
 
@@ -530,7 +538,7 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 |---|---|---|---|---|---|
 | textfn-format | `format('%d items', 3)` | `'3 items'` | pass: '3 items' | pass: parses | pass: 3 items |
 | text267-format-s-number | `format('%s m', 3.0)` | `3 m` | pass: '3 m' | pass: converts to the case's CQL2-JSON | pass: 3 m _(CQL2-JSON)_ |
-| text267-format-s-array | `format('%d: %s', 2614, (1, 2))` | `2614: 1, 2` | FAIL: got `'2614: 132887830352024'`, draft expects exactly `2614: 1, 2` | pass: converts to the case's CQL2-JSON | pass: 2614: 1, 2 _(CQL2-JSON)_ |
+| text267-format-s-array | `format('%d: %s', 2614, (1, 2))` | `2614: 1, 2` | FAIL: got `'2614: 138475840159896'`, draft expects exactly `2614: 1, 2` | pass: converts to the case's CQL2-JSON | pass: 2614: 1, 2 _(CQL2-JSON)_ |
 | | _Only the %s argument is converted; %d formats the number as printf does._ | | | | |
 
 ### `/req/text-manipulation/lower-case`

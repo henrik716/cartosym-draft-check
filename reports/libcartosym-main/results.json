@@ -59,6 +59,66 @@
    }
   }
  },
+ "cscss-argument-minus": {
+  "requirement": "/req/cscss/expressions",
+  "input": "Huts { opacity: max(a -2, 4); }\n",
+  "expect": "{op: '-', args: [{property: a}, 2]}",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "{\"op\": \"-\", \"args\": [{\"property\": \"a\"}, 2]}"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "{\"op\": \"-\", \"args\": [{\"property\": \"a\"}, 2]}"
+   }
+  }
+ },
+ "cscss-condition-minus": {
+  "requirement": "/req/cscss/expressions",
+  "input": "Huts { opacity: x -4 > 0 ? 1 : 0; }\n",
+  "expect": "{op: '-', args: [{property: x}, 4]}",
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got `{}`, draft expects `{\"op\": \"-\", \"args\": [{\"property\": \"x\"}, 4]}`"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "{\"op\": \"-\", \"args\": [{\"property\": \"x\"}, 4]}"
+   }
+  }
+ },
+ "cscss-conditional-result-tuple": {
+  "requirement": "/req/cscss/expressions",
+  "input": "Huts { marker: { elements: [ Dot { position: a > 0 ? 10 -4 : 0 0; size: 6 } ] }; }\n",
+  "expect": "{x: 10, y: -4}",
+  "results": {
+   "libCartoSym": {
+    "verdict": "FAIL",
+    "detail": "got `{}`, draft expects `{\"x\": 10, \"y\": -4}`"
+   },
+   "pycartosym": {
+    "verdict": "FAIL",
+    "detail": "got (nothing at /stylingRules/0/symbolizer/marker/elements/0/position/args/1), draft expects `{\"x\": 10, \"y\": -4}`"
+   }
+  }
+ },
+ "cscss-wkt-selector": {
+  "requirement": "/req/cscss/expressions",
+  "input": "Huts[s_intersects(geom, POINT(10 -4))] { opacity: 0.5; }\n",
+  "expect": "{type: Point, coordinates: [10, -4]}",
+  "results": {
+   "libCartoSym": {
+    "verdict": "pass",
+    "detail": "{\"type\": \"Point\", \"coordinates\": [10, -4]}"
+   },
+   "pycartosym": {
+    "verdict": "pass",
+    "detail": "{\"type\": \"Point\", \"coordinates\": [10.0, -4.0]}"
+   }
+  }
+ },
  "cscss-font-size-pt": {
   "requirement": "/req/vector/fonts",
   "input": "Huts { marker: { elements: [ Text { text: 'a', font: { size: 12 pt } } ] }; }\n",
@@ -4046,7 +4106,7 @@
   "results": {
    "libCartoSym": {
     "verdict": "FAIL",
-    "detail": "got `'2614: 132887830352024'`, draft expects exactly `2614: 1, 2`"
+    "detail": "got `'2614: 138475840159896'`, draft expects exactly `2614: 1, 2`"
    },
    "pycartosym": {
     "verdict": "pass",

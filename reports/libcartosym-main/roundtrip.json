@@ -2308,70 +2308,70 @@
     }
    },
    "text255-concat-three": {
-    "to_json": "error: output is not UTF-8 (invalid continuation byte at byte 23): b'{\\n   \"op\" : \"concaten`\\x03\\xd8\\xf2Ua\",\\n   \"args\" : [ \"a\", \"b\", \"c\" ]\\n}\\n'",
+    "to_json": "not JSON (Invalid control character at: line 2 column 22 (char 23))",
     "vs_case": "-",
     "text": null,
     "stable": null,
     "escaped": "-"
    },
    "text267-concat-null": {
-    "to_json": "error: output is not UTF-8 (invalid continuation byte at byte 22): b'{\\n   \"op\" : \"concaten\\x10\\xe3\\x819\\xe8\\\\\\\\\",\\n   \"args\" : [ \"Road \", null ]\\n}\\n'",
+    "to_json": "error: output is not UTF-8 (invalid continuation byte at byte 22): b'{\\n   \"op\" : \"concaten\\x10\\xc3\\xf8\\x1f\\xb6c\",\\n   \"args\" : [ \"Road \", null ]\\n}\\n'",
     "vs_case": "-",
     "text": null,
     "stable": null,
     "escaped": "-"
    },
    "text267-whole-real": {
-    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\xd2\\x13h![\",\\n   \"args\" : [ \"\", 3.0 ]\\n}\\n'",
+    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\x02@\\x0b__\",\\n   \"args\" : [ \"\", 3.0 ]\\n}\\n'",
     "vs_case": "-",
     "text": null,
     "stable": null,
     "escaped": "-"
    },
    "text267-negative-whole-real": {
-    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0b\\xc6\\xc8\\xf9V\",\\n   \"args\" : [ \"\", -3.0 ]\\n}\\n'",
+    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\xe2\\xd2\\xf93\\\\\\\\\",\\n   \"args\" : [ \"\", -3.0 ]\\n}\\n'",
     "vs_case": "-",
     "text": null,
     "stable": null,
     "escaped": "-"
    },
    "text267-real": {
-    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0B#\\x1f/]\",\\n   \"args\" : [ \"\", 2.25 ]\\n}\\n'",
+    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\x02\\xf7\\x17\\xd1X\",\\n   \"args\" : [ \"\", 2.25 ]\\n}\\n'",
     "vs_case": "-",
     "text": null,
     "stable": null,
     "escaped": "-"
    },
    "text267-real-shortest": {
-    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0b\\xdb\\x1d\\xfbW\",\\n   \"args\" : [ \"\", 0.1 ]\\n}\\n'",
+    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\x92K\\x1c3X\",\\n   \"args\" : [ \"\", 0.1 ]\\n}\\n'",
     "vs_case": "-",
     "text": null,
     "stable": null,
     "escaped": "-"
    },
    "text267-large-real": {
-    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\xa2xq\\xe8c\",\\n   \"args\" : [ \"\", 1.000000e+22 ]\\n}\\n'",
+    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\xd2\\xcf\\xb36e\",\\n   \"args\" : [ \"\", 1.000000e+22 ]\\n}\\n'",
     "vs_case": "-",
     "text": null,
     "stable": null,
     "escaped": "-"
    },
    "text267-boolean": {
-    "to_json": "error: output is not UTF-8 (invalid start byte at byte 24): b'{\\n   \"op\" : \"concaten\\x103K\\xa8\\xaa[\",\\n   \"args\" : [ \"x\", true ]\\n}\\n'",
+    "to_json": "error: output is not UTF-8 (invalid continuation byte at byte 22): b'{\\n   \"op\" : \"concaten\\x10\\xe3K@\\xcbX\",\\n   \"args\" : [ \"x\", true ]\\n}\\n'",
     "vs_case": "-",
     "text": null,
     "stable": null,
     "escaped": "-"
    },
    "text267-array": {
-    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0b\",\\n   \"args\" : [ \"\", [ 1, [ 2, 3 ] ] ]\\n}\\n'",
+    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\xf2\\xe2\\x08N]\",\\n   \"args\" : [ \"\", [ 1, [ 2, 3 ] ] ]\\n}\\n'",
     "vs_case": "-",
     "text": null,
     "stable": null,
     "escaped": "-"
    },
    "text267-array-null": {
-    "to_json": "error: output is not UTF-8 (invalid start byte at byte 22): b'{\\n   \"op\" : \"concaten\\x10\\xa3\\x87N\\xdc_\",\\n   \"args\" : [ \"\", [ 1, null, 3 ] ]\\n}\\n'",
+    "to_json": "error: output is not UTF-8 (invalid continuation byte at byte 22): b'{\\n   \"op\" : \"concaten\\x10\\xf3\\xcc:O_\",\\n   \"args\" : [ \"\", [ 1, null, 3 ] ]\\n}\\n'",
     "vs_case": "-",
     "text": null,
     "stable": null,
