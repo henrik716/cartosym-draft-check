@@ -26,6 +26,28 @@
    csjson: {at: /stylingRules/0/selector/args/1/args/0, expect: {op: "-", args: [{property: a}, {op: "*", args: [4, 2]}]}},
    expect: "{op: '-', args: [{property: a}, {op: '*', args: [4, 2]}]}",
    note: "Read as `a - 4 * 2`, with the usual priorities, not `(a - 4) * 2` (check round after round 3)."}
+# Spec #300 by position (Jérôme, Dec 9 and 10): a function argument and the condition of `?:` take no tuple,
+# also inside a property value; the coordinates of a WKT geometry and the results of `?:` do.
+- {id: cscss-argument-minus, requirement: /req/cscss/expressions, kind: style, format: cscss,
+   input: "Huts { opacity: max(a -2, 4); }\n",
+   csjson: {at: /stylingRules/0/symbolizer/opacity/args/0, expect: {op: "-", args: [{property: a}, 2]}},
+   expect: "{op: '-', args: [{property: a}, 2]}",
+   note: "A function argument takes no tuple, also in a value (#300)."}
+- {id: cscss-condition-minus, requirement: /req/cscss/expressions, kind: style, format: cscss,
+   input: "Huts { opacity: x -4 > 0 ? 1 : 0; }\n",
+   csjson: {at: /stylingRules/0/symbolizer/opacity/args/0/args/0, expect: {op: "-", args: [{property: x}, 4]}},
+   expect: "{op: '-', args: [{property: x}, 4]}",
+   note: "The condition of `?:` is a boolean and takes no tuple (Jérôme, #300, Dec 10)."}
+- {id: cscss-conditional-result-tuple, requirement: /req/cscss/expressions, kind: style, format: cscss,
+   input: "Huts { marker: { elements: [ Dot { position: a > 0 ? 10 -4 : 0 0; size: 6 } ] }; }\n",
+   csjson: {at: /stylingRules/0/symbolizer/marker/elements/0/position/args/1, expect: {x: 10, y: -4}},
+   expect: "{x: 10, y: -4}",
+   note: "The results of `?:` are values, so they take tuples (#300)."}
+- {id: cscss-wkt-selector, requirement: /req/cscss/expressions, kind: style, format: cscss,
+   input: "Huts[s_intersects(geom, POINT(10 -4))] { opacity: 0.5; }\n",
+   csjson: {at: /stylingRules/0/selector/args/1/args/1, expect: {type: Point, coordinates: [10, -4]}},
+   expect: "{type: Point, coordinates: [10, -4]}",
+   note: "The coordinates of a WKT geometry are a tuple, also in a selector (#300)."}
 #
 # Issue #100 (agreed Nov 18-19): a Font `size` without a unit is in pixels, like every other length, and the
 # examples write `pt`. The font-size PR makes the schema's Font `size` a unitValue, so `12 pt` is `{"pt": 12}` in
