@@ -25,7 +25,7 @@ class Context:
     """What an expression can refer to while a feature is being portrayed."""
 
     properties: dict[str, Any] = field(default_factory=dict)
-    system: dict[str, Any] = field(default_factory=dict)  # e.g. {"viz.sd": 50000, "dataLayer.id": "Roads"}
+    system: dict[str, Any] = field(default_factory=dict)  # e.g. {"viz.sd": 50000, "featureType.id": "Roads"}
     options: Options = field(default_factory=Options)
     # /req/variables/definition: values the application sets at run time,
     # overriding the style's own definitions (e.g., from a slider).

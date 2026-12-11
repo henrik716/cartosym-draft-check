@@ -71,6 +71,9 @@ class View:
         return ((x - self.bbox[0]) * self.px_per_m, (self.bbox[3] - y) * self.px_per_m)
 
 
+# featureType.type for a Layer.type: a coverage layer is `gridCell` since the featureType rename (#296).
+_FEATURE_TYPE_KIND = {"coverage": "gridCell"}
+
 def to_px(value: Any, view: View, default: float = 0) -> float:
     """Resolve a uom-qualified value (/req/vector/units) to pixels."""
     if value is None:
@@ -1388,11 +1391,14 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
     for layer in layers:
         system = {"viz.sd": view.scale_denominator, "visualization.scaleDenominator": view.scale_denominator,
                   "dataLayer.id": layer.id, "dataLayer.identifier": layer.id, "dataLayer.type": layer.type,
+                  # The names since the featureType rename (#296); dataLayer.* kept so older styles still work.
+                  "featureType.id": layer.id, "featureType.type": _FEATURE_TYPE_KIND.get(layer.type, layer.type),
                   "viz.pass": 0, "visualization.pass": 0, "feature.pass": 0, **CAPABILITIES, **view.system}
         dims = _geometry_dimensions(layer)
         if dims is not None:
             # Singular since #242; the plural is what main had before, kept so older styles still work.
             system["dataLayer.featuresGeometryDimension"] = system["dataLayer.featuresGeometryDimensions"] = dims
+            system["featureType.featuresGeometryDimension"] = dims
         if layer.type == "coverage" and layer.grid is not None:
             result = portray(style, layer.grid, system, opts)
             if result:

@@ -198,8 +198,9 @@ def render(spec: Path) -> None:
 
     core = spec / "1-core"
     css_path = core / "examples" / "gallery" / "natural-earth.cscss"
-    style, fixups = doc_examples.to_json(css_path.read_text(encoding="utf-8"))
     schema = json.loads((core / "schemas" / "CartoSym-JSON.schema.json").read_text(encoding="utf-8"))
+    doc_examples.uses_feature_type(schema)  # the featureType rename (#296), if the spec has it
+    style, fixups = doc_examples.to_json(css_path.read_text(encoding="utf-8"))
     errors = doc_examples._schema_errors(style, schema)
     print("render: fix-ups", fixups or "none", "| schema errors", errors or "none")
     if errors:

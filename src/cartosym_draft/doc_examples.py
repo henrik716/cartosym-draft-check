@@ -852,14 +852,14 @@ def _take_marker_placement(css: str) -> tuple[str, list[dict | None]]:
 # Keys whose string values are names or keywords, not text literals.
 _NAME_KEYS = {"op", "type", "property", "sysId", "color", "tint", "blackTint", "uri", "path", "id", "ext", "$comment",
               "title", "abstract", "description", "keywords", "face", "$ref", "variable", "colorMap", "cap"}
-_KEYWORDS = {"left", "right", "center", "middle", "top", "bottom", "vector", "coverage", "map",
+_KEYWORDS = {"left", "right", "center", "middle", "top", "bottom", "vector", "coverage", "gridCell", "map",
              "points", "vertices", "interior", "first", "last", "centroids"}  # the last six: Marker placement.at
 
 
 def unquoted_strings(css: str, style: dict) -> list[str]:
     """Text literals in the JSON that the CSS does not quote: a sign that an identifier became a string."""
     found = []
-    layer_names = set(re.findall(r'^\s*"?([\w-]+)"?\s*[\[{]', css, re.M))  # `Roads { ... }` selects dataLayer.id
+    layer_names = set(re.findall(r'^\s*"?([\w-]+)"?\s*[\[{]', css, re.M))  # `Roads { ... }` selects featureType.id
 
     def walk(obj, key=None):
         if isinstance(obj, dict):
@@ -923,6 +923,8 @@ def _context_styles(own: list[str]) -> tuple[dict, dict, dict | None]:
 # Set by build() when the spec's schema references a variable by name, `{ "variable": … }` (spec #273, option 2),
 # rather than by `{ "$ref": "#/$variables/…" }`, which pycartosym 0.9.0 still writes.
 VARIABLE_BY_NAME = False
+# True for a spec with the featureType rename (#296): to_json renames what pycartosym 0.9.0 writes as dataLayer.*
+FEATURE_TYPE = False
 
 
 def _variables_by_name(v: object) -> int:
@@ -999,7 +1001,39 @@ def to_json(css: str) -> tuple[dict, list[str]]:
             fixups.append("marker.placement (dropped by pycartosym 0.9.0, spec #241)")
     if VARIABLE_BY_NAME and _variables_by_name(style):
         fixups.append("variables by name (pycartosym 0.9.0 writes $ref, spec #273)")
+    if FEATURE_TYPE and _feature_type_names(style):
+        fixups.append("featureType.* (pycartosym 0.9.0 writes dataLayer.*, spec #296)")
     return style, fixups
+
+
+def _feature_type_names(obj) -> bool:
+    """The featureType rename (#296), in place: `dataLayer.*` System Identifiers become `featureType.*`, a
+    `featureType.*` that pycartosym read as a data property becomes the System Identifier, and an enumeration
+    value compared with `featureType.type` that it read as a property becomes the value. True if anything changed."""
+    changed = False
+    if isinstance(obj, list):
+        for x in obj:
+            changed |= _feature_type_names(x)
+    elif isinstance(obj, dict):
+        sid, prop = obj.get("sysId"), obj.get("property")
+        if isinstance(sid, str) and sid.startswith("dataLayer"):
+            obj["sysId"] = "featureType" + sid[len("dataLayer"):]
+            changed = True
+        elif isinstance(prop, str) and (prop == "featureType" or prop.startswith("featureType.")):
+            del obj["property"]
+            obj["sysId"] = prop
+            changed = True
+        for v in obj.values():
+            changed |= _feature_type_names(v)
+        args = obj.get("args")
+        if isinstance(args, list) and len(args) == 2:
+            for i, a in enumerate(args):
+                other = args[1 - i]
+                if (isinstance(a, dict) and set(a) == {"property"} and a["property"] in ("vector", "gridCell", "map")
+                        and isinstance(other, dict) and other.get("sysId") == "featureType.type"):
+                    args[i] = a["property"]
+                    changed = True
+    return changed
 
 
 def detail_box(p: Panel) -> tuple[tuple[float, float, float, float], float | None]:
@@ -1322,6 +1356,8 @@ def build(spec: Path, names: list[str] | None = None, extra_schema: Path | None 
         schemas[extra_schema.stem] = json.loads(extra_schema.read_text(encoding="utf-8"))
     global VARIABLE_BY_NAME
     VARIABLE_BY_NAME = schemas["main"]["$defs"].get("variableRef", {}).get("required") == ["variable"]
+    if uses_feature_type(schemas["main"]):
+        _feature_type_examples()
     import resvg_py
     from PIL import Image
 
@@ -1378,6 +1414,25 @@ def build(spec: Path, names: list[str] | None = None, extra_schema: Path | None 
     if gallery_built:
         (GALLERY_DIR / "index.html").write_text(gallery_page(), encoding="utf-8")
     return 1 if failures else 0
+
+
+def uses_feature_type(schema: dict) -> bool:
+    """Whether *schema* has the featureType rename (#296); sets FEATURE_TYPE for to_json."""
+    global FEATURE_TYPE
+    FEATURE_TYPE = "featureType.id" in json.dumps(schema)
+    return FEATURE_TYPE
+
+
+def _feature_type_examples() -> None:
+    """The panels' snippets with the System Identifier names of the featureType rename (#296)."""
+    def rename(t: str) -> str:
+        return t.replace("dataLayer.", "featureType.").replace("featureType.type = coverage", "featureType.type = gridCell")
+    for ex in EXAMPLES + REQUIREMENT_EXAMPLES:
+        ex.title = ex.title.replace("data layer", "feature type")
+        for v in ex.variants or []:
+            if v.replace is not None:
+                v.replace = ([(rename(a), rename(b)) for a, b in v.replace] if isinstance(v.replace, list)
+                             else (rename(v.replace[0]), rename(v.replace[1])))
 
 
 def _marker_at_points() -> None:

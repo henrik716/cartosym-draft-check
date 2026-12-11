@@ -19,7 +19,7 @@ _TOKEN = re.compile(r"""
 | (?P<quoted>"(?:[^"\\]|\\.)*")
 | (?P<meta>(?m:^[ \t]*)\.[A-Za-z]\w*)
 | (?P<color>\#[0-9a-fA-F]{8}\b|\#[0-9a-fA-F]{6}\b|\#[0-9a-fA-F]{3,4}\b)
-| (?P<sysid>\b(?:viz|visualization|dataLayer|feature|capabilities)\.[A-Za-z_][\w.]*)
+| (?P<sysid>\b(?:viz|visualization|dataLayer|featureType|feature|capabilities)\.[A-Za-z_][\w.]*)
 | (?P<keyword>\b(?i:and|or|not|in|like|between|is|true|false|null)\b)
 | (?P<prop>\b[A-Za-z_][\w.]*(?=[ \t]*:(?!:)))
 | (?P<number>(?<![\w.])-?\d+(?:\.\d+)?(?:[ \t]*(?:px|pt|pc|mm|cm|in|em|ft|deg|m)\b|%)?)
