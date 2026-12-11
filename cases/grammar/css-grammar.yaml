@@ -212,24 +212,27 @@
 - {style: "{ opacity: 10 - 4; }\n", expect: accepted, no_rule: "tuple"}
 - {style: "@p = 10 -4;\n{ opacity: 1; }\n", expect: accepted, rule: "tuple"}
 
-# --- Variables after styling rules, variable controls (spec #273, #276) --------------------------------
-# One value per variable, the one set last in the expanded sheet (Jérôme, #273, Nov 29), so a theme's
-# variables follow the included base's rules. On main the variable after a rule is rejected.
-- {style: "{ opacity: 1; }\n@w = 3;\n", expect: accepted, rule: "variableDef"}
-- {style: ".title 'Base'\n@w = 2;\n{ stroke: { width: @w }; }\n@w = 3;\n", expect: accepted}
-- {style: "@w = 2;\n{ opacity: 1; }\n@c = red;\n{ fill: { color: @c }; }\n@w = 3;\n", expect: accepted}
-# Variable controls: the variable, then a block and a semicolon (kraftto and Maxime, #276, Nov 30 and Dec 4).
+# --- Sections: metadata, variables and controls, styling rules (spec #273, #276, #305) -----------------
+# Included style sheets are merged section by section (#305, Dec 11), so every style sheet has its metadata
+# lines (and .include directives) first, then its variables and controls, then its rules.
+- {style: ".title 'Base'\n.include 'base.cscss'\n@w = 2;\n{ stroke: { width: @w }; }\n", expect: accepted, rule: "metadata"}
+- {style: ".title 'Theme'\n.include 'style1.cscss'\n.include 'style2.cscss'\n@breiteBand = 3;\n", expect: accepted}
+- {style: "{ opacity: 1; }\n@w = 3;\n", expect: rejected, note: "A variable after a rule: allowed in #305 until Dec 11."}
+- {style: ".title 'Base'\n@w = 2;\n{ stroke: { width: @w }; }\n@w = 3;\n", expect: rejected}
+- {style: "{ opacity: 1; }\n.title 'Late'\n", expect: rejected}
+- {style: ".title 'base'\n@w = 2;\n[a = 1] { opacity: 1; }\n.title 'overlay'\n[a = 2] { opacity: 1; }\n", expect: rejected, note: "Maxime's two included sheets pasted as text; merged by section instead."}
+- {style: "@w = 2;\n.title 'Late'\n", expect: rejected}
+# Variable controls: the variable, then a block and a semicolon (kraftto and Maxime, #276, Nov 30 and Dec 4),
+# among the variables, before the rules.
 - {style: "@w = 2;\n@w { title: 'Width'; minimum: 0.5; maximum: 5; step: 0.5; override: user };\n{ opacity: 1; }\n", expect: accepted, rule: "variableControl"}
 - {style: "@w { title: 'Width' };\n", expect: accepted, rule: "variableControl"}
 - {style: "@w { title: 'Width'; };\n", expect: accepted, rule: "variableControl"}
 - {style: "@w { };\n", expect: accepted, rule: "variableControl"}
 - {style: "@c = #E6A082;\n@c { title: 'Wohnbauflächen'; options: [ { value: #E6A082; title: 'Standard' }, { value: #C0504D; title: 'Kräftig' } ] };\n", expect: accepted, rule: "variableControl"}
-- {style: "{ opacity: 1; }\n@w { title: 'Width' };\n", expect: accepted, rule: "variableControl"}
+- {style: "@w { title: 'Width' };\n@w = 2;\n@s { title: 'Size' };\n", expect: accepted, rule: "variableControl"}
+- {style: "{ opacity: 1; }\n@w { title: 'Width' };\n", expect: rejected}
 # A name followed by a block stays an instance in a definition (Henrik, #276, Nov 30).
 - {style: "@j = miter { title: 'Join' };\n", expect: accepted, rule: "variableDef", no_rule: "variableControl"}
-# Metadata after styling rules, as from a second included sheet with a `.title` (Maxime, #305, Dec 11).
-- {style: ".title 'base'\n@w = 2;\n[a = 1] { opacity: 1; }\n.title 'overlay'\n[a = 2] { opacity: 1; }\n", expect: accepted}
-- {style: "{ opacity: 1; }\n.title 'Late'\n", expect: accepted, rule: "metadata"}
 # Must stay errors.
 - {style: "@w { title: 'Width' }\n{ opacity: 1; }\n", expect: rejected}
 - {style: "@w { title: 'Width' }\n", expect: rejected}
