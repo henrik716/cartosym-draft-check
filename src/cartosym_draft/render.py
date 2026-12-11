@@ -1150,12 +1150,13 @@ def _direction(a, b) -> tuple[float, float] | None:
 
 def _turn(into, out) -> float:
     """The angle (degrees, screen coordinates) of the direction halfway between the segments *into* and *out* of a
-    vertex (/req/vector/marker, turnsWithLine); either may be None at the end of a line."""
+    vertex (/req/vector/marker, turnsWithLine); either may be None at the end of a line. Where the line turns back
+    on itself, the direction of the segment into the vertex."""
     if into and out:
         sx, sy = into[0] + out[0], into[1] + out[1]
         if math.hypot(sx, sy) > 1e-9:
             return math.degrees(math.atan2(sy, sx))
-    d = out or into
+    d = into or out
     return math.degrees(math.atan2(d[1], d[0])) if d else 0.0
 
 
@@ -1163,6 +1164,9 @@ def _vertex_places(at, lines, polys, view: View, turns: bool) -> list[tuple[tupl
     """(data position, x, y, angle) at the vertices of lines and polygon rings that *at* names, in pixels; the angle
     is that of the line there (0 where *turns* is false)."""
     out = []
+
+    def collapse(pts):  # vertices that follow each other at the same position count as one
+        return [p for i, p in enumerate(pts) if i == 0 or tuple(p[:2]) != tuple(pts[i - 1][:2])]
 
     def add(key, scr, i, closed):
         n = len(scr)
@@ -1175,6 +1179,7 @@ def _vertex_places(at, lines, polys, view: View, turns: bool) -> list[tuple[tupl
         out.append((key, scr[i][0], scr[i][1], ang))
 
     for line in lines:
+        line = collapse(line)
         scr = [view.xy(*p[:2]) for p in line]
         n = len(line)
         if "vertices" in at or "line-vertices" in at:
@@ -1187,7 +1192,8 @@ def _vertex_places(at, lines, polys, view: View, turns: bool) -> list[tuple[tupl
     if "vertices" in at:
         for poly in polys:
             for ring in poly:  # each vertex of each ring once, without the ring's closing repeat
-                r = ring[:-1] if len(ring) > 1 and ring[0] == ring[-1] else ring
+                r = collapse(ring)
+                r = r[:-1] if len(r) > 1 and tuple(r[0][:2]) == tuple(r[-1][:2]) else r
                 scr = [view.xy(*p[:2]) for p in r]
                 for i in range(len(r)):
                     add(tuple(r[i][:2]), scr, i, True)
