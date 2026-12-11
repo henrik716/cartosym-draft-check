@@ -64,7 +64,7 @@ for o in ("=", "<>", "<", ">", "<=", ">="):
     add(o, f"viz.sd {o} 1000", "valid", op(o, S("viz.sd"), 1000))
     add(o, f"?: {o} 1", "valid", op(o, COND, 1))
     add(o, f"t {o} timestamp", "valid", op(o, P("t"), TS))
-    add(o, f"f(x) {o} 1", "valid", op(o, op("pow", P("x"), 2), 1))
+    add(o, f"f(x) {o} 1", "valid", op(o, op("atan2", P("x"), 2), 1))
     add(o, f"{o}(x)", "invalid", op(o, P("x")))
     add(o, f"{o}(x, 1, 2)", "invalid", op(o, P("x"), 1, 2))
     add(o, f"x {o} junk", "invalid", op(o, P("x"), JUNK))
@@ -185,7 +185,7 @@ for o in ("+", "-", "*", "/", "^"):
     add(o, f"x {o} 1", "valid", num(op(o, P("x"), 1)))
     add(o, f"1 {o} 2", "valid", num(op(o, 1, 2)))
     add(o, f"(x + 1) {o} viz.sd", "valid", num(op(o, op("+", P("x"), 1), S("viz.sd"))))
-    add(o, f"pow(x, 2) {o} ?:", "valid", num(op(o, op("pow", P("x"), 2), COND)))
+    add(o, f"atan2(x, 2) {o} ?:", "valid", num(op(o, op("atan2", P("x"), 2), COND)))
     if o == "-":   # a "-" with one argument is a negation (spec #199, in PR #259)
         add(o, f"{o}(x) (negation)", "valid", num(op(o, P("x"))))
         add(o, f"{o}({o}(x)) (negation)", "valid", num(op(o, op(o, P("x")))))
@@ -252,7 +252,7 @@ add("format", "format(1, x) (format not a string)", "invalid", chr_(op("format",
 add("format", "format('%d', junk)", "invalid", chr_(op("format", "%d", JUNK)))
 
 # --- function calls (clause 15 and custom)
-for f, args in (("pow", (P("x"), 2)), ("sqrt", (P("x"),)), ("abs", (op("-", P("x"), 1),)),
+for f, args in (("atan2", (P("x"), 2)), ("sqrt", (P("x"),)), ("abs", (op("-", P("x"), 1),)),
                 ("min", (P("x"), P("y"))), ("max", (1, COND)), ("round", (S("viz.sd"),)),
                 ("floor", (P("x"),)), ("sin", (op("*", P("a"), 2),)), ("myFn", ()),
                 ("myFn", (P("x"), "a", True, [1, 2]))):

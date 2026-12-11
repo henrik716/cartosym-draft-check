@@ -79,15 +79,15 @@
 - id: fn-wrong-arity
   requirement: /req/functions/call-expressions
   kind: expression
-  input: "pow(2)"
-  json: {op: pow, args: [2]}
+  input: "atan2(1)"
+  json: {op: atan2, args: [1]}
   expect: "null"
-  note: A call whose arguments do not match the function's parameters evaluates to NULL (#162). Uses `pow`, which libCartoSym evaluates, so its null is not just an unsupported function.
+  note: A call whose arguments do not match the function's parameters evaluates to NULL (#162). Uses `atan2`, which libCartoSym evaluates, so its null is not just an unsupported function. (It used `pow`, dropped in #312.)
 - id: fn-wrong-type
   requirement: /req/functions/call-expressions
   kind: expression
-  input: "pow('a', 2)"
-  json: {op: pow, args: [a, 2]}
+  input: "atan2('a', 2)"
+  json: {op: atan2, args: [a, 2]}
   expect: "null"
   note: A call whose arguments do not match the function's parameters in type evaluates to NULL (#162). `/per/functions/type-casts` lets a Renderer convert other types (#163), but `'a'` names no number.
 - id: fn-int-to-real

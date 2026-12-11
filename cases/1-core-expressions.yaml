@@ -300,11 +300,6 @@
   kind: expression
   input: "abs(-2)"
   expect: 2
-- id: math-pow
-  requirement: /req/math/pow
-  kind: expression
-  input: "pow(2, 3)"
-  expect: 8
 - id: math-min
   requirement: /req/math/min
   kind: expression

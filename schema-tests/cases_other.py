@@ -51,7 +51,7 @@ cases = [
     ("format with op", True, sym({"label": {"elements": [{"type": "Text", "text": op("format", "%d", P("n"))}]}})),
     ("format with name (old)", False, sym({"label": {"elements": [{"type": "Text", "text": {"name": "format", "args": ["%d", 1]}}]}})),
     ("substitute", True, sel(op("=", op("substitute", P("n"), "a", "b"), "x"))),
-    ("pow as generic call", True, sym({"opacity": op("pow", op("/", P("B04"), 2500), 0.5)})),
+    ("atan2 as generic call", True, sym({"opacity": op("atan2", op("/", P("B04"), 2500), 0.5)})),
     ("?: three arguments", True, sym({"opacity": op("?:", op("<", P("x"), 1), 0.5, 1)})),
     ("?: third argument junk", False, sym({"opacity": op("?:", op("<", P("x"), 1), 0.5, {"foo": 1})})),
     ("not like", True, sel(op("not", op("like", P("name"), "a%")))),

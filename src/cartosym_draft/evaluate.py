@@ -118,8 +118,8 @@ def _accenti(s: str) -> str:
 
 
 def _power(a, b):
-    """/req/arithmetic/pow, /req/math/pow: NULL for 0 to a negative power, or a negative number to a power that
-    is not an integer (#216)."""
+    """/req/arithmetic/pow, the `^` operator (#312 dropped the `pow()` function): NULL for 0 to a negative power,
+    or a negative number to a power that is not an integer (#216)."""
     if (a == 0 and b < 0) or (a < 0 and not float(b).is_integer()):
         return None
     return a ** b
@@ -144,7 +144,7 @@ _ARITY = {
     "lowercase": 1, "lower": 1, "uppercase": 1, "upper": 1, "substitute": 3, "replace": 3,
     "abs": 1, "acos": 1, "asin": 1, "atan": 1, "ceil": 1, "cos": 1, "cosh": 1, "exp": 1, "floor": 1,
     "log": 1, "log10": 1, "sin": 1, "sinh": 1, "sqrt": 1, "tan": 1, "tanh": 1, "round": 1,
-    "atan2": 2, "pow": 2, "^": 2, "random": 0, "seededrandom": 2, "*": 2, "/": 2, "div": 2, "//": 2, "%": 2, "mod": 2,
+    "atan2": 2, "^": 2, "random": 0, "seededrandom": 2, "*": 2, "/": 2, "div": 2, "//": 2, "%": 2, "mod": 2,
     "+": 2, "=": 2, "eq": 2, "<>": 2, "!=": 2, "ne": 2, "<": 2, ">": 2, "<=": 2, ">=": 2,
     "?:": 3, "if": 3,
 }
@@ -158,7 +158,7 @@ _ARITY = {
 # draft renderer does not use /per/functions/type-casts.
 _FUNCTIONS = {
     "abs", "acos", "asin", "atan", "atan2", "ceil", "cos", "cosh", "exp", "floor", "log", "log10", "max", "min",
-    "pow", "random", "round", "seededrandom", "sin", "sinh", "sqrt", "tan", "tanh",
+    "random", "round", "seededrandom", "sin", "sinh", "sqrt", "tan", "tanh",
     "casei", "caseinsensitize", "accenti", "accentinsensitize", "lowercase", "lower", "uppercase", "upper",
     "concatenate", "concat", "substitute", "replace", "format", "contains", "startswith", "endswith",
 }
@@ -392,8 +392,6 @@ def _call_function(op_l: str, v: list) -> Any:
             return None
     if op_l == "atan2":
         return math.atan2(_num(v[0]), _num(v[1]))
-    if op_l == "pow":
-        return _power(_num(v[0]), _num(v[1]))
     if op_l in ("max", "min"):
         # /req/math/max, /req/math/min: one or more arguments (#192); none is a wrong call, so NULL.
         if not v:

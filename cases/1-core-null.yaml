@@ -61,4 +61,3 @@
 - {id: null-log10-negative, requirement: /req/math/log10, kind: expression, input: "log10(-1)", json: {op: log10, args: [-1]}, expect: "null"}
 - {id: null-acos-out-of-domain, requirement: /req/math/acos, kind: expression, input: "acos(2)", json: {op: acos, args: [2]}, expect: "null"}
 - {id: null-asin-out-of-domain, requirement: /req/math/asin, kind: expression, input: "asin(-1.5)", json: {op: asin, args: [-1.5]}, expect: "null"}
-- {id: null-pow-function, requirement: /req/math/pow, kind: expression, input: "pow(-8, 0.5)", json: {op: pow, args: [-8, 0.5]}, expect: "null"}
