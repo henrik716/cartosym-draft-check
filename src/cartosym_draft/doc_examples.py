@@ -300,6 +300,9 @@ GALLERY_EXAMPLES = [
 VW, VH = 300, 200  # the size of a vignette panel
 LJOSABELGEN = (16150, 12650)  # five named peaks within 2 x 1.4 km
 SMUKSJOSETER = (10079, 12795)  # a cabin clear of the path, a lake centroid and a dozen path vertices
+ARROW_PATH = (701, 9377)  # a winding path of 1.4 km, alone in view, no other path within 40 m of its ends
+ATNSJOEN = (40950, 8950)  # a curved lake whose centroid lies on land
+GRONBAKKTJONNE = (4235, 25985)  # a lake with two islands whose centroid is not in the water
 
 
 def _vig(name, title, requirements, layers, at: Panel, varies: str, variants: list[Variant], **kw) -> DocExample:
@@ -471,6 +474,17 @@ REQUIREMENT_EXAMPLES = [
          "Smuksjøseter", ["/req/vector/marker"], ["Landcover", "Roads", "Huts"], Panel(15000, SMUKSJOSETER, VW, VH),
          "the `marker` of the first rule", _values(_MARKER2, [("marker: null", "marker: null"),
                                                               ("a marker of two Dots", _MARKER2)]), context=False),
+    _vig("vector-marker-turns", "An arrow at the first and last vertex of a path, kept pointing "
+         "right or turned to the path", ["/req/vector/marker"], ["Roads"],
+         Panel(12000, ARROW_PATH, VW, VH), "the `at` and `turnsWithLine` of the marker placement",
+         _values("placement: { at: [ first, last ], turnsWithLine: true }",
+                 [("turnsWithLine: false", "placement: { at: [ first, last ], turnsWithLine: false }"),
+                  ("turnsWithLine: true", "placement: { at: [ first, last ], turnsWithLine: true }"),
+                  ("at: [ last ]", "placement: { at: [ last ], turnsWithLine: true }")]), context=False),
+    _vig("vector-marker-inside", "A marker at the centroid of a curved lake and of a lake with islands", ["/req/vector/marker"],
+         ["Landcover"], Panel(100000, ATNSJOEN, VW, VH), "the lake",
+         [Variant("Atnsjøen, a curved lake"),
+          Variant("Grønbakktjønne, with islands", panel=Panel(10000, GRONBAKKTJONNE, VW, VH))], context=False),
     _vig("vector-graphics", "The position of a Dot relative to the tourist cabins in Dørålen (the blue Dot marks the "
          "cabin)", ["/req/vector/graphics"], ["Huts"], Panel(10000, DORAALSETER, VW, VH),
          "the `position` of the red Dot",
@@ -800,11 +814,14 @@ def _take_fill_members(css: str) -> tuple[str, list[dict]]:
 # pycartosym 0.9.0 drops the Marker `placement` proposed for #241 (`placement: { at: [ points, vertices ] }`)
 # without a warning. to_json takes it out of each `marker: { }` and puts it back in the JSON.
 _MARKER_OPEN = re.compile(r"\bmarker\s*(:\s*\{|\.)")
-_MARKER_AT = re.compile(r"[,;]?\s*\bplacement\s*:\s*\{\s*at\s*:\s*\[([^\[\]]*)\]\s*;?\s*\}")
+_MARKER_AT = re.compile(r"[,;]?\s*\bplacement\s*:\s*\{([^{}]*)\}")  # `at` and `turnsWithLine`
+_PLACEMENT_AT = re.compile(r"\bat\s*:\s*\[([^\[\]]*)\]")
+_PLACEMENT_TURNS = re.compile(r"\bturnsWithLine\s*:\s*(true|false)")
 
 
-def _take_marker_placement(css: str) -> tuple[str, list[list[str] | None]]:
-    """The CSS without `placement: { at: [...] }` in `marker: { }`, and per marker block the `at` taken out."""
+def _take_marker_placement(css: str) -> tuple[str, list[dict | None]]:
+    """The CSS without `placement: { at: [...]; turnsWithLine: ... }` in `marker: { }`, and per marker block the
+    placement taken out."""
     out, taken, pos = [], [], 0
     for m in _MARKER_OPEN.finditer(css):
         if m.start() < pos:
@@ -818,7 +835,12 @@ def _take_marker_placement(css: str) -> tuple[str, list[list[str] | None]]:
             end += 1
         body = css[m.end():end - 1]
         hit = _MARKER_AT.search(body)
-        taken.append([v for v in hit.group(1).replace(",", " ").split()] if hit else None)
+        placement = None
+        if hit:
+            at, turns = _PLACEMENT_AT.search(hit.group(1)), _PLACEMENT_TURNS.search(hit.group(1))
+            placement = ({"at": at.group(1).replace(",", " ").split()} if at else {}) \
+                | ({"turnsWithLine": turns.group(1) == "true"} if turns else {})
+        taken.append(placement)
         if hit:
             body = body[:hit.start()] + body[hit.end():]
         out.append(css[pos:m.end()] + body + "}")
@@ -971,9 +993,9 @@ def to_json(css: str) -> tuple[dict, list[str]]:
             fixups.append(f"pycartosym warning: {len(marker_at)} marker blocks in the CSS but {len(markers)} in the "
                           f"JSON, so their placement could not be put back")
         else:
-            for marker, at in zip(markers, marker_at):
-                if at:
-                    marker["placement"] = {"at": at}
+            for marker, placement in zip(markers, marker_at):
+                if placement:
+                    marker["placement"] = placement
             fixups.append("marker.placement (dropped by pycartosym 0.9.0, spec #241)")
     if VARIABLE_BY_NAME and _variables_by_name(style):
         fixups.append("variables by name (pycartosym 0.9.0 writes $ref, spec #273)")

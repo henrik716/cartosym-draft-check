@@ -173,6 +173,49 @@ def _centroid(rings: list) -> tuple[float, float]:
     return cx / (3 * a), cy / (3 * a)
 
 
+def _inside(rings: list, x: float, y: float) -> bool:
+    """Even-odd test of (x, y) against all the rings of a polygon (the holes are outside)."""
+    n = False
+    for ring in rings:
+        pts = [p[:2] for p in ring]
+        if len(pts) > 1 and pts[0] != pts[-1]:
+            pts.append(pts[0])
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+                n = not n
+    return n
+
+
+def _scan_interval(rings: list, y: float) -> tuple[float, float] | None:
+    """The widest interval inside the polygon along the horizontal line at *y*."""
+    xs = []
+    for ring in rings:
+        pts = [p[:2] for p in ring]
+        if len(pts) > 1 and pts[0] != pts[-1]:
+            pts.append(pts[0])
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            if (y0 > y) != (y1 > y):
+                xs.append(x0 + (y - y0) * (x1 - x0) / (y1 - y0))
+    xs.sort()
+    spans = [(a, b) for a, b in zip(xs[0::2], xs[1::2]) if b > a]
+    return max(spans, key=lambda s: s[1] - s[0]) if spans else None
+
+
+def _inside_point(rings: list) -> tuple[float, float]:
+    """A point inside the polygon (/req/vector/marker, centroids): its centroid where that lies inside the polygon
+    and outside its holes, otherwise the middle of the widest interval of a horizontal line through the polygon."""
+    cx, cy = _centroid(rings)
+    if _inside(rings, cx, cy):
+        return cx, cy
+    ys = [p[1] for ring in rings for p in ring]
+    lo, hi = min(ys), max(ys)
+    for y in (cy, (lo + hi) / 2, *(lo + (hi - lo) * f for f in (0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9))):
+        span = _scan_interval(rings, y)
+        if span:
+            return (span[0] + span[1]) / 2, y
+    return cx, cy
+
+
 # ----------------------------------------------------------------- fills
 
 def _fill_paint(svg: _Svg, fill: dict, path: str, opacity_mul: float, opts: Options) -> list[str]:
@@ -1078,7 +1121,7 @@ def _clip_ring(ring: list[tuple[float, float]], w: float, h: float) -> list[tupl
 def _polygon_label_places(polys: list, view: View, opts: Options) -> list[tuple[float, float]]:
     """Where a polygon feature's label goes, in pixels: one place per part, or per large part in view."""
     if opts.label_parts == "every" or len(polys) < 2:
-        return [view.xy(*_centroid(poly)) for poly in polys]
+        return [view.xy(*_inside_point(poly)) for poly in polys]
     parts = []
     for poly in polys:
         ring = _clip_ring([view.xy(*p[:2]) for p in poly[0]], view.width, view.height)
@@ -1087,7 +1130,9 @@ def _polygon_label_places(polys: list, view: View, opts: Options) -> list[tuple[
         ring = ring + ring[:1]
         area = abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(ring, ring[1:]))) / 2
         if area > 0:
-            parts.append((area, _centroid([ring])))
+            holes = [_clip_ring([view.xy(*p[:2]) for p in h], view.width, view.height) for h in poly[1:]]
+            rings = [ring] + [h + h[:1] for h in holes if len(h) >= 3]
+            parts.append((area, _inside_point(rings)))
     if not parts:
         return []
     i = max(range(len(parts)), key=lambda k: parts[k][0])
@@ -1098,35 +1143,79 @@ def _polygon_label_places(polys: list, view: View, opts: Options) -> list[tuple[
 MARKER_AT_ALL = ("points", "line-vertices", "centroids")  # main: the three places of /req/vector/marker
 
 
-def _marker_places(marker: dict, pts, lines, polys, view: View, opts: Options) -> list[tuple[float, float]]:
-    """Where a marker is drawn, in pixels: the `at` of its `placement` (#241), or its default (marker_at_default)."""
+def _direction(a, b) -> tuple[float, float] | None:
+    d = math.hypot(b[0] - a[0], b[1] - a[1])
+    return ((b[0] - a[0]) / d, (b[1] - a[1]) / d) if d > 0 else None
+
+
+def _turn(into, out) -> float:
+    """The angle (degrees, screen coordinates) of the direction halfway between the segments *into* and *out* of a
+    vertex (/req/vector/marker, turnsWithLine); either may be None at the end of a line."""
+    if into and out:
+        sx, sy = into[0] + out[0], into[1] + out[1]
+        if math.hypot(sx, sy) > 1e-9:
+            return math.degrees(math.atan2(sy, sx))
+    d = out or into
+    return math.degrees(math.atan2(d[1], d[0])) if d else 0.0
+
+
+def _vertex_places(at, lines, polys, view: View, turns: bool) -> list[tuple[tuple, float, float, float]]:
+    """(data position, x, y, angle) at the vertices of lines and polygon rings that *at* names, in pixels; the angle
+    is that of the line there (0 where *turns* is false)."""
+    out = []
+
+    def add(key, scr, i, closed):
+        n = len(scr)
+        if not turns:
+            ang = 0.0
+        else:
+            prev = scr[i - 1] if i > 0 or closed else None
+            nxt = scr[(i + 1) % n] if i < n - 1 or closed else None
+            ang = _turn(_direction(prev, scr[i]) if prev else None, _direction(scr[i], nxt) if nxt else None)
+        out.append((key, scr[i][0], scr[i][1], ang))
+
+    for line in lines:
+        scr = [view.xy(*p[:2]) for p in line]
+        n = len(line)
+        if "vertices" in at or "line-vertices" in at:
+            idx = range(n)
+        else:
+            idx = ([0] if "first" in at else []) + (list(range(1, n - 1)) if "interior" in at else []) \
+                + ([n - 1] if "last" in at and n > 1 else [])
+        for i in idx:
+            add(tuple(line[i][:2]), scr, i, False)
+    if "vertices" in at:
+        for poly in polys:
+            for ring in poly:  # each vertex of each ring once, without the ring's closing repeat
+                r = ring[:-1] if len(ring) > 1 and ring[0] == ring[-1] else ring
+                scr = [view.xy(*p[:2]) for p in r]
+                for i in range(len(r)):
+                    add(tuple(r[i][:2]), scr, i, True)
+    return out
+
+
+def _marker_places(marker: dict, pts, lines, polys, view: View, opts: Options) -> list[tuple[float, float, float]]:
+    """Where a marker is drawn, in pixels, and at what angle: the `at` of its `placement` (#241), or its default
+    (marker_at_default); a marker at vertices turns with the line unless `turnsWithLine` is false."""
     placement = marker.get("placement")
-    at = placement.get("at") if isinstance(placement, dict) else None
+    placement = placement if isinstance(placement, dict) else {}
+    at = placement.get("at")
     if not isinstance(at, list):
         at = MARKER_AT_ALL if opts.marker_at_default == "all" else ("points",)
+    turns = placement.get("turnsWithLine") is not False
     out: list[tuple] = []
     if "points" in at:
-        out += [p[:2] for p in pts]
-    for line in lines:
-        if "vertices" in at or "line-vertices" in at:
-            out += [p[:2] for p in line]
-        else:
-            if "first" in at:
-                out.append(line[0][:2])
-            if "interior" in at:
-                out += [p[:2] for p in line[1:-1]]
-            if "last" in at and len(line) > 1:
-                out.append(line[-1][:2])
+        out += [(tuple(p[:2]), *view.xy(*p[:2]), 0.0) for p in pts]
+    out += _vertex_places(at, lines, polys, view, turns)
     for poly in polys:
-        if "vertices" in at:  # each vertex of each ring once, without the ring's closing repeat
-            out += [p[:2] for ring in poly for p in (ring[:-1] if len(ring) > 1 and ring[0] == ring[-1] else ring)]
         if "centroids" in at:
-            out.append(_centroid(poly))
+            c = _inside_point(poly)
+            out.append((c, *view.xy(*c), 0.0))
     seen, places = set(), []
-    for x, y in out:  # a place given by more than one value is drawn once
-        if (x, y) not in seen:
-            seen.add((x, y))
-            places.append(view.xy(x, y))
+    for key, x, y, ang in out:  # a place given by more than one value is drawn once
+        if key not in seen:
+            seen.add(key)
+            places.append((x, y, ang))
     return places
 
 
@@ -1139,8 +1228,25 @@ def _label_candidates(label: dict, pts, lines, polys, view: View, mul: float, op
         min_sp = placement.get("maxSpacing")  # repeat at most every maxSpacing where space allows
     spacing = to_px({unit: min_sp}, view) if isinstance(min_sp, (int, float)) else None
     # (x, y, angle, the label's (line id, start, end) along a line or None)
-    anchors: list[tuple] = [(*view.xy(*p[:2]), 0.0, None) for p in pts]
-    anchors += [(x, y, 0.0, None) for x, y in _polygon_label_places(polys, view, opts)]
+    # placement.at: the default is every feature, as before it was a member.
+    at = placement.get("at")
+    at = at if isinstance(at, list) else ("points", "lines", "centroids")
+    turns = placement.get("turnsWithLine") is not False
+
+    def upright(ang: float) -> tuple[float, bool]:
+        return (ang + 180, True) if ang > 90 or ang < -90 else (ang, False)
+
+    anchors: list[tuple] = [(*view.xy(*p[:2]), 0.0, None) for p in pts] if "points" in at else []
+    if "centroids" in at:
+        anchors += [(x, y, 0.0, None) for x, y in _polygon_label_places(polys, view, opts)]
+    # At vertices a label is placed as on a point and turned like a marker, but kept upright.
+    seen = set()
+    for key, x, y, ang in _vertex_places(at, lines, polys, view, turns):
+        if key not in seen:
+            seen.add(key)
+            anchors.append((x, y, upright(ang)[0] if ang else 0.0, None))
+    if "lines" not in at:
+        lines = []
     elements = [el for el in label.get("elements") or [] if isinstance(el, dict)]
     curved: list[tuple] = []
     if opts.label_lines == "curved" and lines:
@@ -1150,9 +1256,6 @@ def _label_candidates(label: dict, pts, lines, polys, view: View, mul: float, op
             if elements else []
         lines = []
     x_min, x_max, _ = _extent(_label_parts(elements, view, opts)) if elements and lines else (0.0, 0.0, 0.0)
-
-    def upright(ang: float) -> tuple[float, bool]:
-        return (ang + 180, True) if ang > 90 or ang < -90 else (ang, False)
 
     for line in lines:
         screen = [view.xy(*p[:2]) for p in line]
@@ -1331,8 +1434,13 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
                 frags += _stroke_paint(svg, sym.get("stroke") or {}, _line_path(line, view), mul, opts)
             marker = sym.get("marker")
             if marker and marker.get("elements"):
-                for x, y in _marker_places(marker, pts, lines, polys, view, opts):
-                    marks += _marker_paint(marker, x, y, view, mul, opts)
+                # A Dot without a position is the same turned or not: it stays unwrapped.
+                round_only = all(isinstance(el, dict) and el.get("type", "Dot") == "Dot" and _offset(el, view) == (0, 0)
+                                 for el in marker["elements"])
+                for x, y, ang in _marker_places(marker, pts, lines, polys, view, opts):
+                    ang = 0.0 if round_only else ang
+                    paint = "".join(_marker_paint(marker, x, y, view, mul, opts))
+                    marks.append(f'<g transform="rotate({ang:.1f} {x:.2f} {y:.2f})">{paint}</g>' if ang else paint)
             if anchors:
                 for p in pts:
                     x, y = view.xy(*p[:2])
