@@ -532,7 +532,7 @@ def _text_style(el: dict, view: View, opacity_mul: float, opts: Options) -> str:
     anchor = _text_anchor(el)
     align = el.get("alignment") or {}
     v = (align[1] if len(align) > 1 else "top") if isinstance(align, list) else align.get("vertical", "top")
-    baseline = {"top": "hanging", "bottom": "text-after-edge"}.get(v, "middle")
+    baseline = {"top": "hanging", "baseline": "alphabetic", "bottom": "text-after-edge"}.get(v, "middle")
     style = (f'font-family="{html.escape(str(font.get("face", "sans-serif")))}" font-size="{size:g}" '
              f'font-weight="{"bold" if font.get("bold") else "normal"}" '
              f'font-style="{"italic" if font.get("italic") else "normal"}" text-anchor="{anchor}" '

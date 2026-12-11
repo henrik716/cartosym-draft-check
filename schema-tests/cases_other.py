@@ -122,6 +122,8 @@ cases = [
     ("Text font property", True, sym({"marker": {"elements": [{"type": "Text", "text": "a", "font": P("f")}]}})),
     ("Text font outline variable", True, sym({"marker": {"elements": [{"type": "Text", "text": "a", "font": {"outline": V("o")}}]}})),
     ("Text alignment function call", True, sym({"marker": {"elements": [{"type": "Text", "text": "a", "alignment": op("f")}]}})),
+    ("Text alignment baseline (#195)", True, sym({"marker": {"elements": [{"type": "Text", "text": "a", "alignment": ["left", "baseline"]}]}})),
+    ("Text alignment vertical baseLine (#195: one word)", False, sym({"marker": {"elements": [{"type": "Text", "text": "a", "alignment": {"vertical": "baseLine"}}]}})),
     ("Text position property", True, sym({"marker": {"elements": [{"type": "Text", "text": "a", "position": P("p")}]}})),
     ("label placement property", True, sym({"label": {"elements": [T("a")], "placement": P("p")}})),
     ("hill shading variable", True, sym({"hillShading": V("hs")})),
