@@ -1,6 +1,6 @@
 # Round trips through CQL2-JSON and CartoSym-JSON
 
-Generated 2026-12-11 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ f9b636b and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0; the style examples are those of opengeospatial/cartographic-symbology at `6643fc8` (branch `main`).
+Generated 2026-12-11 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ f9b636b and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0; the style examples are those of opengeospatial/cartographic-symbology at `04b8c4e` (branch `main`).
 
 This checks conversion only: whether each implementation writes the same JSON as the case or the example, and whether converting back and forth gives the same JSON again. It does not evaluate anything; [`report.md`](report.md) has the evaluation results. A difference from a case or an example may be in the case, the example or the implementation.
 
