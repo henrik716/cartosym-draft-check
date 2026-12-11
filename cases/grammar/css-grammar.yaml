@@ -227,9 +227,11 @@
 - {style: "{ opacity: 1; }\n@w { title: 'Width' };\n", expect: accepted, rule: "variableControl"}
 # A name followed by a block stays an instance in a definition (Henrik, #276, Nov 30).
 - {style: "@j = miter { title: 'Join' };\n", expect: accepted, rule: "variableDef", no_rule: "variableControl"}
+# Metadata after styling rules, as from a second included sheet with a `.title` (Maxime, #305, Dec 11).
+- {style: ".title 'base'\n@w = 2;\n[a = 1] { opacity: 1; }\n.title 'overlay'\n[a = 2] { opacity: 1; }\n", expect: accepted}
+- {style: "{ opacity: 1; }\n.title 'Late'\n", expect: accepted, rule: "metadata"}
 # Must stay errors.
 - {style: "@w { title: 'Width' }\n{ opacity: 1; }\n", expect: rejected}
 - {style: "@w { title: 'Width' }\n", expect: rejected}
 - {style: "{ @w = 2; opacity: 1; }\n", expect: rejected}
-- {style: "{ opacity: 1; }\n.title 'Late'\n", expect: rejected}
 - {style: "@w = 2\n{ opacity: 1; }\n", expect: rejected}
