@@ -85,8 +85,8 @@
 - {selector: "a*-1 = 0", expect: "((a * (- 1)) = 0)", rule: "expConstant - 1"}
 - {selector: "a = +4", expect: "(a = (+ 4))", rule: "expConstant + 4"}
 - {selector: "a =-4 px", expect: "(a = (- 4 px))", rule: "expConstant - 4 px"}
-- {selector: "a = -x", expect: "(a = (- x))", rule: "expression (unaryArithmeticOperator -)", note: "Only a number takes the sign; -x stays an operation."}
-- {selector: "a = 10-4", expect: "(a = (10 - 4))", rule: "expression (expression (operand (idOrConstant (expConstant 10)))) (arithmeticOperatorAdd -)", note: "Still a subtraction."}
+- {selector: "a = -x", expect: "(a = (- x))", rule: "condition (unaryArithmeticOperator -)", note: "Only a number takes the sign; -x stays an operation."}
+- {selector: "a = 10-4", expect: "(a = (10 - 4))", rule: "condition (condition (operand (idOrConstant (expConstant 10)))) (arithmeticOperatorAdd -)", note: "Still a subtraction."}
 - {selector: "a = x-1", expect: "(a = (x - 1))", note: "Still a subtraction."}
 # --- Negation below ^ (issue #199, in PR #259) ---------------------------------
 # Before Dec 4 the unary minus came before ^, so `-a ^ 2` was `(-a) ^ 2`.
@@ -199,6 +199,13 @@
 - {style: "{ opacity: (x -4) = (5 -4) ? 1 : 0; }\n", expect: accepted, rule: "subtrahend", no_rule: "tuple", note: "Parentheses in a condition stay an expression."}
 - {style: "{ marker: { elements: [ Dot { position: a > 0 ? 10 -4 : 0 0 } ] }; }\n", expect: accepted, rule: "tuple", no_rule: "subtrahend"}
 - {style: "{ opacity: a ? 1 : b ? 0.5 : 0; }\n", expect: accepted}
+# `?:` groups to the right in a value as in a selector, and a WKT type name is a metadata name (Maxime, #300, Dec 11).
+- {style: "{ opacity: p ? 1 : q ? 0.5 : 0; }\n", expect: accepted, rule: "value (condition (operand (idOrConstant q))) ?", note: "The else-result is the second conditional."}
+- {selector: "p ? 1 : q ? 2 : 3", expect: "(p ? 1 : (q ? 2 : 3))"}
+- {style: ".bbox 'x'\n{ opacity: 1; }\n", expect: accepted, rule: "metadata"}
+# A member without a name in `Name(...)` is an argument, so no tuple there; braces or a name give one.
+- {style: "{ hotSpot: UnitPoint(10 20); }\n", expect: rejected}
+- {style: "{ hotSpot: UnitPoint{10 20}; }\n", expect: accepted, rule: "tuple"}
 - {style: "{ opacity: (a ? 1 : 2) + 1; }\n", expect: accepted}
 - {style: "@o = x -4 > 0 ? 1 : 0;\n{ opacity: @o; }\n", expect: accepted, rule: "subtrahend", no_rule: "tuple"}
 - {style: "{ visibility: (x -4) = (5 -4); }\n", expect: accepted, rule: "tuple", no_rule: "subtrahend", note: "Outside a condition, a value can compare tuples."}
