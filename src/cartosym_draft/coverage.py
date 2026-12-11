@@ -207,6 +207,10 @@ def portray(style: dict, grid: Grid, system: dict, opts: Options) -> tuple[float
             sym, v = syms[r][c], single[r][c]
             if sym.get("visibility") is False:
                 continue
+            # Spec NULL cells PR (#311, #219): a `null` singleChannel or colorChannels draws nothing for the
+            # cell, whatever its alphaChannel, opacityMap and hillShading.
+            if any(k in sym and sym[k] is None for k in ("singleChannel", "colorChannels")):
+                continue
             maps = sorted_maps if id(sym) in shared else None
             any_visible = True
             z_order = float(sym.get("zOrder", 1))

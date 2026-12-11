@@ -98,16 +98,18 @@ def _apply_rules(rules: list[dict], ctx: Context, sym: dict, watch: frozenset[st
 
 # /req/parameter-values/null: the value of a property whose expression evaluates
 # to NULL, by the data type of the property (table-parameter-values-null).
-_COLOR_KEYS = {"color", "tint", "blackTint", "colorChannels"}
+_COLOR_KEYS = {"color", "tint", "blackTint"}
 _TEXT_KEYS = {"text", "face", "image", "uri"}
 _ENUM_KEYS = {"hAlignment", "vAlignment", "type"}
 _GRAPHIC_KEYS = {"marker", "label"}
+# Spec NULL cells PR (#311, #219): `null`, drawing nothing for that coverage cell; not reported.
+_CELL_KEYS = {"singleChannel", "colorChannels"}
 _DROP = object()  # an enumeration: leave it unset, so its default applies
 
 
 def _null_value(key: str | None) -> Any:
-    if key in _GRAPHIC_KEYS:
-        return None  # `null`, emptying its graphical elements
+    if key in _GRAPHIC_KEYS or key in _CELL_KEYS:
+        return None  # `null`, emptying its graphical elements, or drawing nothing for the cell
     if key == "visibility":
         return False
     if key in _COLOR_KEYS:
@@ -126,7 +128,7 @@ def _evaluate_values(v: Any, ctx: Context, key: str | None = None) -> Any:
         except EvaluationError:
             result = None
         # A property set to `null` directly is not an expression, so it stays null.
-        if result is None and ctx.null_reports is not None:
+        if result is None and ctx.null_reports is not None and key not in _CELL_KEYS:
             ctx.null_reports.append((key, ctx.properties))  # /rec/parameter-values/report-null
         if result is None:
             if key == "text" and ctx.options.text_values == "as-text":
@@ -134,6 +136,8 @@ def _evaluate_values(v: Any, ctx: Context, key: str | None = None) -> Any:
             return _null_value(key)
         # An object or array literal from the style: a copy, so the Symbolizer shares nothing with the style.
         return copy.deepcopy(result) if isinstance(result, (dict, list)) else result
+    if key == "colorChannels" and isinstance(v, (dict, list)):
+        return _color_channels(v, ctx)
     if isinstance(v, dict):
         items = {k: _evaluate_values(x, ctx, k) for k, x in v.items()}
         if ctx.options.text_values == "as-text" and items.get("text") is not None:
@@ -142,6 +146,24 @@ def _evaluate_values(v: Any, ctx: Context, key: str | None = None) -> Any:
     if isinstance(v, list):
         return [_evaluate_values(x, ctx, key) for x in v]
     return v
+
+
+def _color_channels(v: dict | list, ctx: Context) -> Any:
+    """`colorChannels` as {r, g, b} or [r, g, b]: `null` when all three evaluate to NULL (NULL cells PR), else
+    a NULL component is 0, as any other number (table-parameter-values-null), and is not reported."""
+    parts = list(v.values()) if isinstance(v, dict) else list(v)
+    values = []
+    for x in parts:
+        if _is_expression(x):
+            try:
+                x = evaluate(x, ctx)
+            except EvaluationError:
+                x = None
+        values.append(x)
+    if len(values) == 3 and all(x is None for x in values):
+        return None
+    values = [0 if x is None else x for x in values]
+    return dict(zip(v, values)) if isinstance(v, dict) else values
 
 
 
