@@ -1,6 +1,6 @@
 # Round trips through CQL2-JSON and CartoSym-JSON
 
-Generated 2026-12-10 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ 5b7a5f8 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0; the style examples are those of opengeospatial/cartographic-symbology at `52992cd` (branch `main`).
+Generated 2026-12-11 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ f9b636b and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0; the style examples are those of opengeospatial/cartographic-symbology at `6643fc8` (branch `main`).
 
 This checks conversion only: whether each implementation writes the same JSON as the case or the example, and whether converting back and forth gives the same JSON again. It does not evaluate anything; [`report.md`](report.md) has the evaluation results. A difference from a case or an example may be in the case, the example or the implementation.
 
@@ -8,13 +8,13 @@ This checks conversion only: whether each implementation writes the same JSON as
 
 | | libCartoSym | pycartosym |
 |---|---|---|
-| Expressions converted to CQL2-JSON (of 154) | 144 | 154 |
-| Same CQL2-JSON as the case (of the 108 cases that give one) | 90 | 107 |
-| Text → JSON → text → JSON gives the same JSON (of 154) | 141 | 151 |
+| Expressions converted to CQL2-JSON (of 152) | 152 | 152 |
+| Same CQL2-JSON as the case (of the 107 cases that give one) | 101 | 106 |
+| Text → JSON → text → JSON gives the same JSON (of 152) | 149 | 149 |
 | CQL2-JSON with `\u` escapes gives the same CQL2-Text (of the 4 cases with non-ASCII text) | 4 | 4 |
 | Examples converted from CartoSym-CSS to CartoSym-JSON (of 15) | 15 | 15 |
 | Same CartoSym-JSON as the example (of 15) | 8 | 11 |
-| CSS → JSON → CSS → JSON gives the same JSON (of 15) | 13 | 10 |
+| CSS → JSON → CSS → JSON gives the same JSON (of 15) | 12 | 9 |
 | The example's JSON → CSS → JSON gives it back (of 15) | 9 | 9 |
 
 ## How they are run
@@ -58,8 +58,8 @@ This checks conversion only: whether each implementation writes the same JSON as
 | cond-string-else | `2 < 1 ? 'yes' : 'no'` | ok | same | `"?:"(2 < 1, 'yes', 'no')` | - | yes |
 | rhs-function | `3 < abs(-5)` | ok | same | `3 < ABS(-5)` | - | yes |
 | fn-call | `abs(-2)` | ok | same | `ABS(-2)` | - | yes |
-| fn-wrong-arity | `pow(2)` | ok | same | `POW(2)` | - | yes |
-| fn-wrong-type | `pow('a', 2)` | ok | /op: `"pow"` vs `"^"` | `'a' ^ 2` | - | yes |
+| fn-wrong-arity | `atan2(1)` | ok | same | `ATAN2(1)` | - | yes |
+| fn-wrong-type | `atan2('a', 2)` | ok | same | `ATAN2('a', 2)` | - | yes |
 | fn-int-to-real | `atan2(1, 1)` | ok | same | `ATAN2(1, 1)` | - | yes |
 | fn-standard | `max(1, 5)` | ok | same | `MAX(1, 5)` | - | yes |
 | fn-standard-wrong-arity | `atan2(1, 1, 1)` | ok | same | `ATAN2(1, 1, 1)` | - | yes |
@@ -111,13 +111,12 @@ This checks conversion only: whether each implementation writes the same JSON as
 | textfn-accenti | `accenti('café') = accenti('cafe')` | ok | same | `ACCENTI('café') = ACCENTI('cafe')` | same | yes |
 | textfn-accenti-tajik | `accenti('Тоҷикистон') = accenti('Точикистон')` | ok | same | `ACCENTI('Тоҷикистон') = ACCENTI('Точикистон')` | same | yes |
 | textfn-accenti-cyrillic-seven | `accenti('ҳҶҷҸҿӋӌ') = accenti('хЧчЧҽЧч')` | ok | same | `ACCENTI('ҳҶҷҸҿӋӌ') = ACCENTI('хЧчЧҽЧч')` | same | yes |
-| textfn-upper-case | `upperCase('abc')` | ok | same | `UPPERCASE('abc')` | - | yes |
-| textfn-lower-case | `lowerCase('ABC')` | ok | same | `LOWERCASE('ABC')` | - | yes |
-| textfn-concatenate | `concatenate('ab', 'cd')` | ok | same | `CONCATENATE('ab', 'cd')` | - | yes |
-| textfn-substitute | `substitute('a-b-c', '-', '+')` | ok | same | `SUBSTITUTE('a-b-c', '-', '+')` | - | yes |
+| textfn-upper-case | `upperCase('abc')` | ok | /op: `"upperCase"` vs `"UPPERCASE"` | `UPPERCASE('abc')` | - | yes |
+| textfn-lower-case | `lowerCase('ABC')` | ok | /op: `"lowerCase"` vs `"LOWERCASE"` | `LOWERCASE('ABC')` | - | yes |
+| textfn-concatenate | `concatenate('ab', 'cd')` | ok | /op: `"concatenate"` vs `"CONCATENATE"` | `CONCATENATE('ab', 'cd')` | - | yes |
+| textfn-substitute | `substitute('a-b-c', '-', '+')` | ok | /op: `"substitute"` vs `"SUBSTITUTE"` | `SUBSTITUTE('a-b-c', '-', '+')` | - | yes |
 | textfn-format | `format('%d items', 3)` | ok | - | `FORMAT('%d items', 3)` | - | yes |
 | math-abs | `abs(-2)` | ok | - | `ABS(-2)` | - | yes |
-| math-pow | `pow(2, 3)` | ok | - | `2 ^ 3` | - | yes |
 | math-min | `min(2, 3)` | ok | - | `MIN(2, 3)` | - | yes |
 | math-max | `max(2, 3)` | ok | - | `MAX(2, 3)` | - | yes |
 | math-max-several | `max(1, 5, 3)` | ok | - | `MAX(1, 5, 3)` | - | yes |
@@ -166,21 +165,20 @@ This checks conversion only: whether each implementation writes the same JSON as
 | null-log10-negative | `log10(-1)` | ok | same | `LOG10(-1)` | - | yes |
 | null-acos-out-of-domain | `acos(2)` | ok | same | `ACOS(2)` | - | yes |
 | null-asin-out-of-domain | `asin(-1.5)` | ok | same | `ASIN(-1.5)` | - | yes |
-| null-pow-function | `pow(-8, 0.5)` | ok | /op: `"pow"` vs `"^"` | `(-8) ^ 0.5` | - | yes |
-| text255-lower | `lower('ABC')` | ok | /op: `"lower"` vs `"LOWER"` | `LOWER('ABC')` | - | yes |
-| text255-upper | `upper('abc')` | ok | /op: `"upper"` vs `"UPPER"` | `UPPER('abc')` | - | yes |
-| text255-replace | `replace('a-b-c', '-', '+')` | ok | /op: `"replace"` vs `"REPLACE"` | `REPLACE('a-b-c', '-', '+')` | - | yes |
-| text255-concat-three | `concat('a', 'b', 'c')` | not JSON (Invalid control character at: line 2 column 22 (char 23)) | - | - | - | - |
-| text267-concat-null | `concat('Road ', null)` | error: output is not UTF-8 (invalid continuation byte at byte 22): b'{\n   "op" : "concaten\x10\xc3\xf8\x1f\xb6c",\n   "args" : [ "Road ", null ]\n}\n' | - | - | - | - |
-| text267-whole-real | `concat('', 3.0)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\x02@\x0b__",\n   "args" : [ "", 3.0 ]\n}\n' | - | - | - | - |
-| text267-negative-whole-real | `concat('', -3.0)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\xe2\xd2\xf93\\\\",\n   "args" : [ "", -3.0 ]\n}\n' | - | - | - | - |
-| text267-real | `concat('', 2.25)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\x02\xf7\x17\xd1X",\n   "args" : [ "", 2.25 ]\n}\n' | - | - | - | - |
-| text267-real-shortest | `concat('', 0.1)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\x92K\x1c3X",\n   "args" : [ "", 0.1 ]\n}\n' | - | - | - | - |
-| text267-large-real | `concat('', 1e22)` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\xd2\xcf\xb36e",\n   "args" : [ "", 1.000000e+22 ]\n}\n' | - | - | - | - |
-| text267-boolean | `concat('x', true)` | error: output is not UTF-8 (invalid continuation byte at byte 22): b'{\n   "op" : "concaten\x10\xe3K@\xcbX",\n   "args" : [ "x", true ]\n}\n' | - | - | - | - |
-| text267-array | `concat('', (1, (2, 3)))` | error: output is not UTF-8 (invalid start byte at byte 21): b'{\n   "op" : "concaten\xc0\xf2\xe2\x08N]",\n   "args" : [ "", [ 1, [ 2, 3 ] ] ]\n}\n' | - | - | - | - |
-| text267-array-null | `concat('', (1, null, 3))` | error: output is not UTF-8 (invalid continuation byte at byte 22): b'{\n   "op" : "concaten\x10\xf3\xcc:O_",\n   "args" : [ "", [ 1, null, 3 ] ]\n}\n' | - | - | - | - |
-| text267-upper-number | `upper(2.5)` | ok | /op: `"upper"` vs `"UPPER"` | `UPPER(2.5)` | - | yes |
+| text255-lower | `lower('ABC')` | ok | same | `LOWER('ABC')` | - | yes |
+| text255-upper | `upper('abc')` | ok | same | `UPPER('abc')` | - | yes |
+| text255-replace | `replace('a-b-c', '-', '+')` | ok | same | `REPLACE('a-b-c', '-', '+')` | - | yes |
+| text255-concat-three | `concat('a', 'b', 'c')` | ok | same | `CONCAT('a', 'b', 'c')` | - | yes |
+| text267-concat-null | `concat('Road ', null)` | ok | same | `CONCAT('Road ', null)` | - | yes |
+| text267-whole-real | `concat('', 3.0)` | ok | same | `CONCAT('', 3.0)` | - | yes |
+| text267-negative-whole-real | `concat('', -3.0)` | ok | same | `CONCAT('', -3.0)` | - | yes |
+| text267-real | `concat('', 2.25)` | ok | same | `CONCAT('', 2.25)` | - | yes |
+| text267-real-shortest | `concat('', 0.1)` | ok | same | `CONCAT('', 0.1)` | - | yes |
+| text267-large-real | `concat('', 1e22)` | ok | same | `CONCAT('', 1.000000000000000e+22)` | - | yes |
+| text267-boolean | `concat('x', true)` | ok | same | `CONCAT('x', true)` | - | yes |
+| text267-array | `concat('', (1, (2, 3)))` | ok | same | `CONCAT('', (1, (2, 3)))` | - | yes |
+| text267-array-null | `concat('', (1, null, 3))` | ok | same | `CONCAT('', (1, null, 3))` | - | yes |
+| text267-upper-number | `upper(2.5)` | ok | same | `UPPER(2.5)` | - | yes |
 | text267-format-s-number | `format('%s m', 3.0)` | ok | same | `FORMAT('%s m', 3.0)` | - | yes |
 | text267-format-s-array | `format('%d: %s', 2614, (1, 2))` | ok | same | `FORMAT('%d: %s', 2614, (1, 2))` | - | yes |
 
@@ -217,8 +215,8 @@ This checks conversion only: whether each implementation writes the same JSON as
 | cond-string-else | `2 < 1 ? 'yes' : 'no'` | ok | same | `2 < 1 ? 'yes' : 'no'` | - | yes |
 | rhs-function | `3 < abs(-5)` | ok | same | `3 < abs(-5)` | - | yes |
 | fn-call | `abs(-2)` | ok | same | `abs(-2)` | - | yes |
-| fn-wrong-arity | `pow(2)` | ok | same | `pow(2)` | - | yes |
-| fn-wrong-type | `pow('a', 2)` | ok | same | `pow('a', 2)` | - | yes |
+| fn-wrong-arity | `atan2(1)` | ok | same | `atan2(1)` | - | yes |
+| fn-wrong-type | `atan2('a', 2)` | ok | same | `atan2('a', 2)` | - | yes |
 | fn-int-to-real | `atan2(1, 1)` | ok | same | `atan2(1, 1)` | - | yes |
 | fn-standard | `max(1, 5)` | ok | same | `max(1, 5)` | - | yes |
 | fn-standard-wrong-arity | `atan2(1, 1, 1)` | ok | same | `atan2(1, 1, 1)` | - | yes |
@@ -276,7 +274,6 @@ This checks conversion only: whether each implementation writes the same JSON as
 | textfn-substitute | `substitute('a-b-c', '-', '+')` | ok | same | `SUBSTITUTE('a-b-c', '-', '+')` | - | yes |
 | textfn-format | `format('%d items', 3)` | ok | - | `FORMAT('%d items', 3)` | - | yes |
 | math-abs | `abs(-2)` | ok | - | `abs(-2)` | - | yes |
-| math-pow | `pow(2, 3)` | ok | - | `pow(2, 3)` | - | yes |
 | math-min | `min(2, 3)` | ok | - | `min(2, 3)` | - | yes |
 | math-max | `max(2, 3)` | ok | - | `max(2, 3)` | - | yes |
 | math-max-several | `max(1, 5, 3)` | ok | - | `max(1, 5, 3)` | - | yes |
@@ -325,7 +322,6 @@ This checks conversion only: whether each implementation writes the same JSON as
 | null-log10-negative | `log10(-1)` | ok | same | `log10(-1)` | - | yes |
 | null-acos-out-of-domain | `acos(2)` | ok | same | `acos(2)` | - | yes |
 | null-asin-out-of-domain | `asin(-1.5)` | ok | same | `asin(-1.5)` | - | yes |
-| null-pow-function | `pow(-8, 0.5)` | ok | same | `pow(-8, 0.5)` | - | yes |
 | text255-lower | `lower('ABC')` | ok | same | `lower('ABC')` | - | yes |
 | text255-upper | `upper('abc')` | ok | same | `upper('abc')` | - | yes |
 | text255-replace | `replace('a-b-c', '-', '+')` | ok | same | `replace('a-b-c', '-', '+')` | - | yes |
@@ -359,7 +355,7 @@ This checks conversion only: whether each implementation writes the same JSON as
 | 8-coverage-hillshading | ok | same | yes | yes |
 | 9-coverage-hillshading-opacity | ok | same | yes | yes |
 | 14-coverage-rem | ok | /stylingRules/0/symbolizer/colorMap/0/1: `"#32127a"` vs `[50, 18, 122]` | yes | yes |
-| gallery/feature-passes | ok | /stylingRules/0/nestedRules/0/symbolizer/stroke/casing/cap: `"butt"` vs `{"property": "butt"}` | yes | /stylingRules/0/nestedRules/5/selector/args/0/args/0/args/0/property: added (`"feature.pass"`) |
+| gallery/feature-passes | ok | /stylingRules/0/nestedRules/0/symbolizer/stroke/casing/cap: `"butt"` vs `{"property": "butt"}` | /stylingRules/0/nestedRules/5/selector: missing | /stylingRules/0/nestedRules/5/selector: missing |
 | gallery/natural-earth | ok | /stylingRules/6/nestedRules/0/symbolizer/label/elements/2/position: missing | yes | /stylingRules/6/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": -4.0}` vs `[10.0, -4.0]` |
 | gallery/protected-areas | ok | same | yes | yes |
 | gallery/rondane-overview | ok | /stylingRules/2/symbolizer/colorMap/0/1: `"#e4f4f7"` vs `[228, 244, 247]` | yes | /stylingRules/7/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": 4.0}` vs `[10.0, 4.0]` |
@@ -379,7 +375,7 @@ This checks conversion only: whether each implementation writes the same JSON as
 | 8-coverage-hillshading | ok | same | yes | yes |
 | 9-coverage-hillshading-opacity | ok | same | yes | yes |
 | 14-coverage-rem | ok | same | yes | yes |
-| gallery/feature-passes | ok | /stylingRules/0/nestedRules/0/symbolizer/stroke/casing/cap: missing | yes | to CartoSym-CSS: error: error: in.cs.json: conversion failed: 20 validation errors for Style |
+| gallery/feature-passes | ok | /stylingRules/0/nestedRules/0/symbolizer/stroke/casing/cap: missing | /stylingRules/0/nestedRules/5/selector/args: 3 items vs 2 | to CartoSym-CSS: error: error: in.cs.json: conversion failed: 20 validation errors for Style |
 | gallery/natural-earth | ok | same | yes | yes |
 | gallery/protected-areas | ok | /metadata/description: `"This style is used to draw the protected areas...` vs `"This style is used to draw the protected areas...` | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8.5} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 8.5} is not valid under any of the given schemas |
 | gallery/rondane-overview | ok | same | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas | to CartoSym-CSS: error: error: in.cs.json: does not match the CartoSym-JSON schema: {'pt': 14} is not valid under any of the given schemas |

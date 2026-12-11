@@ -1,6 +1,6 @@
 # CartoSym draft requirements vs implementations
 
-Generated 2026-12-10 with libCartoSym (cs-canif built from ecere/libCartoSym main @ 5b7a5f8 and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0.
+Generated 2026-12-11 with libCartoSym (cs-canif built from ecere/libCartoSym main @ f9b636b and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0.
 
 Expected values are what the **draft requirement** says. `FAIL` means the implementation disagrees with the draft, which may mean the draft or the implementation is wrong. pycartosym does not evaluate expressions, so for expression cases it is checked on converting them to CQL2-JSON (see below). The draft renderer is `cartosym_draft` in this repository, which implements the draft requirements; a FAIL there means it does not do what the draft says.
 
@@ -8,14 +8,14 @@ Expected values are what the **draft requirement** says. `FAIL` means the implem
 
 | Implementation | pass | FAIL | unsupported | CRASH | error |
 |---|---|---|---|---|---|
-| draft renderer | 185 | 0 | 0 | 0 | 0 |
-| libCartoSym | 151 | 15 | 6 | 0 | 0 |
-| pycartosym | 166 | 5 | 0 | 0 | 1 |
+| draft renderer | 183 | 0 | 0 | 0 | 0 |
+| libCartoSym | 150 | 13 | 7 | 0 | 0 |
+| pycartosym | 164 | 5 | 0 | 0 | 1 |
 
 ## How the cases are run
 
-- **libCartoSym:** the Input text is written to `expr.cql2` and evaluated with `cs-canif eval expr.cql2` (cs-canif built from ecere/libCartoSym main @ 5b7a5f8 and ecere/eC main @ bb2f036, on Ubuntu). Where the spec gives no CartoSym-CSS syntax for an operation, a case can give libCartoSym's own (_as …_ in its column).
-- **pycartosym:** pycartosym does not evaluate expressions. Where a case gives its own CQL2-JSON (128 cases), the Input text is converted with `pycartosym.cql2.to_cql2_json(cql2.parse_text(input))` and passes if the result is that CQL2-JSON; otherwise it passes if `pycartosym.cql2.parse_text(input)` parses it.
+- **libCartoSym:** the Input text is written to `expr.cql2` and evaluated with `cs-canif eval expr.cql2` (cs-canif built from ecere/libCartoSym main @ f9b636b and ecere/eC main @ bb2f036, on Ubuntu). Where the spec gives no CartoSym-CSS syntax for an operation, a case can give libCartoSym's own (_as …_ in its column).
+- **pycartosym:** pycartosym does not evaluate expressions. Where a case gives its own CQL2-JSON (127 cases), the Input text is converted with `pycartosym.cql2.to_cql2_json(cql2.parse_text(input))` and passes if the result is that CQL2-JSON; otherwise it passes if `pycartosym.cql2.parse_text(input)` parses it.
 - **draft renderer:** `cartosym_draft.evaluate.evaluate(expression, Context(...))`. Where a case gives its own CQL2-JSON, that is what it evaluates, and the result is marked _(CQL2-JSON)_, so it does not depend on pycartosym's parser; otherwise the Input text is converted with pycartosym as above.
 - **Comparing results:** quotes around text are ignored and numbers are compared as numbers, so `3.0` passes for `3`, except in cases marked `exact`, where the printed result must be the expected text (used to check that a result is an integer).
 - **Values:** feature properties, system identifiers, style variables (`@name`) and variables set by the application that a case is evaluated with are listed under its input (_with …_).
@@ -310,9 +310,9 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
 | fn-call | `abs(-2)` | `2` | pass: 2.0 | pass: converts to the case's CQL2-JSON | pass: 2 _(CQL2-JSON)_ |
-| fn-wrong-arity | `pow(2)` | `null` | pass: null | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
-| | _A call whose arguments do not match the function's parameters evaluates to NULL (#162). Uses `pow`, which libCartoSym evaluates, so its null is not just an unsupported function._ | | | | |
-| fn-wrong-type | `pow('a', 2)` | `null` | pass: null | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
+| fn-wrong-arity | `atan2(1)` | `null` | pass: null | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
+| | _A call whose arguments do not match the function's parameters evaluates to NULL (#162). Uses `atan2`, which libCartoSym evaluates, so its null is not just an unsupported function. (It used `pow`, dropped in_ | | | | |
+| fn-wrong-type | `atan2('a', 2)` | `null` | pass: null | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
 | | _A call whose arguments do not match the function's parameters in type evaluates to NULL (#162). `/per/functions/type-casts` lets a Renderer convert other types (#163), but `'a'` names no number._ | | | | |
 | fn-int-to-real | `atan2(1, 1)` | `0.7853981633974483` | pass: 0.785398163397448 | pass: converts to the case's CQL2-JSON | pass: 0.7853981633974483 _(CQL2-JSON)_ |
 | | _An integer argument is accepted where the parameter is a number (#163, #164)._ | | | | |
@@ -424,13 +424,6 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 | math-min-one | `min(7)` | `7` | pass: 7 | pass: parses | pass: 7 |
 | | _With a single argument, min and max return it (Jérôme on_ | | | | |
 
-### `/req/math/pow`
-
-| Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
-|---|---|---|---|---|---|
-| math-pow | `pow(2, 3)` | `8` | pass: 8.0 | pass: parses | pass: 8 |
-| null-pow-function | `pow(-8, 0.5)` | `null` | pass: null | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
-
 ### `/req/math/random`
 
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
@@ -526,7 +519,7 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
-| textfn-concatenate | `concatenate('ab', 'cd')` | `'abcd'` | pass: 'abcd' | pass: converts to the case's CQL2-JSON | pass: abcd _(CQL2-JSON)_ |
+| textfn-concatenate | `concatenate('ab', 'cd')` | `'abcd'` | unsupported: returned `null` (function or operator not recognised) | pass: converts to the case's CQL2-JSON | pass: abcd _(CQL2-JSON)_ |
 | text255-concat-three | `concat('a', 'b', 'c')` | `abc` | pass: 'abc' | pass: converts to the case's CQL2-JSON | pass: abc _(CQL2-JSON)_ |
 | | _Two or more arguments, as the schema already allowed (minItems 2)._ | | | | |
 | text267-concat-null | `concat('Road ', null)` | `null` | FAIL: got `'Road '`, draft expects `null` | pass: converts to the case's CQL2-JSON | pass: null _(CQL2-JSON)_ |
@@ -538,29 +531,29 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 |---|---|---|---|---|---|
 | textfn-format | `format('%d items', 3)` | `'3 items'` | pass: '3 items' | pass: parses | pass: 3 items |
 | text267-format-s-number | `format('%s m', 3.0)` | `3 m` | pass: '3 m' | pass: converts to the case's CQL2-JSON | pass: 3 m _(CQL2-JSON)_ |
-| text267-format-s-array | `format('%d: %s', 2614, (1, 2))` | `2614: 1, 2` | FAIL: got `'2614: 138475840159896'`, draft expects exactly `2614: 1, 2` | pass: converts to the case's CQL2-JSON | pass: 2614: 1, 2 _(CQL2-JSON)_ |
+| text267-format-s-array | `format('%d: %s', 2614, (1, 2))` | `2614: 1, 2` | FAIL: got `'2614: NULL'`, draft expects exactly `2614: 1, 2` | pass: converts to the case's CQL2-JSON | pass: 2614: 1, 2 _(CQL2-JSON)_ |
 | | _Only the %s argument is converted; %d formats the number as printf does._ | | | | |
 
 ### `/req/text-manipulation/lower-case`
 
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
-| textfn-lower-case | `lowerCase('ABC')` | `'abc'` | pass: 'abc' | pass: converts to the case's CQL2-JSON | pass: abc _(CQL2-JSON)_ |
-| text255-lower | `lower('ABC')` | `abc` | unsupported: returned `null` (function or operator not recognised) | pass: converts to the case's CQL2-JSON | pass: abc _(CQL2-JSON)_ |
+| textfn-lower-case | `lowerCase('ABC')` | `'abc'` | unsupported: returned `null` (function or operator not recognised) | pass: converts to the case's CQL2-JSON | pass: abc _(CQL2-JSON)_ |
+| text255-lower | `lower('ABC')` | `abc` | pass: 'abc' | pass: converts to the case's CQL2-JSON | pass: abc _(CQL2-JSON)_ |
 
 ### `/req/text-manipulation/substitute`
 
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
-| textfn-substitute | `substitute('a-b-c', '-', '+')` | `'a+b+c'` | pass: 'a+b+c' | pass: converts to the case's CQL2-JSON | pass: a+b+c _(CQL2-JSON)_ |
-| text255-replace | `replace('a-b-c', '-', '+')` | `a+b+c` | unsupported: returned `null` (function or operator not recognised) | pass: converts to the case's CQL2-JSON | pass: a+b+c _(CQL2-JSON)_ |
+| textfn-substitute | `substitute('a-b-c', '-', '+')` | `'a+b+c'` | unsupported: returned `null` (function or operator not recognised) | pass: converts to the case's CQL2-JSON | pass: a+b+c _(CQL2-JSON)_ |
+| text255-replace | `replace('a-b-c', '-', '+')` | `a+b+c` | pass: 'a+b+c' | pass: converts to the case's CQL2-JSON | pass: a+b+c _(CQL2-JSON)_ |
 
 ### `/req/text-manipulation/upper-case`
 
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
-| textfn-upper-case | `upperCase('abc')` | `'ABC'` | pass: 'ABC' | pass: converts to the case's CQL2-JSON | pass: ABC _(CQL2-JSON)_ |
-| text255-upper | `upper('abc')` | `ABC` | unsupported: returned `null` (function or operator not recognised) | pass: converts to the case's CQL2-JSON | pass: ABC _(CQL2-JSON)_ |
+| textfn-upper-case | `upperCase('abc')` | `'ABC'` | unsupported: returned `null` (function or operator not recognised) | pass: converts to the case's CQL2-JSON | pass: ABC _(CQL2-JSON)_ |
+| text255-upper | `upper('abc')` | `ABC` | pass: 'ABC' | pass: converts to the case's CQL2-JSON | pass: ABC _(CQL2-JSON)_ |
 
 ### `/req/text-relation/contains`
 
@@ -616,7 +609,7 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 
 | Case | Input | Expected | libCartoSym | pycartosym | draft renderer |
 |---|---|---|---|---|---|
-| cscss-font-symbolizer | `Huts { font: { face: 'Arial', size: 10 pt }; marker: { el...` | `{pt: 10}` | FAIL: got (nothing at /stylingRules/0/symbolizer/font/size), draft expects `{"pt": 10}` | error: ValidationError: 1 validation error for Symbolizer | - |
+| cscss-font-symbolizer | `Huts { font: { face: 'Arial', size: 10 pt }; marker: { el...` | `{pt: 10}` | pass: {"pt": 10} | error: ValidationError: 1 validation error for Symbolizer | - |
 | | _A `font` on the Symbolizer (#100)._ | | | | |
 | cscss-font-multigraphic | `Huts { marker: { font: { size: 14 pt }, elements: [ Text ...` | `{pt: 14}` | pass: {"pt": 14} | FAIL: got (nothing at /stylingRules/0/symbolizer/marker/font/size), draft expects `{"pt": 14}` | - |
 | | _A `font` on a MultiGraphic (#100)._ | | | | |
@@ -635,7 +628,7 @@ The cases are in [`cases/`](../cases/), the calls in [`harness/adapters.py`](../
 |---|---|---|---|---|---|
 | cscss-image-size | `Huts { marker: { elements: [ Image { image: { uri: 'hut.p...` | `{mm: 6}` | pass: {"mm": 6} | pass: {"mm": 6} | - |
 | | _One value sets the width and the height (#100)._ | | | | |
-| cscss-image-size-tuple | `Huts { marker: { elements: [ Image { image: { uri: 'hut.p...` | `{x: {mm: 6}, y: {mm: 4}}` | FAIL: got `{}`, draft expects `{"x": {"mm": 6}, "y": {"mm": 4}}` | FAIL: got `"6 mm 4 mm"`, draft expects `{"x": {"mm": 6}, "y": {"mm": 4}}` | - |
+| cscss-image-size-tuple | `Huts { marker: { elements: [ Image { image: { uri: 'hut.p...` | `{x: {mm: 6}, y: {mm: 4}}` | pass: [{"mm": 6}, {"mm": 4}] | FAIL: got `"6 mm 4 mm"`, draft expects `{"x": {"mm": 6}, "y": {"mm": 4}}` | - |
 | | _Width and height (#100)._ | | | | |
 | cscss-image-size-x | `Huts { marker: { elements: [ Image { image: { uri: 'hut.p...` | `{x: {mm: 6}}` | FAIL: got (nothing at /stylingRules/0/symbolizer/marker/elements/0/size), draft expects `{"x": {"mm": 6}}` | FAIL: got (nothing at /stylingRules/0/symbolizer/marker/elements/0/size), draft expects `{"x": {"mm": 6}}` | - |
 | | _The width alone; the height follows the aspect ratio (#100)._ | | | | |

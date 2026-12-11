@@ -482,24 +482,24 @@
    "fn-wrong-arity": {
     "to_json": "ok",
     "vs_case": "same",
-    "text": "POW(2)",
+    "text": "ATAN2(1)",
     "stable": "yes",
     "escaped": "-",
     "json": {
-     "op": "pow",
+     "op": "atan2",
      "args": [
-      2
+      1
      ]
     }
    },
    "fn-wrong-type": {
     "to_json": "ok",
-    "vs_case": "/op: `\"pow\"` vs `\"^\"`",
-    "text": "'a' ^ 2",
+    "vs_case": "same",
+    "text": "ATAN2('a', 2)",
     "stable": "yes",
     "escaped": "-",
     "json": {
-     "op": "^",
+     "op": "atan2",
      "args": [
       "a",
       2
@@ -1411,12 +1411,12 @@
    },
    "textfn-upper-case": {
     "to_json": "ok",
-    "vs_case": "same",
+    "vs_case": "/op: `\"upperCase\"` vs `\"UPPERCASE\"`",
     "text": "UPPERCASE('abc')",
     "stable": "yes",
     "escaped": "-",
     "json": {
-     "op": "upperCase",
+     "op": "UPPERCASE",
      "args": [
       "abc"
      ]
@@ -1424,12 +1424,12 @@
    },
    "textfn-lower-case": {
     "to_json": "ok",
-    "vs_case": "same",
+    "vs_case": "/op: `\"lowerCase\"` vs `\"LOWERCASE\"`",
     "text": "LOWERCASE('ABC')",
     "stable": "yes",
     "escaped": "-",
     "json": {
-     "op": "lowerCase",
+     "op": "LOWERCASE",
      "args": [
       "ABC"
      ]
@@ -1437,12 +1437,12 @@
    },
    "textfn-concatenate": {
     "to_json": "ok",
-    "vs_case": "same",
+    "vs_case": "/op: `\"concatenate\"` vs `\"CONCATENATE\"`",
     "text": "CONCATENATE('ab', 'cd')",
     "stable": "yes",
     "escaped": "-",
     "json": {
-     "op": "concatenate",
+     "op": "CONCATENATE",
      "args": [
       "ab",
       "cd"
@@ -1451,12 +1451,12 @@
    },
    "textfn-substitute": {
     "to_json": "ok",
-    "vs_case": "same",
+    "vs_case": "/op: `\"substitute\"` vs `\"SUBSTITUTE\"`",
     "text": "SUBSTITUTE('a-b-c', '-', '+')",
     "stable": "yes",
     "escaped": "-",
     "json": {
-     "op": "substitute",
+     "op": "SUBSTITUTE",
      "args": [
       "a-b-c",
       "-",
@@ -1488,20 +1488,6 @@
      "op": "abs",
      "args": [
       -2
-     ]
-    }
-   },
-   "math-pow": {
-    "to_json": "ok",
-    "vs_case": "-",
-    "text": "2 ^ 3",
-    "stable": "yes",
-    "escaped": "-",
-    "json": {
-     "op": "^",
-     "args": [
-      2,
-      3
      ]
     }
    },
@@ -2252,28 +2238,14 @@
      ]
     }
    },
-   "null-pow-function": {
-    "to_json": "ok",
-    "vs_case": "/op: `\"pow\"` vs `\"^\"`",
-    "text": "(-8) ^ 0.5",
-    "stable": "yes",
-    "escaped": "-",
-    "json": {
-     "op": "^",
-     "args": [
-      -8,
-      0.5
-     ]
-    }
-   },
    "text255-lower": {
     "to_json": "ok",
-    "vs_case": "/op: `\"lower\"` vs `\"LOWER\"`",
+    "vs_case": "same",
     "text": "LOWER('ABC')",
     "stable": "yes",
     "escaped": "-",
     "json": {
-     "op": "LOWER",
+     "op": "lower",
      "args": [
       "ABC"
      ]
@@ -2281,12 +2253,12 @@
    },
    "text255-upper": {
     "to_json": "ok",
-    "vs_case": "/op: `\"upper\"` vs `\"UPPER\"`",
+    "vs_case": "same",
     "text": "UPPER('abc')",
     "stable": "yes",
     "escaped": "-",
     "json": {
-     "op": "UPPER",
+     "op": "upper",
      "args": [
       "abc"
      ]
@@ -2294,12 +2266,12 @@
    },
    "text255-replace": {
     "to_json": "ok",
-    "vs_case": "/op: `\"replace\"` vs `\"REPLACE\"`",
+    "vs_case": "same",
     "text": "REPLACE('a-b-c', '-', '+')",
     "stable": "yes",
     "escaped": "-",
     "json": {
-     "op": "REPLACE",
+     "op": "replace",
      "args": [
       "a-b-c",
       "-",
@@ -2308,83 +2280,164 @@
     }
    },
    "text255-concat-three": {
-    "to_json": "not JSON (Invalid control character at: line 2 column 22 (char 23))",
-    "vs_case": "-",
-    "text": null,
-    "stable": null,
-    "escaped": "-"
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "CONCAT('a', 'b', 'c')",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "a",
+      "b",
+      "c"
+     ]
+    }
    },
    "text267-concat-null": {
-    "to_json": "error: output is not UTF-8 (invalid continuation byte at byte 22): b'{\\n   \"op\" : \"concaten\\x10\\xc3\\xf8\\x1f\\xb6c\",\\n   \"args\" : [ \"Road \", null ]\\n}\\n'",
-    "vs_case": "-",
-    "text": null,
-    "stable": null,
-    "escaped": "-"
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "CONCAT('Road ', null)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "Road ",
+      null
+     ]
+    }
    },
    "text267-whole-real": {
-    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\x02@\\x0b__\",\\n   \"args\" : [ \"\", 3.0 ]\\n}\\n'",
-    "vs_case": "-",
-    "text": null,
-    "stable": null,
-    "escaped": "-"
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "CONCAT('', 3.0)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "",
+      3.0
+     ]
+    }
    },
    "text267-negative-whole-real": {
-    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\xe2\\xd2\\xf93\\\\\\\\\",\\n   \"args\" : [ \"\", -3.0 ]\\n}\\n'",
-    "vs_case": "-",
-    "text": null,
-    "stable": null,
-    "escaped": "-"
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "CONCAT('', -3.0)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "",
+      -3.0
+     ]
+    }
    },
    "text267-real": {
-    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\x02\\xf7\\x17\\xd1X\",\\n   \"args\" : [ \"\", 2.25 ]\\n}\\n'",
-    "vs_case": "-",
-    "text": null,
-    "stable": null,
-    "escaped": "-"
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "CONCAT('', 2.25)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "",
+      2.25
+     ]
+    }
    },
    "text267-real-shortest": {
-    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\x92K\\x1c3X\",\\n   \"args\" : [ \"\", 0.1 ]\\n}\\n'",
-    "vs_case": "-",
-    "text": null,
-    "stable": null,
-    "escaped": "-"
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "CONCAT('', 0.1)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "",
+      0.1
+     ]
+    }
    },
    "text267-large-real": {
-    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\xd2\\xcf\\xb36e\",\\n   \"args\" : [ \"\", 1.000000e+22 ]\\n}\\n'",
-    "vs_case": "-",
-    "text": null,
-    "stable": null,
-    "escaped": "-"
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "CONCAT('', 1.000000000000000e+22)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "",
+      1e+22
+     ]
+    }
    },
    "text267-boolean": {
-    "to_json": "error: output is not UTF-8 (invalid continuation byte at byte 22): b'{\\n   \"op\" : \"concaten\\x10\\xe3K@\\xcbX\",\\n   \"args\" : [ \"x\", true ]\\n}\\n'",
-    "vs_case": "-",
-    "text": null,
-    "stable": null,
-    "escaped": "-"
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "CONCAT('x', true)",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "x",
+      true
+     ]
+    }
    },
    "text267-array": {
-    "to_json": "error: output is not UTF-8 (invalid start byte at byte 21): b'{\\n   \"op\" : \"concaten\\xc0\\xf2\\xe2\\x08N]\",\\n   \"args\" : [ \"\", [ 1, [ 2, 3 ] ] ]\\n}\\n'",
-    "vs_case": "-",
-    "text": null,
-    "stable": null,
-    "escaped": "-"
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "CONCAT('', (1, (2, 3)))",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "",
+      [
+       1,
+       [
+        2,
+        3
+       ]
+      ]
+     ]
+    }
    },
    "text267-array-null": {
-    "to_json": "error: output is not UTF-8 (invalid continuation byte at byte 22): b'{\\n   \"op\" : \"concaten\\x10\\xf3\\xcc:O_\",\\n   \"args\" : [ \"\", [ 1, null, 3 ] ]\\n}\\n'",
-    "vs_case": "-",
-    "text": null,
-    "stable": null,
-    "escaped": "-"
+    "to_json": "ok",
+    "vs_case": "same",
+    "text": "CONCAT('', (1, null, 3))",
+    "stable": "yes",
+    "escaped": "-",
+    "json": {
+     "op": "concat",
+     "args": [
+      "",
+      [
+       1,
+       null,
+       3
+      ]
+     ]
+    }
    },
    "text267-upper-number": {
     "to_json": "ok",
-    "vs_case": "/op: `\"upper\"` vs `\"UPPER\"`",
+    "vs_case": "same",
     "text": "UPPER(2.5)",
     "stable": "yes",
     "escaped": "-",
     "json": {
-     "op": "UPPER",
+     "op": "upper",
      "args": [
       2.5
      ]
@@ -2905,24 +2958,24 @@
    "fn-wrong-arity": {
     "to_json": "ok",
     "vs_case": "same",
-    "text": "pow(2)",
+    "text": "atan2(1)",
     "stable": "yes",
     "escaped": "-",
     "json": {
-     "op": "pow",
+     "op": "atan2",
      "args": [
-      2
+      1
      ]
     }
    },
    "fn-wrong-type": {
     "to_json": "ok",
     "vs_case": "same",
-    "text": "pow('a', 2)",
+    "text": "atan2('a', 2)",
     "stable": "yes",
     "escaped": "-",
     "json": {
-     "op": "pow",
+     "op": "atan2",
      "args": [
       "a",
       2
@@ -3914,20 +3967,6 @@
      ]
     }
    },
-   "math-pow": {
-    "to_json": "ok",
-    "vs_case": "-",
-    "text": "pow(2, 3)",
-    "stable": "yes",
-    "escaped": "-",
-    "json": {
-     "op": "pow",
-     "args": [
-      2,
-      3
-     ]
-    }
-   },
    "math-min": {
     "to_json": "ok",
     "vs_case": "-",
@@ -4672,20 +4711,6 @@
      "op": "asin",
      "args": [
       -1.5
-     ]
-    }
-   },
-   "null-pow-function": {
-    "to_json": "ok",
-    "vs_case": "same",
-    "text": "pow(-8, 0.5)",
-    "stable": "yes",
-    "escaped": "-",
-    "json": {
-     "op": "pow",
-     "args": [
-      -8,
-      0.5
      ]
     }
    },
@@ -6648,8 +6673,8 @@
    "gallery/feature-passes": {
     "css_to_json": "ok",
     "vs_spec": "/stylingRules/0/nestedRules/0/symbolizer/stroke/casing/cap: `\"butt\"` vs `{\"property\": \"butt\"}`",
-    "stable": "yes",
-    "json_trip": "/stylingRules/0/nestedRules/5/selector/args/0/args/0/args/0/property: added (`\"feature.pass\"`)",
+    "stable": "/stylingRules/0/nestedRules/5/selector: missing",
+    "json_trip": "/stylingRules/0/nestedRules/5/selector: missing",
     "json": {
      "stylingRules": [
       {
@@ -6700,26 +6725,15 @@
        "nestedRules": [
         {
          "selector": {
-          "op": "or",
+          "op": "in",
           "args": [
            {
-            "op": "=",
-            "args": [
-             {
-              "property": "class"
-             },
-             "municipal"
-            ]
+            "property": "class"
            },
-           {
-            "op": "=",
-            "args": [
-             {
-              "property": "class"
-             },
-             "private"
-            ]
-           }
+           [
+            "municipal",
+            "private"
+           ]
           ]
          },
          "symbolizer": {
@@ -6917,26 +6931,21 @@
           "op": "and",
           "args": [
            {
-            "op": "and",
+            "op": "=",
             "args": [
              {
-              "op": "=",
-              "args": [
-               {
-                "property": "feature.pass"
-               },
-               -1
-              ]
+              "property": "feature.pass"
              },
+             -1
+            ]
+           },
+           {
+            "op": "=",
+            "args": [
              {
-              "op": "=",
-              "args": [
-               {
-                "property": "class"
-               },
-               "railway"
-              ]
-             }
+              "property": "class"
+             },
+             "railway"
             ]
            },
            {
@@ -14321,26 +14330,15 @@
           },
           {
            "selector": {
-            "op": "or",
+            "op": "in",
             "args": [
              {
-              "op": "=",
-              "args": [
-               {
-                "property": "class"
-               },
-               "municipal"
-              ]
+              "property": "class"
              },
-             {
-              "op": "=",
-              "args": [
-               {
-                "property": "class"
-               },
-               "private"
-              ]
-             }
+             [
+              "municipal",
+              "private"
+             ]
             ]
            },
            "symbolizer": {
@@ -14617,26 +14615,15 @@
           },
           {
            "selector": {
-            "op": "or",
+            "op": "in",
             "args": [
              {
-              "op": "=",
-              "args": [
-               {
-                "property": "class"
-               },
-               "municipal"
-              ]
+              "property": "class"
              },
-             {
-              "op": "=",
-              "args": [
-               {
-                "property": "class"
-               },
-               "private"
-              ]
-             }
+             [
+              "municipal",
+              "private"
+             ]
             ]
            },
            "symbolizer": {
@@ -16428,7 +16415,7 @@
    "gallery/feature-passes": {
     "css_to_json": "ok",
     "vs_spec": "/stylingRules/0/nestedRules/0/symbolizer/stroke/casing/cap: missing",
-    "stable": "yes",
+    "stable": "/stylingRules/0/nestedRules/5/selector/args: 3 items vs 2",
     "json_trip": "to CartoSym-CSS: error: error: in.cs.json: conversion failed: 20 validation errors for Style",
     "json": {
      "metadata": {
@@ -16485,26 +16472,15 @@
        "nestedRules": [
         {
          "selector": {
-          "op": "or",
+          "op": "in",
           "args": [
            {
-            "op": "=",
-            "args": [
-             {
-              "property": "class"
-             },
-             "municipal"
-            ]
+            "property": "class"
            },
-           {
-            "op": "=",
-            "args": [
-             {
-              "property": "class"
-             },
-             "private"
-            ]
-           }
+           [
+            "municipal",
+            "private"
+           ]
           ]
          },
          "symbolizer": {
@@ -16691,26 +16667,21 @@
           "op": "and",
           "args": [
            {
-            "op": "and",
+            "op": "=",
             "args": [
              {
-              "op": "=",
-              "args": [
-               {
-                "sysId": "feature.pass"
-               },
-               -1
-              ]
+              "sysId": "feature.pass"
              },
+             -1
+            ]
+           },
+           {
+            "op": "=",
+            "args": [
              {
-              "op": "=",
-              "args": [
-               {
-                "property": "class"
-               },
-               "railway"
-              ]
-             }
+              "property": "class"
+             },
+             "railway"
             ]
            },
            {
@@ -24045,26 +24016,15 @@
           },
           {
            "selector": {
-            "op": "or",
+            "op": "in",
             "args": [
              {
-              "op": "=",
-              "args": [
-               {
-                "property": "class"
-               },
-               "municipal"
-              ]
+              "property": "class"
              },
-             {
-              "op": "=",
-              "args": [
-               {
-                "property": "class"
-               },
-               "private"
-              ]
-             }
+             [
+              "municipal",
+              "private"
+             ]
             ]
            },
            "symbolizer": {
@@ -24341,26 +24301,15 @@
           },
           {
            "selector": {
-            "op": "or",
+            "op": "in",
             "args": [
              {
-              "op": "=",
-              "args": [
-               {
-                "property": "class"
-               },
-               "municipal"
-              ]
+              "property": "class"
              },
-             {
-              "op": "=",
-              "args": [
-               {
-                "property": "class"
-               },
-               "private"
-              ]
-             }
+             [
+              "municipal",
+              "private"
+             ]
             ]
            },
            "symbolizer": {
