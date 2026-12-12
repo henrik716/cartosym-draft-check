@@ -12,7 +12,8 @@ Steps, each cached in work/natural-earth/ (git-ignored):
 - fetch: the 20 Natural Earth 1:10m zips the style reads (LAYERS), from naciscdn.org, into dl/.
 - prep: each shapefile clipped to the view, densified (0.5 degrees), projected, simplified (0.4 px) and written
   as geo/<view>/<layer>.geojson. Field names are copied in lower case (the style reads `name` and `scalerank`;
-  Natural Earth 5.1.1 has NAME and SCALERANK in some layers). Only the fields in KEEP are kept.
+  Natural Earth 5.1.1 has NAME and SCALERANK in some layers). Only the fields in KEEP are kept; the names in RENAME
+  are changed (Kjølen to Scandinavian Mountains).
 - relief: <view>-dem.json, the elevation on the view's grid (None at sea and outside the projection). It is read
   from Jérôme St-Louis's SRTM_ViewFinderPanorama collection on maps.gnosis.earth (OGC API - Coverages, field
   `Elevation`), which needs a login (HTTP Basic, from GNOSIS_AUTH, never written anywhere) and isn't open to the
@@ -50,6 +51,9 @@ LAYERS = [f"cultural/ne_10m_{n}" for n in ("admin_0_countries", "admin_1_states_
                                             "lakes_europe", "lakes_north_america", "lakes_pluvial", "ocean", "playas",
                                             "reefs", "rivers_europe", "rivers_lake_centerlines", "wgs84_bounding_box")]
 KEEP = {"name", "scalerank"}
+# Names changed, by layer. Natural Earth's NAME for the Scandinavian range is KJØLEN MOUNTAINS, a name Norwegians
+# use only for its northern part; its own NAME_EN, Scandinavian Mountains, is used instead (Henrik, 2026-12-12).
+RENAME = {"ne_10m_geography_regions_polys": {"KJØLEN MOUNTAINS": "SCANDINAVIAN MOUNTAINS"}}
 # view: (crs, lon/lat box to keep, projected view box (x0, y0, x1, y1), width px, figure width px, figure name)
 VIEWS = {
     "world": ("+proj=wag6 +datum=WGS84", (-180, -90, 180, 90), (-20037508, -10018754, 20037508, 10018754), 2000,
@@ -128,6 +132,8 @@ def prep() -> None:
                 if g.is_empty:
                     continue
                 props = {k.lower(): v for k, v in zip(fields, sr.record) if k.lower() in KEEP}
+                if props.get("name") in RENAME.get(shp.stem, {}):
+                    props["name"] = RENAME[shp.stem][props["name"]]
                 feats.append({"type": "Feature", "properties": props, "geometry": json.loads(json.dumps(mapping(g)))})
             (vdir / f"{shp.stem}.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": feats}),
                                                       encoding="utf-8")
