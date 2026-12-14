@@ -481,7 +481,7 @@ REQUIREMENT_EXAMPLES = [
                  [("turnsWithLine: false", "placement: { at: [ lineStart, lineEnd ], turnsWithLine: false }"),
                   ("turnsWithLine: true", "placement: { at: [ lineStart, lineEnd ], turnsWithLine: true }"),
                   ("at: [ lineEnd ]", "placement: { at: [ lineEnd ], turnsWithLine: true }")]), context=False),
-    _vig("vector-marker-inside", "A marker at the centroid of a curved lake and of a lake with islands", ["/req/vector/marker"],
+    _vig("vector-marker-inside", "A marker inside a curved lake and a lake with islands, where the centroid may fall outside the water", ["/req/vector/marker"],
          ["Landcover"], Panel(100000, ATNSJOEN, VW, VH), "the lake",
          [Variant("Atnsjøen, a curved lake"),
           Variant("Grønbakktjønne, with islands", panel=Panel(10000, GRONBAKKTJONNE, VW, VH))], context=False),
@@ -1451,7 +1451,9 @@ def _marker_at_points(spec: Path | None = None) -> None:
         else "points, vertices, centroids"
     at_all = _MARKER2[:-2] + f", placement: {{ at: [ {places} ] }} }}"
     by_name["vector-marker"].title = ("A marker on a cabin (point), a marked path (line vertices) and a lake (ring "
-                                      "vertices and centroid) at Smuksjøseter")
+                                      "vertices and "
+                                      + ("a point inside it" if "lineVertices" in places else "centroid")
+                                      + ") at Smuksjøseter")
     by_name["vector-marker"].variants = _values(at_all, [("marker: null", "marker: null"),
                                                          ("two Dots, at [ points ]", _MARKER2),
                                                          ("at all four places" if "lineVertices" in places
