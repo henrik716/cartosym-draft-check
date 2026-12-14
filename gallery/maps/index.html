@@ -225,7 +225,7 @@ Huts
 {
    marker: { elements: [
       Image {
-         image: { uri: &#x27;http://example.com/icons/hut.png&#x27;; path: &#x27;../icons/hut.png&#x27;; type: &#x27;image/png&#x27; };
+         image: { url: &#x27;http://example.com/icons/hut.png&#x27;; path: &#x27;../icons/hut.png&#x27;; type: &#x27;image/png&#x27; };
          hotSpot: 50 pc 100 pc;
          tint: white;
          blackTint: #b8322a;
@@ -236,7 +236,7 @@ Huts
    {
       marker: { elements: [
          Image {
-            image: { uri: &#x27;http://example.com/icons/hut.png&#x27;; path: &#x27;../icons/hut.png&#x27;; type: &#x27;image/png&#x27; };
+            image: { url: &#x27;http://example.com/icons/hut.png&#x27;; path: &#x27;../icons/hut.png&#x27;; type: &#x27;image/png&#x27; };
             hotSpot: 50 pc 100 pc;
             tint: white;
             blackTint: #d9822b;
@@ -247,7 +247,7 @@ Huts
    {
       marker: { elements: [
          Image {
-            image: { uri: &#x27;http://example.com/icons/hut.png&#x27;; path: &#x27;../icons/hut.png&#x27;; type: &#x27;image/png&#x27; };
+            image: { url: &#x27;http://example.com/icons/hut.png&#x27;; path: &#x27;../icons/hut.png&#x27;; type: &#x27;image/png&#x27; };
             hotSpot: 50 pc 100 pc;
             tint: white;
             blackTint: #6b5a4a;
@@ -272,9 +272,9 @@ Places
       marker: { elements: [
          Dot { size: 5 px, color: #2b2b2b },
          Text { text: name, position: 6 0, alignment: left middle,
-                font: { face: &#x27;Arial&#x27;, size: 9, bold: true, color: #2b2b2b } },
+                font: { face: &#x27;Arial&#x27;, size: 9, weight: bold, color: #2b2b2b } },
          Text { text: elevation, position: 0 6, alignment: center top,
-                font: { face: &#x27;Arial&#x27;, size: 7, italic: true, color: #6b6b6b } }
+                font: { face: &#x27;Arial&#x27;, size: 7, style: italic, color: #6b6b6b } }
       ] };
    }
 }
@@ -422,7 +422,7 @@ Roads
    {
       visibility: true;
       stroke: { color: #d0483a; width: 2 px };
-      label: { elements: [ Text { text: number, alignment: center middle, font: { face: &#x27;Arial&#x27;, size: 8, bold: true, color: #b8322a,
+      label: { elements: [ Text { text: number, alignment: center middle, font: { face: &#x27;Arial&#x27;, size: 8, weight: bold, color: #b8322a,
                                                          outline: { size: 2, color: white } } } ],
                placement: { minSpacing: 150 } };
    }

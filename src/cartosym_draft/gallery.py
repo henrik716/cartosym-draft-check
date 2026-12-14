@@ -87,7 +87,7 @@ def _vector_decisions() -> list[Decision]:
                  "symbolizer": {"opacity": 0.5, "fill": {"color": [243, 156, 18]},
                                 "stroke": {"color": [110, 44, 0], "width": {"px": 14}},
                                 "label": {"elements": [{"type": "Text", "text": "Parcel 12",
-                                                        "font": {"face": "sans-serif", "size": 13, "bold": True,
+                                                        "font": {"face": "sans-serif", "size": 13, "weight": "bold",
                                                                  "color": [27, 38, 49]}}]}}},
             ]},
             layers=[background, Layer("Parcels", [_feature("Polygon", _square(80, 50, 130))])],
@@ -170,7 +170,7 @@ def _vector_decisions() -> list[Decision]:
                  "symbolizer": {"fill": {"color": [52, 73, 94]}, "stroke": {"width": {"px": 0}}}},
                 {"selector": {"op": "=", "args": [{"sysId": "dataLayer.id"}, "Places"]},
                  "symbolizer": {"marker": {"elements": [{"type": "Text", "text": "Trondheim", "font": {
-                     "face": "Georgia", "size": 22, "bold": True, "color": [27, 38, 49],
+                     "face": "Georgia", "size": 22, "weight": "bold", "color": [27, 38, 49],
                      "outline": {"size": 2, "color": "white"}}}]}}},
             ]},
             layers=[background, Layer("Places", [_feature("Point", [150, 100])])],
@@ -353,7 +353,7 @@ def _more_vector_decisions() -> list[Decision]:
         _feature("Point", [190, 95], name="Strømmen", rank=8),
     ])
     place_text = {"type": "Text", "text": {"property": "name"}, "position": [{"px": 0}, {"px": 12}],
-                  "font": {"face": "sans-serif", "size": 13, "bold": True, "color": [27, 38, 49]}}
+                  "font": {"face": "sans-serif", "size": 13, "weight": "bold", "color": [27, 38, 49]}}
     road = [[-20, 250], [300, 800], [600, 330], [900, 870], [1200, 200], [1520, 650]]
     return [
         Decision(
@@ -439,7 +439,7 @@ def _more_vector_decisions() -> list[Decision]:
                 "Roads": {"stroke": {"color": [230, 126, 34], "width": {"px": 5},
                                      "casing": {"color": [126, 60, 10], "width": {"px": 1}}},
                           "label": {"elements": [{"type": "Text", "text": "E6",
-                                                  "font": {"face": "sans-serif", "size": 10, "bold": True,
+                                                  "font": {"face": "sans-serif", "size": 10, "weight": "bold",
                                                            "color": [27, 38, 49],
                                                            "outline": {"size": 2, "color": "white"}}}],
                                     "placement": {"minSpacing": 60}}},
@@ -463,7 +463,7 @@ def _more_vector_decisions() -> list[Decision]:
                 "Harbours": {"zOrder": 1,
                              "marker": {"elements": [{"type": "Dot", "stroke": {"width": {"px": 8}, "color": [21, 67, 96]}}]},
                              "label": {"elements": [{"type": "Text", "text": "Harbour",
-                                                     "font": {"face": "sans-serif", "size": 16, "bold": True,
+                                                     "font": {"face": "sans-serif", "size": 16, "weight": "bold",
                                                               "color": [21, 67, 96]},
                                                      "position": [{"px": 0}, {"px": 16}]}]}},
                 "Piers": {"zOrder": 2, "fill": {"color": [166, 172, 175]},

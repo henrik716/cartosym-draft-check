@@ -71,7 +71,7 @@
                   "font": {
                     "face": "Arial",
                     "size": 9,
-                    "bold": true,
+                    "weight": "bold",
                     "color": [
                       43,
                       43,
@@ -95,7 +95,7 @@
                   "font": {
                     "face": "Arial",
                     "size": 7,
-                    "italic": true,
+                    "style": "italic",
                     "color": [
                       107,
                       107,

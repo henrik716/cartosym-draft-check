@@ -9,6 +9,7 @@ P = lambda n: {"property": n}
 op = lambda o, *a: {"op": o, "args": list(a)}
 T = lambda t: {"type": "Text", "text": t}
 V = lambda n: {"$ref": "#/$variables/" + n}
+FONT = lambda f: sym({"marker": {"elements": [{"type": "Text", "text": "a", "font": f}]}})
 BAD_COND = op("?:", 5, "a", "b")  # a conditional whose condition is not boolean
 
 cases = [
@@ -134,7 +135,7 @@ cases = [
     ("selector capability", True, sel(S("capabilities.dashes"))),
     ("selector unknown system identifier", False, sel(S("capabilities.nothing"))),
     ("visibility property", True, sym({"visibility": P("shown")})),
-    ("bold system identifier", True, sym({"marker": {"elements": [{"type": "Text", "text": "a", "font": {"bold": S("capabilities.fontoutlines")}}]}})),
+    ("weight system identifier", True, FONT({"weight": S("capabilities.fontoutlines")})),
     ("and of property and capability", True, sel(op("and", P("active"), S("capabilities.hillshading")))),
     ("not of property", True, sel(op("not", P("active")))),
     ("conditional on property", True, sym({"zOrder": op("?:", P("active"), 1, 0)})),
@@ -154,4 +155,25 @@ cases = [
     ("dashPattern update", True, sym({"stroke": {"alter": True, "dashPattern": [{"index": 1, "value": {"px": 3}}]}})),
     ("dashPattern old single object form", False, sym({"stroke": {"alter": True, "dashPattern": {"index": 1, "value": 3}}})),
     ("dashPattern update mixed with lengths", False, sym({"stroke": {"alter": True, "dashPattern": [4, {"index": 1, "value": 3}]}})),
+    # Font weight and style replace bold and italic (spec #341)
+    ("font weight normal", True, FONT({"weight": "normal"})),
+    ("font weight bold", True, FONT({"weight": "bold"})),
+    ("font weight 300", True, FONT({"weight": 300})),
+    ("font weight 1", True, FONT({"weight": 1})),
+    ("font weight 1000", True, FONT({"weight": 1000})),
+    ("font weight property", True, FONT({"weight": P("w")})),
+    ("font weight expression", True, FONT({"weight": op("?:", P("major"), 700, 400)})),
+    ("font weight 0", False, FONT({"weight": 0})),
+    ("font weight 1001", False, FONT({"weight": 1001})),
+    ("font weight heavy", False, FONT({"weight": "heavy"})),
+    ("font weight true", False, FONT({"weight": True})),
+    ("font style normal", True, FONT({"style": "normal"})),
+    ("font style italic", True, FONT({"style": "italic"})),
+    ("font style oblique", True, FONT({"style": "oblique"})),
+    ("font style property", True, FONT({"style": P("s")})),
+    ("font style expression", True, FONT({"style": op("?:", P("note"), "italic", "normal")})),
+    ("font style slanted", False, FONT({"style": "slanted"})),
+    ("font style true", False, FONT({"style": True})),
+    ("font bold (replaced by weight)", False, FONT({"bold": True})),
+    ("font italic (replaced by style)", False, FONT({"italic": True})),
 ]

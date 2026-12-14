@@ -528,6 +528,34 @@ def _with_fonts(graphic: Any, parent: dict, view: View, opts: Options) -> Any:
     return out
 
 
+def _weight(font: dict) -> str:
+    """The Font `weight` (normal, bold or a number 1..1000) as an SVG font-weight; the earlier boolean
+    `bold` is read where `weight` is absent."""
+    w = font.get("weight")
+    if w is None:
+        return "bold" if font.get("bold") else "normal"
+    if isinstance(w, bool):
+        return "normal"
+    if isinstance(w, (int, float)):
+        return str(int(round(w)))
+    return str(w) if w in ("normal", "bold") else "normal"
+
+
+def _style(font: dict) -> str:
+    """The Font `style` (normal, italic or oblique) as an SVG font-style; the earlier boolean `italic`
+    is read where `style` is absent."""
+    st = font.get("style")
+    if st is None:
+        return "italic" if font.get("italic") else "normal"
+    return str(st) if st in ("normal", "italic", "oblique") else "normal"
+
+
+def _is_bold(font: dict) -> bool:
+    """Whether the bold face draws: weight above 500 (CSS Fonts 4 matching with regular and bold faces)."""
+    w = _weight(font)
+    return w == "bold" or (w.isdigit() and int(w) > 500)
+
+
 def _text_style(el: dict, view: View, opacity_mul: float, opts: Options) -> str:
     """The attributes of a Text graphic's <text>, other than its position."""
     font = el.get("font") or {}
@@ -537,8 +565,8 @@ def _text_style(el: dict, view: View, opacity_mul: float, opts: Options) -> str:
     v = (align[1] if len(align) > 1 else "top") if isinstance(align, list) else align.get("vertical", "top")
     baseline = {"top": "hanging", "baseline": "alphabetic", "bottom": "text-after-edge"}.get(v, "middle")
     style = (f'font-family="{html.escape(str(font.get("face", "sans-serif")))}" font-size="{size:g}" '
-             f'font-weight="{"bold" if font.get("bold") else "normal"}" '
-             f'font-style="{"italic" if font.get("italic") else "normal"}" text-anchor="{anchor}" '
+             f'font-weight="{_weight(font)}" '
+             f'font-style="{_style(font)}" text-anchor="{anchor}" '
              f'dominant-baseline="{baseline}"')
     fo = float(font.get("opacity", 1)) * opacity_mul
     outline = font.get("outline")
@@ -798,7 +826,7 @@ def _label_size(el: dict, view: View, opts: Options) -> tuple[float, float]:
     font = el.get("font") or {}
     size = _font_size(font, view, opts)
     text = str(el.get("text", ""))
-    f = _font(str(font.get("face", "Arial")), size, bool(font.get("bold")), bool(font.get("italic")))
+    f = _font(str(font.get("face", "Arial")), size, _is_bold(font), _style(font) != "normal")
     if f is None:
         return 0.6 * size * len(text), size
     ascent, descent = f.getmetrics()

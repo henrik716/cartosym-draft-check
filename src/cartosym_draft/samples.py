@@ -201,8 +201,8 @@ def samples() -> list[Sample]:
                "monospace 10 pt. Left, centre and right alignment put the cross at the start, middle and end of the text.",
                [Panel({"stylingRules": [{"symbolizer": {"marker": {"elements": [
                    {"type": "Text", "text": "Serif bold", "alignment": ["left", "middle"], "position": [{"px": 0}, {"px": 30}],
-                    "font": {"face": "serif", "size": 16, "bold": True}},
-                   {"type": "Text", "text": "Sans italic", "font": {"face": "sans-serif", "size": 12, "italic": True, "color": "darkRed"}},
+                    "font": {"face": "serif", "size": 16, "weight": "bold"}},
+                   {"type": "Text", "text": "Sans italic", "font": {"face": "sans-serif", "size": 12, "style": "italic", "color": "darkRed"}},
                    {"type": "Text", "text": "Monospace", "alignment": ["right", "middle"], "position": [{"px": 0}, {"px": -30}],
                     "font": {"face": "monospace", "size": 10}}]}}}]},
                    [Layer("POI", [_feature("Point", [150, 100])])], anchors=True)]),
@@ -258,7 +258,7 @@ def samples() -> list[Sample]:
                [Panel(_by_layer({
                    "Band": {"fill": {"color": "darkSlateGray"}, "stroke": {"width": {"px": 0}}},
                    **{name: {"marker": {"elements": [{"type": "Text", "text": text, "font": {
-                       "size": 18, "bold": True, "color": "black", "outline": outline}}]}}
+                       "size": 18, "weight": "bold", "color": "black", "outline": outline}}]}}
                       for name, text, outline in [
                           ("L1", "Outline 1 px", {"size": 1, "color": "white"}),
                           ("L2", "Outline 4 px", {"size": 4, "color": "yellow"}),

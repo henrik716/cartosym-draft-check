@@ -514,8 +514,16 @@ REQUIREMENT_EXAMPLES = [
          _values("font: { face: 'Arial', size: 9 pt, color: #2b2b2b }",
                  [("size: 9 pt", "font: { face: 'Arial', size: 9 pt, color: #2b2b2b }"),
                   ("size: 12 pt", "font: { face: 'Arial', size: 12 pt, color: #2b2b2b }"),
-                  ("bold: true", "font: { face: 'Arial', size: 9 pt, bold: true, color: #2b2b2b }"),
-                  ("italic: true", "font: { face: 'Arial', size: 9 pt, italic: true, color: #2b2b2b }")])),
+                  ("weight: bold", "font: { face: 'Arial', size: 9 pt, weight: bold, color: #2b2b2b }"),
+                  ("style: italic", "font: { face: 'Arial', size: 9 pt, style: italic, color: #2b2b2b }")])),
+    _vig("vector-fonts-weight", "The weight of the font of the peak names around Ljosåbelgen (Segoe UI, which has a face for each weight)",
+         ["/req/vector/fonts"], ["Places"], Panel(38000, (16265, 12780), VW, VH), "the `weight`",
+         _values("font: { face: 'Segoe UI', size: 9 pt, weight: bold, color: #2b2b2b }",
+                 [(f"weight: {w}", f"font: {{ face: 'Segoe UI', size: 9 pt, weight: {w}, color: #2b2b2b }}")
+                  for w in ("300", "normal", "600", "bold", "900")]),
+         notes=["The figure draws the face of the family that is nearest to each weight (CSS Fonts 4), here the Light, "
+                "Regular, Semibold, Bold and Black faces of Segoe UI; with only a regular and a bold face, 300 and "
+                "normal draw regular, and 600, bold and 900 draw bold (a Renderer may use the closest available face)."]),
     # --- Basic Coverage Styling and Hill Shading (clause 9)
     _vig("coverage-color-channels", "Color channels from the bands of a Sentinel-2 scene (1 September 2024) around "
          "Myrtjørna", ["/req/coverage/color-channels"], ["sentinel2-l2a"], Panel(150000, MYRTJORNA, VW, VH),
@@ -851,7 +859,8 @@ def _take_marker_placement(css: str) -> tuple[str, list[dict | None]]:
 
 # Keys whose string values are names or keywords, not text literals.
 _NAME_KEYS = {"op", "type", "property", "sysId", "color", "tint", "blackTint", "uri", "path", "id", "ext", "$comment",
-              "title", "abstract", "description", "keywords", "face", "$ref", "variable", "colorMap", "cap"}
+              "title", "abstract", "description", "keywords", "face", "$ref", "variable", "colorMap", "cap",
+              "weight", "style"}
 _KEYWORDS = {"left", "right", "center", "middle", "top", "bottom", "vector", "coverage", "gridCell", "map",
              "points", "vertices", "interior", "first", "last", "centroids",  # placement.at before #324
              "alongLine", "lineVertices", "polygonVertices", "lineInnerVertices", "lineStart", "lineEnd",
@@ -944,6 +953,23 @@ def _variables_by_name(v: object) -> int:
     return count
 
 
+def _numeric_weights(obj) -> int:
+    """Turn a Font `weight` that pycartosym 0.9.0 writes as a string ("300") into the number 300 (spec #341);
+    returns how many it changed. Words (normal, bold) and expressions are left alone."""
+    count = 0
+    if isinstance(obj, dict):
+        w = obj.get("weight")
+        if isinstance(w, str) and re.fullmatch(r"\d+(\.\d+)?", w):
+            obj["weight"] = int(float(w)) if float(w) == int(float(w)) else float(w)
+            count += 1
+        for v in obj.values():
+            count += _numeric_weights(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            count += _numeric_weights(v)
+    return count
+
+
 def to_json(css: str) -> tuple[dict, list[str]]:
     """Convert CartoSym-CSS to CartoSym-JSON with pycartosym; the second value lists warnings and fix-ups.
 
@@ -1001,6 +1027,8 @@ def to_json(css: str) -> tuple[dict, list[str]]:
                 if placement:
                     marker["placement"] = placement
             fixups.append("marker.placement (dropped by pycartosym 0.9.0, spec #241)")
+    if _numeric_weights(style):
+        fixups.append("font.weight as a number (pycartosym 0.9.0 writes the string, spec #341)")
     if VARIABLE_BY_NAME and _variables_by_name(style):
         fixups.append("variables by name (pycartosym 0.9.0 writes $ref, spec #273)")
     if FEATURE_TYPE and _feature_type_names(style):
