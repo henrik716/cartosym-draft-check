@@ -5033,8 +5033,8 @@
    },
    "2-vector-polygon": {
     "css_to_json": "ok",
-    "vs_spec": "/stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/elements/0/position: `{\"x\": 20.0, \"y\": 0.0}` vs `[20, 0]`",
-    "stable": "/stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/placement: missing",
+    "vs_spec": "/stylingRules/0/nestedRules/0/nestedRules/3/nestedRules/0/symbolizer/marker: missing",
+    "stable": "/stylingRules/0/nestedRules/0/nestedRules/3/nestedRules: 4 items vs 3",
     "json_trip": "/stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/elements/0/position: `{\"x\": 20.0, \"y\": 0.0}` vs `[20.0, 0.0]`",
     "json": {
      "stylingRules": [
@@ -5292,6 +5292,17 @@
             }
            },
            "nestedRules": [
+            {
+             "selector": {
+              "op": "isNull",
+              "args": [
+               {
+                "property": "name"
+               }
+              ]
+             },
+             "symbolizer": {}
+            },
             {
              "selector": {
               "op": "=",
@@ -6995,7 +7006,7 @@
    },
    "gallery/natural-earth": {
     "css_to_json": "ok",
-    "vs_spec": "/stylingRules/6/nestedRules/0/symbolizer/label/elements/2/position: missing",
+    "vs_spec": "/stylingRules/6/nestedRules/0/symbolizer/label/elements/2/position: `{\"x\": 10.0, \"y\": -4.0}` vs `[10, -4]`",
     "stable": "yes",
     "json_trip": "/stylingRules/6/nestedRules/0/symbolizer/label/elements/2/position: `{\"x\": 10.0, \"y\": -4.0}` vs `[10.0, -4.0]`",
     "json": {
@@ -12509,7 +12520,7 @@
               },
               "size": 12
              },
-             "position2D": [
+             "position": [
               10,
               -4
              ],
@@ -12562,7 +12573,22 @@
             "size": 12
            },
            "text": {
-            "property": "name"
+            "op": "?:",
+            "args": [
+             {
+              "op": "=",
+              "args": [
+               {
+                "property": "name"
+               },
+               "KJØLEN MOUNTAINS"
+              ]
+             },
+             "SCANDINAVIAN MOUNTAINS",
+             {
+              "property": "name"
+             }
+            ]
            }
           }
          ]
@@ -15069,6 +15095,32 @@
             }
            },
            "nestedRules": [
+            {
+             "$comment": "No text for a feature without a name: a NULL text would show <null>",
+             "selector": {
+              "op": "isNull",
+              "args": [
+               {
+                "property": "name"
+               }
+              ]
+             },
+             "symbolizer": {
+              "marker": {
+               "alter": true,
+               "elements": [
+                {
+                 "index": 0,
+                 "value": {
+                  "type": "Text",
+                  "alter": true,
+                  "text": ""
+                 }
+                }
+               ]
+              }
+             }
+            },
             {
              "$comment": "Add icons at centroid based on land cover class property",
              "selector": {
@@ -22270,6 +22322,7 @@
         ]
        },
        "symbolizer": {
+        "$comment": "Natural Earth names the whole range Kjølen, a name Norwegians use only for its northern part",
         "visibility": true,
         "zOrder": 64,
         "fill": {
@@ -22283,7 +22336,22 @@
           {
            "type": "Text",
            "text": {
-            "property": "name"
+            "op": "?:",
+            "args": [
+             {
+              "op": "=",
+              "args": [
+               {
+                "property": "name"
+               },
+               "KJØLEN MOUNTAINS"
+              ]
+             },
+             "SCANDINAVIAN MOUNTAINS",
+             {
+              "property": "name"
+             }
+            ]
            },
            "font": {
             "face": "Times New Roman",

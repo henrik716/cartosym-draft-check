@@ -1,6 +1,6 @@
 # Round trips through CQL2-JSON and CartoSym-JSON
 
-Generated 2026-12-11 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ f9b636b and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0; the style examples are those of opengeospatial/cartographic-symbology at `04b8c4e` (branch `main`).
+Generated 2026-12-14 by [`harness/roundtrip.py`](../harness/roundtrip.py) with libCartoSym (cs-canif built from ecere/libCartoSym main @ f9b636b and ecere/eC main @ bb2f036, on Ubuntu) and pycartosym 0.9.0; the style examples are those of opengeospatial/cartographic-symbology at `f3c44ab` (branch `main`).
 
 This checks conversion only: whether each implementation writes the same JSON as the case or the example, and whether converting back and forth gives the same JSON again. It does not evaluate anything; [`report.md`](report.md) has the evaluation results. A difference from a case or an example may be in the case, the example or the implementation.
 
@@ -346,7 +346,7 @@ This checks conversion only: whether each implementation writes the same JSON as
 | Example | CSS to JSON | Same as the example's JSON | CSS → JSON → CSS → JSON stable | Example's JSON → CSS → JSON |
 |---|---|---|---|---|
 | 1-core | ok | same | yes | yes |
-| 2-vector-polygon | ok | /stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/elements/0/position: `{"x": 20.0, "y": 0.0}` vs `[20, 0]` | /stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/placement: missing | /stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/elements/0/position: `{"x": 20.0, "y": 0.0}` vs `[20.0, 0.0]` |
+| 2-vector-polygon | ok | /stylingRules/0/nestedRules/0/nestedRules/3/nestedRules/0/symbolizer/marker: missing | /stylingRules/0/nestedRules/0/nestedRules/3/nestedRules: 4 items vs 3 | /stylingRules/0/nestedRules/0/nestedRules/3/symbolizer/marker/elements/0/position: `{"x": 20.0, "y": 0.0}` vs `[20.0, 0.0]` |
 | 3-vector-line | ok | /stylingRules/0/nestedRules/0/nestedRules/4/symbolizer/marker/placement/at/0: `"vertices"` vs `{"property": "vertices"}` | /stylingRules/0/nestedRules/0/nestedRules/4/symbolizer/marker/placement: missing | /stylingRules/0/nestedRules/0/nestedRules/4/symbolizer/marker/placement: missing |
 | 4-vector-point | ok | /stylingRules/0/nestedRules/0/nestedRules/0/nestedRules/0/symbolizer/marker/elements/0/value/position: `{"x": 12.0, "y": 0.0}` vs `[12, 0]` | yes | /stylingRules/0/nestedRules/0/nestedRules/0/nestedRules/0/symbolizer/marker/elements/0/value/position: `{"x": 12.0, "y": 0.0}` vs `[12.0, 0.0]` |
 | 5-coverage-dem | ok | same | yes | yes |
@@ -356,7 +356,7 @@ This checks conversion only: whether each implementation writes the same JSON as
 | 9-coverage-hillshading-opacity | ok | same | yes | yes |
 | 14-coverage-rem | ok | /stylingRules/0/symbolizer/colorMap/0/1: `"#32127a"` vs `[50, 18, 122]` | yes | yes |
 | gallery/feature-passes | ok | /stylingRules/0/nestedRules/0/symbolizer/stroke/casing/cap: `"butt"` vs `{"property": "butt"}` | /stylingRules/0/nestedRules/5/selector: missing | /stylingRules/0/nestedRules/5/selector: missing |
-| gallery/natural-earth | ok | /stylingRules/6/nestedRules/0/symbolizer/label/elements/2/position: missing | yes | /stylingRules/6/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": -4.0}` vs `[10.0, -4.0]` |
+| gallery/natural-earth | ok | /stylingRules/6/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": -4.0}` vs `[10, -4]` | yes | /stylingRules/6/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": -4.0}` vs `[10.0, -4.0]` |
 | gallery/protected-areas | ok | same | yes | yes |
 | gallery/rondane-overview | ok | /stylingRules/2/symbolizer/colorMap/0/1: `"#e4f4f7"` vs `[228, 244, 247]` | yes | /stylingRules/7/nestedRules/0/symbolizer/label/elements/2/position: `{"x": 10.0, "y": 4.0}` vs `[10.0, 4.0]` |
 | gallery/visualization-passes | ok | same | yes | yes |
