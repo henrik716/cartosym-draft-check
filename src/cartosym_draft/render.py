@@ -1143,7 +1143,21 @@ def _polygon_label_places(polys: list, view: View, opts: Options) -> list[tuple[
     return [parts[i][1]] + [c for k, (a, c) in enumerate(parts) if k != i and a >= floor]
 
 
-MARKER_AT_ALL = ("points", "line-vertices", "centroids")  # main: the three places of /req/vector/marker
+MARKER_AT_ALL = ("points", "lineVertices", "insidePolygon")  # main: the three places of /req/vector/marker
+
+# The `at` names before the rename agreed on #241 (in #324, Dec 14), still read for spec `main` before it merges.
+_OLD_PLACES = {"vertices": ("lineVertices", "polygonVertices"), "interior": ("lineInnerVertices",),
+               "first": ("lineStart",), "last": ("lineEnd",), "lines": ("alongLine",), "centroids": ("insidePolygon",)}
+
+
+def _places(placement: dict, default) -> set[str]:
+    """The places a `placement` lists in its `at`, by their new names; *default* where `at` is left out. An empty
+    `at`, or `at: null`, places nothing (#324)."""
+    if "at" not in placement:
+        at = default
+    else:
+        at = placement["at"] if isinstance(placement["at"], list) else []
+    return {n for a in at if isinstance(a, str) for n in _OLD_PLACES.get(a, (a,))}
 
 
 def _direction(a, b) -> tuple[float, float] | None:
@@ -1185,14 +1199,14 @@ def _vertex_places(at, lines, polys, view: View, turns: bool) -> list[tuple[tupl
         line = collapse(line)
         scr = [view.xy(*p[:2]) for p in line]
         n = len(line)
-        if "vertices" in at or "line-vertices" in at:
+        if "lineVertices" in at:
             idx = range(n)
         else:
-            idx = ([0] if "first" in at else []) + (list(range(1, n - 1)) if "interior" in at else []) \
-                + ([n - 1] if "last" in at and n > 1 else [])
+            idx = ([0] if "lineStart" in at else []) + (list(range(1, n - 1)) if "lineInnerVertices" in at else []) \
+                + ([n - 1] if "lineEnd" in at and n > 1 else [])
         for i in idx:
             add(tuple(line[i][:2]), scr, i, False)
-    if "vertices" in at:
+    if "polygonVertices" in at:
         for poly in polys:
             for ring in poly:  # each vertex of each ring once, without the ring's closing repeat
                 r = collapse(ring)
@@ -1208,16 +1222,14 @@ def _marker_places(marker: dict, pts, lines, polys, view: View, opts: Options) -
     (marker_at_default); a marker at vertices turns with the line unless `turnsWithLine` is false."""
     placement = marker.get("placement")
     placement = placement if isinstance(placement, dict) else {}
-    at = placement.get("at")
-    if not isinstance(at, list):
-        at = MARKER_AT_ALL if opts.marker_at_default == "all" else ("points",)
+    at = _places(placement, MARKER_AT_ALL if opts.marker_at_default == "all" else ("points",))
     turns = placement.get("turnsWithLine") is not False
     out: list[tuple] = []
     if "points" in at:
         out += [(tuple(p[:2]), *view.xy(*p[:2]), 0.0) for p in pts]
     out += _vertex_places(at, lines, polys, view, turns)
     for poly in polys:
-        if "centroids" in at:
+        if "insidePolygon" in at:
             c = _inside_point(poly)
             out.append((c, *view.xy(*c), 0.0))
     seen, places = set(), []
@@ -1238,15 +1250,14 @@ def _label_candidates(label: dict, pts, lines, polys, view: View, mul: float, op
     spacing = to_px({unit: min_sp}, view) if isinstance(min_sp, (int, float)) else None
     # (x, y, angle, the label's (line id, start, end) along a line or None)
     # placement.at: the default is every feature, as before it was a member.
-    at = placement.get("at")
-    at = at if isinstance(at, list) else ("points", "lines", "centroids")
+    at = _places(placement, ("points", "alongLine", "insidePolygon"))
     turns = placement.get("turnsWithLine") is not False
 
     def upright(ang: float) -> tuple[float, bool]:
         return (ang + 180, True) if ang > 90 or ang < -90 else (ang, False)
 
     anchors: list[tuple] = [(*view.xy(*p[:2]), 0.0, None) for p in pts] if "points" in at else []
-    if "centroids" in at:
+    if "insidePolygon" in at:
         anchors += [(x, y, 0.0, None) for x, y in _polygon_label_places(polys, view, opts)]
     # At vertices a label is placed as on a point and turned like a marker, but kept upright.
     seen = set()
@@ -1254,7 +1265,7 @@ def _label_candidates(label: dict, pts, lines, polys, view: View, mul: float, op
         if key not in seen:
             seen.add(key)
             anchors.append((x, y, upright(ang)[0] if ang else 0.0, None))
-    if "lines" not in at:
+    if "alongLine" not in at:
         lines = []
     elements = [el for el in label.get("elements") or [] if isinstance(el, dict)]
     curved: list[tuple] = []

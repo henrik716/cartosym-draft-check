@@ -477,10 +477,10 @@ REQUIREMENT_EXAMPLES = [
     _vig("vector-marker-turns", "An arrow at the first and last vertex of a path, kept pointing "
          "right or turned to the path", ["/req/vector/marker"], ["Roads"],
          Panel(12000, ARROW_PATH, VW, VH), "the `at` and `turnsWithLine` of the marker placement",
-         _values("placement: { at: [ first, last ], turnsWithLine: true }",
-                 [("turnsWithLine: false", "placement: { at: [ first, last ], turnsWithLine: false }"),
-                  ("turnsWithLine: true", "placement: { at: [ first, last ], turnsWithLine: true }"),
-                  ("at: [ last ]", "placement: { at: [ last ], turnsWithLine: true }")]), context=False),
+         _values("placement: { at: [ lineStart, lineEnd ], turnsWithLine: true }",
+                 [("turnsWithLine: false", "placement: { at: [ lineStart, lineEnd ], turnsWithLine: false }"),
+                  ("turnsWithLine: true", "placement: { at: [ lineStart, lineEnd ], turnsWithLine: true }"),
+                  ("at: [ lineEnd ]", "placement: { at: [ lineEnd ], turnsWithLine: true }")]), context=False),
     _vig("vector-marker-inside", "A marker at the centroid of a curved lake and of a lake with islands", ["/req/vector/marker"],
          ["Landcover"], Panel(100000, ATNSJOEN, VW, VH), "the lake",
          [Variant("Atnsjøen, a curved lake"),
@@ -853,7 +853,9 @@ def _take_marker_placement(css: str) -> tuple[str, list[dict | None]]:
 _NAME_KEYS = {"op", "type", "property", "sysId", "color", "tint", "blackTint", "uri", "path", "id", "ext", "$comment",
               "title", "abstract", "description", "keywords", "face", "$ref", "variable", "colorMap", "cap"}
 _KEYWORDS = {"left", "right", "center", "middle", "top", "bottom", "vector", "coverage", "gridCell", "map",
-             "points", "vertices", "interior", "first", "last", "centroids"}  # the last six: Marker placement.at
+             "points", "vertices", "interior", "first", "last", "centroids",  # placement.at before #324
+             "alongLine", "lineVertices", "polygonVertices", "lineInnerVertices", "lineStart", "lineEnd",
+             "insidePolygon"}  # placement.at after #324
 
 
 def unquoted_strings(css: str, style: dict) -> list[str]:
@@ -1435,19 +1437,25 @@ def _feature_type_examples() -> None:
                              else (rename(v.replace[0]), rename(v.replace[1])))
 
 
-def _marker_at_points() -> None:
-    """The examples as they read with the Marker `placement` of #241, whose default `at` is `[ points ]`."""
+def _marker_at_points(spec: Path | None = None) -> None:
+    """The examples as they read with the Marker `placement` of #241, whose default `at` is `[ points ]`; with the
+    `at` names of *spec*'s vector-marker style (renamed in #324)."""
     by_name = {ex.name: ex for ex in EXAMPLES + REQUIREMENT_EXAMPLES}
     by_name["1-core"].notes = [
         "No fill, stroke or marker is set, so the default values apply: each polygon is drawn with the default fill "
         "and stroke, at 50 % opacity. The default Marker is drawn at points only, so these polygons have none."]
     # The marker at the default places (points: the cabin only) and at the three places the file lists.
-    at_all = _MARKER2[:-2] + ", placement: { at: [ points, vertices, centroids ] } }"
+    marker_css = spec / "1-core/examples/requirements/vector-marker.cscss" if spec else None
+    places = "points, lineVertices, polygonVertices, insidePolygon" \
+        if marker_css and marker_css.exists() and "lineVertices" in marker_css.read_text(encoding="utf-8") \
+        else "points, vertices, centroids"
+    at_all = _MARKER2[:-2] + f", placement: {{ at: [ {places} ] }} }}"
     by_name["vector-marker"].title = ("A marker on a cabin (point), a marked path (line vertices) and a lake (ring "
                                       "vertices and centroid) at Smuksjøseter")
     by_name["vector-marker"].variants = _values(at_all, [("marker: null", "marker: null"),
                                                          ("two Dots, at [ points ]", _MARKER2),
-                                                         ("at points, vertices, centroids", at_all)])
+                                                         ("at all four places" if "lineVertices" in places
+                                                          else f"at {places}", at_all)])
     # Without the default Dot on polygons, `marker: null` no longer changes the panel, so it is left out.
     by_name["core-symbolizer"].variants = [
         Variant("a rule for the lakes only"),
@@ -1480,7 +1488,7 @@ def main(argv: list[str]) -> int:
     if args.marker_at:
         DRAFT = DRAFT.with_(marker_at_default=args.marker_at)
         if args.marker_at == "points":
-            _marker_at_points()
+            _marker_at_points(args.spec)
     if args.feature_pass_order:
         DRAFT = DRAFT.with_(feature_pass_order=args.feature_pass_order)
     if args.text_values:

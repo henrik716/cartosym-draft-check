@@ -133,8 +133,9 @@ class Options:
     # /req/vector/marker: where a marker whose `placement` has no `at` is drawn: "all", at each point, each vertex
     # of a line and the centroid of each polygon (main), or "points" only, the default `[ points ]` of the
     # Marker `placement` proposed for #241. A marker with `placement: { at: [...] }` is drawn where it says in
-    # both: `points`, `vertices` (of lines and polygon rings), `interior` (the inner vertices of lines),
-    # `first`, `last` (of lines) and `centroids` (of each polygon).
+    # both: `points`, `lineVertices`, `polygonVertices` (of rings), `lineInnerVertices`, `lineStart`, `lineEnd`
+    # and `insidePolygon` (of each polygon), or their names before #324 (`vertices` for both kinds of vertices,
+    # `interior`, `first`, `last`, `centroids`); an empty `at` or `at: null` places nothing.
     marker_at_default: str = "all"
 
     # /req/coverage/color-map, /req/coverage/opacity-map: "interpolate"
