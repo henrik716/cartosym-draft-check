@@ -1,0 +1,59 @@
+# One-off, on this branch only: the integer overflow cases of
+# cartographic-symbology #229 against libCartoSym main.
+name: Integer overflow in libCartoSym (#229)
+
+on:
+  push:
+    branches: [libcartosym-229]
+    paths:
+      - "harness/overflow_229.py"
+      - ".github/workflows/overflow-229.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y zlib1g-dev
+
+      - name: Fetch and build eC and libCartoSym
+        run: |
+          mkdir csbuild && cd csbuild
+          git clone -b main --single-branch https://github.com/ecere/eC.git
+          git clone -b main --single-branch https://github.com/ecere/libCartoSym.git
+          (cd eC && make -j4)
+          (cd libCartoSym && make -j4)
+          (cd libCartoSym && make test) || echo "::warning::libCartoSym's own tests failed (make test)"
+
+      - name: Locate cs-canif
+        run: |
+          CS=$(find "$PWD/csbuild/libCartoSym" -type f -name cs-canif -perm -u+x | head -1)
+          test -n "$CS" || { echo "::error::cs-canif not found"; find csbuild -name 'cs-canif*'; exit 1; }
+          LIBS=$(find "$PWD/csbuild" -name '*.so*' -type f -printf '%h\n' | sort -u | paste -sd: -)
+          LCS=$(git -C csbuild/libCartoSym rev-parse --short HEAD)
+          EC=$(git -C csbuild/eC rev-parse --short HEAD)
+          echo "CS_CANIF=$CS" >> "$GITHUB_ENV"
+          echo "CS_CANIF_LIBDIRS=$LIBS" >> "$GITHUB_ENV"
+          echo "LIBCARTOSYM_LABEL=cs-canif built from ecere/libCartoSym main @ $LCS and ecere/eC main @ $EC, on Ubuntu" >> "$GITHUB_ENV"
+          echo "cs-canif: $CS"; echo "libraries: $LIBS"
+          printf '1 + 2' > smoke.cql2
+          LD_LIBRARY_PATH="$LIBS" "$CS" eval smoke.cql2
+
+      - name: Evaluate the cases
+        run: |
+          python3 harness/overflow_229.py
+          cat reports/overflow-229/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit the report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add reports/overflow-229
+          if git diff --cached --quiet; then echo "No change in the report."; exit 0; fi
+          git commit -m "Integer overflow report (#229)"
+          git push origin HEAD:libcartosym-229
