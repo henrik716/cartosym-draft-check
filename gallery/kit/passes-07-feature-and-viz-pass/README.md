@@ -2,8 +2,8 @@
 
 Part of the rendering-pass cases of [opengeospatial/cartographic-symbology#212](https://github.com/opengeospatial/cartographic-symbology/issues/212). From maxcollombin/pycartosym [`examples/passes/07-feature-and-viz-pass`](https://github.com/maxcollombin/pycartosym/tree/main/examples/passes) (MIT License, © Maxime Collombin), with `marker: null;` added to each top-level rule so that no default Dot is drawn.
 
-The same mechanisms on a real map: Annex C examples 12 (visualization passes) and 13 (casings, `zOrder` and a
-feature pass), roads and the railway at Otta, in [#233](https://github.com/opengeospatial/cartographic-symbology/pull/233).
+The same mechanisms on a real map: the Annex C use cases on visualization passes and on casings, `zOrder` and a
+feature pass, roads and railways from Oslo S to Kværner, in [#233](https://github.com/opengeospatial/cartographic-symbology/pull/233).
 
 ## Style
 

@@ -22,7 +22,7 @@
               "font": {
                 "face": "serif",
                 "size": 16,
-                "bold": true
+                "weight": "bold"
               }
             },
             {
@@ -31,7 +31,7 @@
               "font": {
                 "face": "sans-serif",
                 "size": 12,
-                "italic": true,
+                "style": "italic",
                 "color": "darkRed"
               }
             },

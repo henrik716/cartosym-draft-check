@@ -44,7 +44,7 @@
               "font": {
                 "face": "Georgia",
                 "size": 22,
-                "bold": true,
+                "weight": "bold",
                 "color": [
                   27,
                   38,

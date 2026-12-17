@@ -37,7 +37,7 @@
               "font": {
                 "face": "sans-serif",
                 "size": 16,
-                "bold": true,
+                "weight": "bold",
                 "color": [
                   21,
                   67,
