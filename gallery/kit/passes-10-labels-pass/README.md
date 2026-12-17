@@ -2,8 +2,8 @@
 
 Part of the rendering-pass cases of [opengeospatial/cartographic-symbology#212](https://github.com/opengeospatial/cartographic-symbology/issues/212). Added for #212 from the list on [#197](https://github.com/opengeospatial/cartographic-symbology/issues/197) (cartosym-draft-check).
 
-The same mechanisms on a real map: Annex C examples 12 (visualization passes) and 13 (casings, `zOrder` and a
-feature pass), roads and the railway at Otta, in [#233](https://github.com/opengeospatial/cartographic-symbology/pull/233).
+The same mechanisms on a real map: the Annex C use cases on visualization passes and on casings, `zOrder` and a
+feature pass, roads and railways from Oslo S to Kværner, in [#233](https://github.com/opengeospatial/cartographic-symbology/pull/233).
 
 ## Style
 
@@ -25,14 +25,18 @@ Roads
 
 Pass 0: the black 12 px strokes of the roads; pass 1: their white 8 px strokes; then the labels, black on the white roads, on top of everything. Each label is drawn once, although its rule applies in both passes. Road 2's label would overlap Road 1's, so only Road 1's is drawn (`/rec/labels/overlap`; both have the same priority, and Road 1 comes first).
 
+## Settled in the text
+
+The labels are drawn after the last visualization pass, not at the end of the pass that draws them: the Rendering Order in clause 7 draws the labels after the loop over the visualization passes, and `/req/labels/label` draws them "as a separate pass on top of all styled vector features and coverages".
+
 ## Open question
 
-Labels are drawn "as a separate pass on top of all styled vector features and coverages" (`/req/labels/label`). With visualization passes, is that after the last pass, or at the end of the pass that draws the label? The label is set in a rule that doesn't test `viz.pass`, so it applies in both passes: is it drawn once?
+The label is set in a rule that doesn't test `viz.pass`, so the rule applies in both passes: is the label drawn once?
 
 The draft renderer draws each reading:
 
 - Labels after the last pass (draft renderer)
-- Labels at the end of their pass. The labels come with pass 0, so the white strokes of pass 1 cover them.
+- Labels at the end of their pass. The earlier reading, which the text no longer allows: the labels come with pass 0, so the white strokes of pass 1 cover them.
 
 ## Files
 

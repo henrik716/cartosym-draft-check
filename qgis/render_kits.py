@@ -245,12 +245,12 @@ def shared_zorder(k: Kit) -> None:
         QgsRendererCategory("Rails", QgsLineSymbol(rail_layers()), "Rails"),
     ]
     both.setRenderer(rule_based(QgsCategorizedSymbolRenderer("dataLayer", cats)))
-    k.render([both])
+    k.render([both], "qgis-render-casings-of-all-data-layers-first")
 
-    # Each data layer complete before the next: a map layer each
+    # Each data layer complete before the next (the text's reading): a map layer each
     roads = styled(k.data("Roads"), *road_layers())
     rails = styled(k.data("Rails"), *rail_layers())
-    k.render([roads, rails], "qgis-render-each-data-layer-complete-before-the-next")
+    k.render([roads, rails])
 
 
 def translucent_passes(k: Kit) -> None:

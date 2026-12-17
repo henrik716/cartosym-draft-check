@@ -6,8 +6,9 @@ Each case is a CartoSym-CSS file in passes/, drawn on one small scene of crossin
 zone. Cases 01 to 08 are maxcollombin/pycartosym `examples/passes` (MIT License, (c) Maxime Collombin) with
 `marker: null;` added to each top-level rule, so that no default Dot is drawn (/req/core/default-values).
 Cases 09 to 13 are the ones listed on #197 and #212 that pycartosym's set doesn't have; where the text is
-open, the draft renderer draws each reading (the Options of casing_layers, label_viz_pass,
-opacity_passes, label_pass and opacity). For each case this writes gallery/kit/passes-<case>/ (both style encodings, one GeoJSON file per data layer,
+open, the draft renderer draws each reading (the Options of label_viz_pass, opacity_passes, label_pass and
+opacity); where the text has since settled it (casing_layers, and label_viz_pass for 10's first question), the draft
+draws the text's reading and the earlier one stays as a variant. For each case this writes gallery/kit/passes-<case>/ (both style encodings, one GeoJSON file per data layer,
 view.json, the draft renderer's image and a README with what should be drawn) and gallery/passes.html.
 """
 
@@ -82,6 +83,7 @@ class Case:
     # The enlarged detail: SVG viewBox and what it shows.
     detail: tuple[str, str] = (DETAIL, "the crossing and the T-junction")
     question: str = ""  # where the text is open: the question the readings answer (Markdown)
+    settled: str = ""  # where the text has settled a question: what settles it (Markdown); the variants are earlier readings
     draft_label: str = "Draft renderer"  # the caption of the draft's reading
 
     @property
@@ -149,12 +151,15 @@ CASES = [
          "passes. Road 2's label would overlap Road 1's, so only Road 1's is drawn (`/rec/labels/overlap`; "
          "both have the same priority, and Road 1 comes first).",
          source="ours", draft_label="Labels after the last pass (draft renderer)",
-         question="Labels are drawn \"as a separate pass on top of all styled vector features and coverages\" "
-                  "(`/req/labels/label`). With visualization passes, is that after the last pass, or at the end "
-                  "of the pass that draws the label? The label is set in a rule that doesn't test `viz.pass`, so it "
-                  "applies in both passes: is it drawn once?",
+         settled="The labels are drawn after the last visualization pass, not at the end of the pass that draws "
+                 "them: the Rendering Order in clause 7 draws the labels after the loop over the visualization "
+                 "passes, and `/req/labels/label` draws them \"as a separate pass on top of all styled vector "
+                 "features and coverages\".",
+         question="The label is set in a rule that doesn't test `viz.pass`, so the rule applies in both passes: "
+                  "is the label drawn once?",
          variants=[Variant("Labels at the end of their pass", DRAFT.with_(label_viz_pass="own-pass"),
-                           "The labels come with pass 0, so the white strokes of pass 1 cover them.")]),
+                           "The earlier reading, which the text no longer allows: the labels come with pass 0, "
+                           "so the white strokes of pass 1 cover them.")]),
     Case("11-feature-pass-minus-one", "A bridge in feature pass -1", [ROADS, RAILS_BRIDGE],
          "The roads and the two ground pieces of the railway (`z_order` 1) are at `zOrder` 1: the roads' casings "
          "first, then the main strokes in data layer order, so the railway crosses road 1 on the level, over it. "
@@ -164,18 +169,20 @@ CASES = [
          "(`/req/vector/stroke`) show as half circles around the railway.",
          source="ours", detail=("158 125 75 50", "the bridge")),
     Case("12-shared-zorder", "Two data layers sharing a `zOrder`", [ROADS, RAILS],
-         "Roads and the railway have the same `zOrder` (the default). Reading \"all features\" across data layers: "
-         "the casings of the roads and the railway are drawn first, then the main strokes in data layer order, "
-         "roads then railway. Where the railway crosses a road, its white dashes lie on the yellow road with no "
-         "dark casing across it, and no road casing cuts the railway.",
-         source="ours", draft_label="Casings of all data layers first (draft renderer)",
-         question="`/req/casing/casing` draws \"the casings of all features with the same `zOrder`\" beneath \"the "
-                  "main strokes of all those features\". Does that include the features of other data layers? The "
-                  "painter's algorithm in clause 7 says so, but it is commented out of the published text; QGIS "
-                  "orders only within one map layer (kraftto on #212).",
-         variants=[Variant("Each data layer complete before the next", DRAFT.with_(casing_layers="per-layer"),
-                           "As separate QGIS or MapLibre layers draw: the railway's dark casing cuts across the "
-                           "roads.")]),
+         "Roads and the railway have the same `zOrder` (the default). `/req/casing/casing` draws the casings of "
+         "the features \"of a data layer\", so each data layer is drawn complete before the next, roads then "
+         "railway (the Rendering Order in clause 7): the roads' casings, then their yellow main strokes, which "
+         "join at the crossing and the T-junction; then the railway: a dark 6 px band (its casing, 1.5 px beyond each "
+         "side of the stroke) with the white dashes on it. Where the railway crosses a road, the dark band runs "
+         "unbroken across the road's yellow stroke and casing, and nothing of the road lies over it.",
+         source="ours", draft_label="Each data layer complete before the next (draft renderer)",
+         settled="Each data layer is drawn complete before the next. `/req/casing/casing` draws the casings of "
+                 "all features \"of a data layer\" with the same `zOrder` beneath the main strokes of those "
+                 "features, and the Rendering Order in clause 7 loops over the data layers within each `zOrder`.",
+         variants=[Variant("Casings of all data layers first", DRAFT.with_(casing_layers="all"),
+                           "The earlier reading, which the text no longer allows: the casings of the roads and "
+                           "the railway are drawn first, then the main strokes, so the railway's dark casing "
+                           "doesn't cut across the roads.")]),
     Case("13-translucent-passes", "A translucent layer with visualization passes", [ZONES, ROADS],
          "Pass 0: the green zone (with the default black 1 px stroke), then the roads' black 12 px strokes at 50 % "
          "as one group, so they don't show through each other at the crossing. Pass 1: the roads' white 8 px "
@@ -239,10 +246,13 @@ def _readme(case: Case, fixups: list[str], images: list[tuple[str, str]]) -> str
     else:
         origin = "Added for #212 from the list on [#197](" + ISSUE + "197) (cartosym-draft-check)."
     question = ""
-    if case.question:
+    if case.question or case.settled:
         readings = [case.draft_label] + [f"{v.label}. {v.note}" for v in case.variants]
-        question = ("\n## Open question\n\n" + case.question + "\n\nThe draft renderer draws each reading:\n\n"
-                    + "\n".join(f"- {r}" for r in readings) + "\n")
+        if case.settled:
+            question += "\n## Settled in the text\n\n" + case.settled + "\n"
+        if case.question:
+            question += "\n## Open question\n\n" + case.question + "\n"
+        question += ("\nThe draft renderer draws each reading:\n\n" + "\n".join(f"- {r}" for r in readings) + "\n")
     layers = "\n".join(f"- `{layer.id}.geojson`: the data layer `{layer.id}` ({len(layer.features)} "
                        f"feature{'s' * (len(layer.features) != 1)}, EPSG:25833)" for layer in case.layers)
     import pycartosym
@@ -503,6 +513,7 @@ def _page(rendered, out_dir: Path) -> str:
                                      *(f"{layer.id}.geojson" for layer in case.layers), "view.json"])
         cards.append(
             f'<section class="card" id="{case.key}"><h2>{case.name}: {_md_inline(case.title)}{open_tag if case.question else ""}{permalink(case.key)}</h2>'
+            + (f'<p class="question"><strong>Settled in the text.</strong> {_md_inline(case.settled)}</p>' if case.settled else "")
             + (f'<p class="question"><strong>Open question.</strong> {_md_inline(case.question)}</p>' if case.question else "")
             + f'<div class="card-body"><div class="variants">{figs}</div>'
             f'<pre class="css cscss">{cscss(case.css.rstrip())}</pre></div>'

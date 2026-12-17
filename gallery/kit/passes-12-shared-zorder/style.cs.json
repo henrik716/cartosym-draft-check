@@ -1,7 +1,7 @@
 {
   "stylingRules": [
     {
-      "$comment": "Roads and a railway in two data layers with the same zOrder, both with\ncasings. \"The casings of all features with the same zOrder\" are drawn\nbeneath \"the main strokes of all those features\" (/req/casing/casing):\ndoes that include the features of other data layers?",
+      "$comment": "Roads and a railway in two data layers with the same zOrder, both with\ncasings. /req/casing/casing draws the casings of all features \"of a data\nlayer\" with the same zOrder beneath the main strokes of those features, so\neach data layer is drawn complete before the next (clause 7, Rendering Order).",
       "selector": {
         "op": "=",
         "args": [

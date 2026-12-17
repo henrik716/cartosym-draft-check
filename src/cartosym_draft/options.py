@@ -36,11 +36,12 @@ class Options:
     # the fills of all features with the same zOrder are drawn first (Jérôme's
     # order on #198: fill, casing, main stroke, center line).
     casing_pass: str = "all-first"
-    # Which features "all features with the same zOrder" covers (/req/casing/casing): "all" data layers, so
-    # the casings of roads and a railway with the same zOrder merge (draft; also the painter's algorithm,
-    # which is commented out of clause 7); "per-layer" draws each data layer's fills, casings, main strokes
-    # and center lines before the next layer's, as separate QGIS or MapLibre layers do.
-    casing_layers: str = "all"
+    # Which features the casings of a zOrder cover: "per-layer" (draft) draws each data layer's fills, casings,
+    # main strokes, center lines and markers before the next layer's, as /req/casing/casing says ("the casings
+    # of all features of a data layer with the same zOrder") and the Rendering Order of clause 7 (for each
+    # zOrder, for each data layer); also what separate QGIS or MapLibre layers do. "all" is the earlier reading,
+    # where the casings of all data layers with the same zOrder merge; the text no longer allows it.
+    casing_layers: str = "per-layer"
     # Feature passes and the drawing order: "per-element" draws, within a zOrder, the fills of all features,
     # then their casings, main strokes, center lines and markers, each feature's passes in turn within each
     # step (the requirement parts on drawing order and the painter's algorithm on main); "whole-feature"
