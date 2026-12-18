@@ -50,6 +50,8 @@ class Options:
     # the next, at the zOrder of its feature pass 0 (agreed on #198, Nov 18; Jérôme's outline on #233, Dec 9).
     # "whole-feature-per-zorder" does so only for the features of a data layer with the same zOrder as one
     # that a rule testing `feature.pass` selects, so the other zOrders of that data layer keep merged casings.
+    # "per-feature" (proposed on #229, Dec 15): in each data layer and zOrder, first the features that no rule
+    # testing `feature.pass` selects, element by element, then those it selects, each drawn whole.
     feature_pass_order: str = "per-element"
 
     # /req/vector/fonts: the unit of a font `size` given without one: "pt" (main: "a `size` specified in

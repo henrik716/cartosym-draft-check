@@ -1526,9 +1526,17 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
                                feature=id(feat), tests_feature_pass=bool(tested & FEATURE_PASS)))
             seq += 1
 
-    whole_feature = opts.feature_pass_order in ("whole-feature", "whole-feature-per-zorder")
+    whole_feature = opts.feature_pass_order in ("whole-feature", "whole-feature-per-zorder", "per-feature")
     whole_groups: set[tuple] = set()  # (viz pass, zOrder, data layer) drawn feature by feature
-    if whole_feature:
+    # "per-feature" (proposed on #229, Dec 15): the features that a rule testing feature.pass selects, drawn
+    # whole after the other features of their data layer and zOrder, which stay element by element.
+    tested_features = {(it.feature, it.viz_pass) for it in items if it.tests_feature_pass}
+    if opts.feature_pass_order == "per-feature":
+        z_of_pass0 = {(it.feature, it.viz_pass): it.z for it in items if it.feature_pass == 0}
+        for it in items:
+            if (it.feature, it.viz_pass) in tested_features and it.feature_pass != 0:
+                it.z = z_of_pass0.get((it.feature, it.viz_pass), it.z)
+    elif whole_feature:
         # A feature is drawn whole at the zOrder of its feature pass 0; the zOrder of its other passes is ignored.
         z_of_pass0 = {(it.feature, it.viz_pass): it.z for it in items if it.feature_pass == 0}
         for it in items:
@@ -1604,6 +1612,10 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
                         group = sorted(same, key=lambda it: (it.viz_pass, *by_step(it)))
                         body = "".join(steps([it for it in group if it.viz_pass == v], False)
                                        for v in sorted({it.viz_pass for it in group}))
+                    elif opts.feature_pass_order == "per-feature":
+                        rest = [it for it in group if (it.feature, it.viz_pass) not in tested_features]
+                        body = steps(rest, not key) + "".join(steps([it], not key) for it in group
+                                                              if (it.feature, it.viz_pass) in tested_features)
                     elif (vp, z, group[0].layer) in whole_groups:
                         body = "".join(steps([it], not key) for it in group)  # each feature pass of each feature
                     else:

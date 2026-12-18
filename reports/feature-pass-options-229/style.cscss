@@ -1,0 +1,8 @@
+Transport
+{
+   marker: null;
+   zOrder: z_order;
+   [class = 'road'] { stroke: { color: #fde7a0; width: 10 px; casing: { color: #a8452a; width: 2 px } }; }
+   [class = 'railway'] { stroke: { color: #ffffff; width: 2 px; dashPattern: [ 6 px, 6 px ]; casing: { color: #3d4450; width: 1.5 px } }; }
+   [feature.pass = -1][class = 'railway'][bridge = true] { stroke: { color: #ffffff; width: 10 px; casing: { color: #3d4450; width: 1.5 px } }; }
+}
