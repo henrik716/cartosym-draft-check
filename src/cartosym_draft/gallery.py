@@ -744,15 +744,17 @@ def decisions() -> list[Decision]:
 # --------------------------------------------------------------------- page
 
 # Dark tokens apply when the reader picks Dark in the top bar, or picks Auto and the system is dark.
-DARK = ("color-scheme: dark; --bg:#16181d; --fg:#e8e6e1; --muted:#a3a9b3; --card:#1f2229; --line:#30343c; --accent:#fbbf24; "
-        "--accent-bg:#422006; --badge-bg:#78350f; --badge-fg:#fde68a; --json-k:#d7a6f2; --json-s:#7fd8a9; --json-n:#f0a868; --json-b:#8fb4ff;")
+DARK = ("color-scheme: dark; --bg:#16181d; --fg:#e8e6e1; --muted:#a3a9b3; --card:#1f2229; --line:#30343c; "
+        "--accent:#b3aef5; --accent-fill:#614cbd; --accent-hover:#4c33a2; --accent-bg:#1e0d4e; "
+        "--badge-bg:#32127a; --badge-fg:#e6e5ff; --json-k:#d7a6f2; --json-s:#7fd8a9; --json-n:#f0a868; --json-b:#8fb4ff;")
 
 # IBM Plex, as in the walkthroughs, so that every page of the site has the same type (system fonts until it loads).
 FONTS = ("@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600"
          "&family=IBM+Plex+Sans:wght@400;600&display=swap');\n")
 CSS = FONTS + """
-:root { color-scheme: light; --bg:#fbfaf7; --fg:#1f2328; --muted:#5b6370; --card:#fff; --line:#e3e0d8; --accent:#b45309; --accent-bg:#fffbeb; --badge-bg:#fde68a; --badge-fg:#92400e;
-  --json-k:#7a3e9d; --json-s:#1a7f5a; --json-n:#b35900; --json-b:#2357b0; }
+:root { color-scheme: light; --bg:#fbfaf7; --fg:#1f2328; --muted:#5b6370; --card:#fff; --line:#e3e0d8;
+  --accent:#4c33a2; --accent-fill:#3b178c; --accent-hover:#32127a; --accent-bg:#f2f2ff;
+  --badge-bg:#e6e5ff; --badge-fg:#32127a; --json-k:#7a3e9d; --json-s:#1a7f5a; --json-n:#b35900; --json-b:#2357b0; }
 """ + f""":root[data-theme="dark"] {{ {DARK} }}
 @media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ {DARK} }} }}
 """ + """* { box-sizing: border-box; }

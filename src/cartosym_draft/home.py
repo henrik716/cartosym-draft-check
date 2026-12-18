@@ -26,13 +26,11 @@ HOME_CSS = """
 .hero h1 { font-size: clamp(28px, 3.4vw, 42px); line-height: 1.12; margin: 0 0 14px; letter-spacing: -.01em; }
 .hero p.lead { font-size: 16.5px; max-width: 560px; margin: 0 0 18px; }
 .cta { display: flex; gap: 10px; flex-wrap: wrap; }
-.btn { display: inline-block; padding: 9px 16px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600;
+.btn { display: inline-block; padding: 9px 16px; border-radius: 8px; background: var(--accent-fill); color: #fff; font-weight: 600;
   text-decoration: none; font-size: 15px; }
-.btn:hover { filter: brightness(1.08); }
+.btn:hover { background: var(--accent-hover); color: #fff; }
 .btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
-.btn.ghost:hover { border-color: var(--accent); }
-:root[data-theme="dark"] .btn:not(.ghost) { color: #1c1408; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn:not(.ghost) { color: #1c1408; } }
+.btn.ghost:hover { background: transparent; border-color: var(--accent); color: var(--accent); }
 main.home { max-width: 1320px; padding-top: 12px; }
 .home h2.section { font-size: 20px; margin: 34px 0 4px; }
 .home p.sub { color: var(--muted); margin: 0 0 12px; font-size: 14.5px; }
