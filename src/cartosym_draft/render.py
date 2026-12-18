@@ -18,12 +18,12 @@ import math
 import random
 import re
 import urllib.parse
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
-from .cascade import references, resolve
+from .cascade import _merge, references, resolve
 from .coverage import Grid, parse_color, portray
-from .evaluate import Context
+from .evaluate import Context, matches_selector
 from .options import Options
 
 MM_PER_PX = 0.28  # standard display pixel (OGC API - Maps, SE)
@@ -720,6 +720,43 @@ def _marker_paint(marker: dict, x: float, y: float, view: View, opacity_mul: flo
     return out
 
 
+# Properties that do not make a rule the drawing rule (#357).
+_NOT_DRAWING = frozenset({"label", "zOrder", "opacity", "visibility"})
+
+
+def _drawing_rule(style: dict, ctx: Context) -> int:
+    """#357: the position (rules numbered depth-first in the order written, nested rules after their parent) of
+    the last selected rule that overrides a Symbolizer property other than label, zOrder, opacity and
+    visibility, changing its value; -1 if there is none. Simplification: a property's value is compared as a
+    whole (a rule that changes only stroke.width changes `stroke`), before evaluating expressions."""
+    sym: dict = {}
+    found = -1
+    counter = [0]
+
+    def walk(rules):
+        nonlocal found
+        for rule in rules or []:
+            idx = counter[0]
+            counter[0] += 1
+            if not matches_selector(rule.get("selector"), ctx):
+                counter[0] += _count(rule.get("nestedRules"))
+                continue
+            for key, value in (rule.get("symbolizer") or {}).items():
+                new = _merge(sym.get(key), value)
+                if key not in _NOT_DRAWING and new != sym.get(key):
+                    found = idx
+                sym[key] = new
+            walk(rule.get("nestedRules"))
+
+    def _count(rules) -> int:
+        return sum(1 + _count(r.get("nestedRules")) for r in rules or [])
+
+    if style.get("$variables"):
+        ctx = replace(ctx, definitions=style["$variables"])
+    walk(style.get("stylingRules", []))
+    return found
+
+
 @dataclass
 class _Item:
     """What one feature (or coverage) draws, by drawing step; render() composes these per zOrder."""
@@ -737,6 +774,8 @@ class _Item:
     feature_pass: int = 0  # feature.pass
     feature: int = 0  # id() of the feature, to find its feature pass 0
     tests_feature_pass: bool = False  # a selected rule that tests feature.pass sets a property
+    rule: int = -1  # rule_order == "rules": position of the drawing rule in the written order, -1 if none
+    coverage: bool = False  # a grid (coverage), drawn first with rule_order == "rules"
 
 
 # Rendering passes (clause 7, Visualization Rendering Passes; clause 8, Feature Rendering Passes). The passes are
@@ -1446,7 +1485,7 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
                 gx1, gy0 = view.xy(layer.grid.bbox[2], layer.grid.bbox[3])
                 frag = (f'<image href="{uri}" x="{gx0:.2f}" y="{gy0:.2f}" width="{gx1 - gx0:.2f}" '
                         f'height="{gy1 - gy0:.2f}" preserveAspectRatio="none" style="image-rendering:pixelated"/>')
-                items.append(_Item(z if opts.z_order == "higher-on-top" else -z, seq, layer.id, 1.0, fills=[frag]))
+                items.append(_Item(z if opts.z_order == "higher-on-top" else -z, seq, layer.id, 1.0, fills=[frag], coverage=True))
                 seq += 1
             continue
         for feat, vp, fp in ((f, vp, fp) for f in layer.features for vp in viz_passes for fp in feature_passes):
@@ -1523,7 +1562,8 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
                                          anchor))
             items.append(_Item(z if opts.z_order == "higher-on-top" else -z, seq, layer.id, op,
                                fills, svg.casings, frags, svg.centers, marks, viz_pass=vp, feature_pass=fp,
-                               feature=id(feat), tests_feature_pass=bool(tested & FEATURE_PASS)))
+                               feature=id(feat), tests_feature_pass=bool(tested & FEATURE_PASS),
+                               rule=_drawing_rule(style, ctx) if opts.rule_order == "rules" else -1))
             seq += 1
 
     whole_feature = opts.feature_pass_order in ("whole-feature", "whole-feature-per-zorder", "per-feature")
@@ -1546,6 +1586,16 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
             whole_groups = {(it.viz_pass, it.z, it.layer) for it in items if it.layer in feature_pass_layers}
         else:  # only the features of a data layer with the same zOrder as one selected by a rule that tests it
             whole_groups = {(it.viz_pass, it.z, it.layer) for it in items if it.tests_feature_pass}
+
+    if opts.rule_order == "rules":
+        # A feature drawn whole is placed by the highest drawing rule over its feature passes.
+        whole_rule: dict[tuple, int] = {}
+        for it in items:
+            if (it.feature, it.viz_pass) in tested_features:
+                whole_rule[(it.feature, it.viz_pass)] = max(whole_rule.get((it.feature, it.viz_pass), -1), it.rule)
+        for it in items:
+            if (it.feature, it.viz_pass) in tested_features:
+                it.rule = whole_rule[(it.feature, it.viz_pass)]
 
     for (layer_id, content, vp), group in line_labels.items():
         for text, box, boxes, anchor in _label_candidates(group["label"], [], _join_lines(group["lines"]), [], view,
@@ -1589,12 +1639,38 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
                 + "".join(c for it in group for c in it.centers)
                 + "".join("".join(it.markers) + ("".join(it.labels) if with_labels else "") for it in group))
 
+    def rules_steps(group: list[_Item], with_labels: bool, vp: int, z: float) -> str:
+        """#357: grid cells first; then the fills of all features by drawing rule (a feature drawn whole, with
+        all of its steps, at its place), then the casings, main strokes, center lines and markers of the others
+        by drawing rule; ties in data order."""
+        def whole(it: _Item) -> bool:
+            if opts.feature_pass_order == "per-feature":
+                return (it.feature, it.viz_pass) in tested_features
+            return (vp, z, it.layer) in whole_groups
+
+        grids = [it for it in group if it.coverage]
+        feats = sorted((it for it in group if not it.coverage), key=lambda it: (it.rule, it.seq, it.feature_pass))
+        loose = [it for it in feats if not whole(it)]
+        return ("".join(f for it in grids for f in it.fills)
+                + "".join("".join(it.fills) if not whole(it) else steps([it], with_labels) for it in feats)
+                + steps_after_fills(loose, with_labels))
+
+    def steps_after_fills(group: list[_Item], with_labels: bool) -> str:
+        return ("".join(c for it in group for c in it.casings)
+                + "".join(s for it in group for s in it.strokes)
+                + "".join(c for it in group for c in it.centers)
+                + "".join("".join(it.markers) + ("".join(it.labels) if with_labels else "") for it in group))
+
     by_step = lambda it: (it.seq, it.feature_pass)  # noqa: E731
     grouped_across_passes: set[tuple] = set()
     for vp in sorted({it.viz_pass for it in items}):
         for z in sorted({it.z for it in items if it.viz_pass == vp}):
             slot = sorted((it for it in items if it.z == z and it.viz_pass == vp), key=by_step)
-            if opts.casing_layers == "per-layer" or whole_feature:
+            if opts.rule_order == "rules":
+                # #357: the data layers of a zOrder are drawn together; the groups of translucent features (and
+                # the other features) are drawn in the order of their first feature by drawing rule.
+                parts = [sorted(slot, key=lambda it: (not it.coverage, it.rule, it.seq, it.feature_pass))]
+            elif opts.casing_layers == "per-layer" or whole_feature:
                 parts = [[it for it in slot if it.layer == lyr] for lyr in dict.fromkeys(it.layer for it in slot)]
             else:
                 parts = [slot]
@@ -1612,6 +1688,8 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
                         group = sorted(same, key=lambda it: (it.viz_pass, *by_step(it)))
                         body = "".join(steps([it for it in group if it.viz_pass == v], False)
                                        for v in sorted({it.viz_pass for it in group}))
+                    elif opts.rule_order == "rules":
+                        body = rules_steps(group, not key, vp, z)
                     elif opts.feature_pass_order == "per-feature":
                         rest = [it for it in group if (it.feature, it.viz_pass) not in tested_features]
                         body = steps(rest, not key) + "".join(steps([it], not key) for it in group

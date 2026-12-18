@@ -53,6 +53,15 @@ class Options:
     # "per-feature" (proposed on #229, Dec 15): in each data layer and zOrder, first the features that no rule
     # testing `feature.pass` selects, element by element, then those it selects, each drawn whole.
     feature_pass_order: str = "per-element"
+    # The order of drawing within a visualization pass and zOrder (proposed on #357): "data-layer" (draft) draws
+    # each data layer on its own, one after the other (/req/casing/casing, the Rendering Order of clause 7);
+    # "rules" draws the grid cells first, then the fills of the features of all data layers in the order of
+    # their drawing rules (the last rule that selects a feature in the pass and changes a Symbolizer property
+    # other than `label`, `zOrder`, `opacity` and `visibility`, taking the rules in the order written, each
+    # nested rule after its parent; features without one first, ties in data order), then likewise all
+    # casings, main strokes, center lines and markers. A feature drawn whole (feature_pass_order) is drawn
+    # at its drawing rule's place among the fills.
+    rule_order: str = "data-layer"
 
     # /req/vector/fonts: the unit of a font `size` given without one: "pt" (main: "a `size` specified in
     # points") or "px", like every other length (agreed on #100; the font-size PR writes `pt` in the
