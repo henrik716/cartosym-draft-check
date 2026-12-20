@@ -749,6 +749,39 @@ def _rule_key(style: dict, ctx: Context, feature_passes: list[int]) -> int:
     return key
 
 
+def _opacity_rules(style: dict) -> tuple[int, int]:
+    """#357 (Jérôme, Dec 20): the rules that set the Symbolizer `opacity`, and those of them that set it from a
+    feature property, as bit masks numbered as in _rule_key."""
+    sets = from_feature = 0
+
+    def uses_property(v: Any) -> bool:
+        if isinstance(v, dict):
+            return "property" in v or any(uses_property(x) for x in v.values())
+        return isinstance(v, list) and any(uses_property(x) for x in v)
+
+    def walk(rules, idx: int) -> int:
+        nonlocal sets, from_feature
+        for rule in rules or []:
+            sym = rule.get("symbolizer") or {}
+            if "opacity" in sym:
+                sets |= 1 << idx
+                if uses_property(sym["opacity"]):
+                    from_feature |= 1 << idx
+            idx = walk(rule.get("nestedRules"), idx + 1)
+        return idx
+
+    walk(style.get("stylingRules", []), 0)
+    return sets, from_feature
+
+
+def _opacity_per_feature(rule: int, opacity_rules: tuple[int, int]) -> bool:
+    """Whether the `opacity` of a feature that the rules *rule* select comes from a feature property: the last of
+    them that sets `opacity` decides."""
+    sets, from_feature = opacity_rules
+    setting = rule & sets
+    return bool(setting) and bool(from_feature >> (setting.bit_length() - 1) & 1)
+
+
 def _tests(selector: Any) -> tuple[bool, bool]:
     """Whether a selector tests the data layer (dataLayer.* or featureType.*) and a property of a feature (a
     feature attribute, or a feature.* System Identifier other than feature.pass)."""
@@ -1730,10 +1763,47 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
             return (vp, z, it.layer) in whole_groups
 
         feats = [it for it in group if not it.coverage]
-        return ("".join(f for it in group if it.coverage for f in it.fills)
-                + steps([it for it in feats if not whole(it)], with_labels)
-                + "".join(steps([it], with_labels) for it in feats if whole(it)))
+        if opts.opacity != "whole":
+            return ("".join(f for it in group if it.coverage for f in it.fills)
+                    + steps([it for it in feats if not whole(it)], with_labels)
+                    + "".join(steps([it], with_labels) for it in feats if whole(it)))
+        # /rec/core/opacity-together as Jérôme put it on #357 (Dec 20): the translucent features that the same rules
+        # select, with an `opacity` that doesn't come from a feature property, are one group, drawn element by
+        # element; such a group, and a translucent feature whose `opacity` comes from a feature property, is
+        # composited at its place in the rule order, in the step of its first element (its fills if it has any,
+        # else its casings and so on). The features drawn whole are composited one feature pass at a time.
+        units: dict[tuple, list[_Item]] = {}
+        for it in feats:
+            if whole(it):
+                continue
+            if it.opacity >= 1:
+                key: tuple = ("opaque", it.seq, it.feature_pass)
+            elif _opacity_per_feature(it.rule, opacity_rules):
+                key = ("feature", it.seq, it.feature_pass)
+            else:
+                key = ("rules", it.rule, it.opacity)
+            units.setdefault(key, []).append(it)
+        kinds = ("fills", "casings", "strokes", "centers", "markers")
 
+        def first_step(unit: list[_Item]) -> str:
+            return next((k for k in kinds if any(getattr(it, k) for it in unit)), "markers")
+
+        out = "".join(f for it in group if it.coverage for f in it.fills)
+        for kind in kinds:
+            for key, unit in units.items():  # in rule order, as *group* is
+                if key[0] == "opaque":
+                    out += "".join(x for it in unit for x in getattr(it, kind))
+                    if kind == "markers" and with_labels:
+                        out += "".join(lb for it in unit for lb in it.labels)
+                elif first_step(unit) == kind:
+                    out += _opacity_group(svg, view, (None, unit[0].opacity), steps(unit, False), unit)
+        for it in feats:
+            if whole(it):
+                out += (_opacity_group(svg, view, (None, it.opacity), steps([it], False), [it]) if it.opacity < 1
+                        else steps([it], with_labels))
+        return out
+
+    opacity_rules = _opacity_rules(style)
     by_step = lambda it: (it.seq, it.feature_pass)  # noqa: E731
     by_type_step = lambda it: (it.layer_rank, it.feature_rank, it.seq, it.feature_pass)  # noqa: E731
     grouped_across_passes: set[tuple] = set()
@@ -1742,11 +1812,12 @@ def render(style: dict, layers: list[Layer], view: View, opts: Options | None = 
             slot = sorted((it for it in items if it.z == z and it.viz_pass == vp),
                           key=by_type_step if opts.rule_order == "rules-by-type" else by_step)
             if opts.rule_order == "rules":
-                # #357: the data layers of a zOrder are drawn together; the groups of translucent features (and
-                # the other features) are drawn in the order of their first feature by the rules; where such a group
-                # goes is an open question on #357.
-                parts = [sorted(slot, key=lambda it: (not it.coverage, it.rule, it.seq, it.feature_pass))]
-            elif opts.casing_layers == "per-layer" or whole_feature:
+                # #357: the data layers of a zOrder are drawn together, in the order of the rules; rules_steps
+                # makes the groups of translucent features (Jérôme, Dec 20).
+                part = sorted(slot, key=lambda it: (not it.coverage, it.rule, it.seq, it.feature_pass))
+                svg.body.append(rules_steps(part, True, vp, z))
+                continue
+            if opts.casing_layers == "per-layer" or whole_feature:
                 parts = [[it for it in slot if it.layer == lyr] for lyr in dict.fromkeys(it.layer for it in slot)]
             else:
                 parts = [slot]
