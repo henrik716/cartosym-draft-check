@@ -55,12 +55,20 @@ class Options:
     feature_pass_order: str = "per-element"
     # The order of drawing within a visualization pass and zOrder (proposed on #357): "data-layer" (draft) draws
     # each data layer on its own, one after the other (/req/casing/casing, the Rendering Order of clause 7);
-    # "rules" draws the grid cells first, then the fills of the features of all data layers in the order of
-    # their drawing rules (the last rule that selects a feature in the pass and changes a Symbolizer property
-    # other than `label`, `zOrder`, `opacity` and `visibility`, taking the rules in the order written, each
-    # nested rule after its parent; features without one first, ties in data order), then likewise all
-    # casings, main strokes, center lines and markers. A feature drawn whole (feature_pass_order) is drawn
-    # at its drawing rule's place among the fills.
+    # "rules" (agreed with Jérôme on #357, Dec 18-20) draws the features of all data layers together, in the
+    # order of the rules: starting in the order given, each rule that sets a Symbolizer property other than
+    # `label`, taken in the order written, each nested rule after its parent, moves the features it selects to
+    # the end, keeping their order. First the grid cells, then the fills of all features, their casings, main
+    # strokes, center lines and markers, each step in that order; then the features drawn whole
+    # (feature_pass_order), one after the other in that order. The agreed text (#229, option 3) is "rules"
+    # with feature_pass_order "per-feature".
+    # "rules-by-type" (an earlier proposal on #357, Dec 18, 17:37 UTC; superseded by "rules"): the data layers
+    # of a pass and zOrder are still drawn one after the other, each on its own as with "data-layer", but in the order that results
+    # from the order given, then the rules in the order written (nested after the parent): a rule whose
+    # selector, with those of its parents, tests the data layer and no property of a feature, and that sets a
+    # Symbolizer property other than `label`, moves the data layers it selects in the pass to the end. The
+    # features of a data layer are ordered the same way by the rules that test a property of a feature
+    # (selected with feature pass 0): each step takes them in that order, or, drawn whole, each feature in it.
     rule_order: str = "data-layer"
 
     # /req/vector/fonts: the unit of a font `size` given without one: "pt" (main: "a `size` specified in

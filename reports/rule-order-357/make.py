@@ -48,7 +48,7 @@ try:
     import re
     from cartosym_draft import doc_examples as de
     ex = next(e for e in de.EXAMPLES if e.name == "feature-passes")
-    css = Path("C:/Users/schhen/Documents/GitHub/cartographic-symbology/1-core/examples/gallery/feature-passes.cscss")
+    css = (Path(__file__).resolve().parents[3] / "cartographic-symbology" / "1-core/examples/gallery/feature-passes.cscss")
     style, _ = de.to_json(css.read_text(encoding="utf-8"))
     base = de.DRAFT
     svgs = {}

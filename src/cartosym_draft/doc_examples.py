@@ -1503,9 +1503,12 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--marker-at", choices=["all", "points"],
                     help="where a Marker without placement.at is drawn (Options.marker_at_default); points for a spec "
                          "with the Marker placement of #241")
-    ap.add_argument("--feature-pass-order", choices=["per-element", "whole-feature", "whole-feature-per-zorder"],
+    ap.add_argument("--feature-pass-order", choices=["per-element", "whole-feature", "whole-feature-per-zorder", "per-feature"],
                     help="how feature passes are ordered (Options.feature_pass_order); whole-feature-per-zorder for "
                          "a spec with the drawing order of #304 (agreed on #233, Dec 9)")
+    ap.add_argument("--rule-order", choices=["data-layer", "rules", "rules-by-type"],
+                    help="the order of drawing within a pass and zOrder (Options.rule_order); rules, with "
+                         "--feature-pass-order per-feature, for a spec with the text agreed on #357")
     ap.add_argument("--text-values", choices=["main", "as-text"],
                     help="values where a string is expected (Options.text_values); as-text for a spec with #267")
     ap.add_argument("--selector-values", choices=["true-only", "falsy"],
@@ -1521,6 +1524,8 @@ def main(argv: list[str]) -> int:
             _marker_at_points(args.spec)
     if args.feature_pass_order:
         DRAFT = DRAFT.with_(feature_pass_order=args.feature_pass_order)
+    if args.rule_order:
+        DRAFT = DRAFT.with_(rule_order=args.rule_order)
     if args.text_values:
         DRAFT = DRAFT.with_(text_values=args.text_values)
     if args.selector_values:

@@ -1,0 +1,4 @@
+figure 900 x 600 px
+whole-feature-per-zorder vs whole-feature: 5095 px differ
+whole-feature-per-zorder vs per-feature: 0 px differ
+whole-feature vs per-feature: 5095 px differ
