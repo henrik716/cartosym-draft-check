@@ -55,7 +55,13 @@ jobs:
           echo "Spec: $REPO @ $REF; report: $DIR"
 
       - name: Install build dependencies
-        run: sudo apt-get update && sudo apt-get install -y zlib1g-dev
+        # Usually on the runner already. A package source we do not use may fail
+        # in "apt-get update" (packages.microsoft.com did), so that is no error.
+        run: |
+          dpkg -s zlib1g-dev >/dev/null 2>&1 || {
+            sudo apt-get update || true
+            sudo apt-get install -y zlib1g-dev
+          }
 
       - name: Fetch and build eC and libCartoSym
         run: |
